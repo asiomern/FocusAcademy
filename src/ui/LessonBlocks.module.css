@@ -1,0 +1,7 @@
+.blocks { display: grid; gap: var(--s-6); }
+.blocks > * { min-width: 0; }
+.text { font-size: 1.1875rem; line-height: 1.7; }
+.text h2 { font-size: var(--t-l); font-weight: 500; margin-bottom: var(--s-2); }
+.blocks figcaption { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-s); }
+.photo { border-radius: var(--r-photo); }
+.takeaway { padding: var(--s-5); border-radius: var(--r-sheet); background: var(--copper); color: var(--on-copper); font-size: var(--t-l); font-weight: 500; line-height: 1.4; }

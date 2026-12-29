@@ -1,0 +1,5 @@
+.list li { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+.list img { height: 6rem; border-radius: var(--r-photo); }
+.list h2 { font-size: var(--t-m); font-weight: 500; }
+.list p { color: var(--ink-2); font-size: var(--t-s); }
+.list a { display: inline-block; padding: var(--s-2) 0; margin-inline-end: var(--s-4); color: var(--copper-strong); text-decoration: underline; text-underline-offset: 0.25em; }

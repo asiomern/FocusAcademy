@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { course } from '../content/course'
+import { chapterPath, useCourseProgress, useGear } from '../lib/course'
+import { prefersReducedMotion } from '../lib/store'
+import { ApertureRing } from '../ui/ApertureRing'
+import { Button } from '../ui/Button'
+import { DepthScene } from '../ui/DepthScene'
+import { Iris } from '../ui/Iris'
+import { Screen, Section } from '../ui/Layout'
+import { Photo } from '../ui/Photo'
+import { Row, Rows } from '../ui/Row'
+import s from './Home.module.css'
+
+let introPlayed = false
+
+/** On the first visit the ring turns itself from f/16 to f/1.4 and the background melts away. */
+function useRingIntro(max: number) {
+  const [play] = useState(() => !introPlayed && !prefersReducedMotion())
+  const [value, setValue] = useState(play ? max : 0)
+  const [running, setRunning] = useState(play)
+  const frame = useRef(0)
+  useEffect(() => {
+    if (!play) return
+    const start = performance.now() + 700
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 1900))
+      setValue(max * (1 - (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)))
+      if (t < 1) frame.current = requestAnimationFrame(step)
+      else { introPlayed = true; setRunning(false) }
+    }
+    frame.current = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame.current)
+  }, [play, max])
+  const take = (next: number) => { cancelAnimationFrame(frame.current); introPlayed = true; setRunning(false); setValue(next) }
+  return { value, running, take }
+}
+
+export function Home() {
+  const { camera, lens } = useGear()
+  const { done, total, ratio, next, started } = useCourseProgress()
+  const ring = useRingIntro(lens.stops.length - 1)
+  const at = course.indexOf(next.chapter)
+  const upcoming = [...course.slice(at), ...course.slice(0, at)].slice(0, 4)
+
+  return (
+    <Screen title="Focus Academy" bleed>
+      <section className={s.hero}>
+        <DepthScene value={ring.value} animate={!ring.running} className={s.scene} />
+        <p className={s.brand} dir="ltr">Focus Academy</p>
+        <div className={s.heroText}>
+          <p>{started ? 'הפסקת כאן' : 'השיעור הראשון'}</p>
+          <h1>{next.lesson.title}</h1>
+          <Button to={next.path}>{started ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</Button>
+        </div>
+        <div className={s.ring}>
+          <p id="ring-hint">סובבו את הטבעת ותראו מה קורה לרקע</p>
+          <ApertureRing stops={lens.stops} value={ring.value} onChange={ring.take} />
+        </div>
+      </section>
+
+      <div className={s.body}>
+        <Section title="מסלול הלימוד" aside={<Link to="/course" viewTransition>לכל הפרקים</Link>}>
+          <div className={s.course}>
+            <div className={s.progress}>
+              <Iris ratio={ratio} label={`הושלמו ${done} מתוך ${total} שיעורים`} size={104} />
+              <p><strong>{done} מתוך {total}</strong> שיעורים הושלמו. הצמצם נפתח ככל שמתקדמים.</p>
+            </div>
+            <ul className={s.rail}>
+              {upcoming.map((c) => (
+                <li key={c.id}>
+                  <Link to={chapterPath(c.id)} viewTransition>
+                    <Photo image={c.image} ratio="4 / 5" sizes="(min-width: 56rem) 18rem, 62vw" />
+                    <h3>{c.title}</h3>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Section>
+
+        <div className={s.split}>
+          <Section title="לתרגל">
+            <Rows>
+              <Row icon="aperture" title="סימולטורים" detail="לשחק עם ההגדרות ולראות מה משתנה" to="/practice#simulators" />
+              <Row icon="quiz" title="מבחנים" detail="שאלות קצרות, עם הסברים בסוף" to="/practice#quizzes" />
+              <Row icon="mission" title="משימות צילום" detail="לצאת עם המצלמה ולנסות" to="/practice#missions" />
+            </Rows>
+          </Section>
+          <Section title="הציוד שלי">
+            <Link to="/camera" className={s.gear} viewTransition>
+              {[camera, lens].map((g) => (
+                <span key={g.id}><Photo image={g.image} ratio="1" sizes="(min-width: 56rem) 20rem, 50vw" /><bdi>{g.brand} {g.name}</bdi></span>
+              ))}
+            </Link>
+          </Section>
+        </div>
+      </div>
+    </Screen>
+  )
+}

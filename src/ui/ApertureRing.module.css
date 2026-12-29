@@ -1,0 +1,13 @@
+.ring {
+  position: relative; height: 5.25rem; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none;
+  border-radius: var(--r-photo);
+  background: linear-gradient(90deg, #0b0c0d, #2b2e31 32%, #383c40 50%, #2b2e31 68%, #0b0c0d);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -0.75rem 1rem -0.75rem rgb(0 0 0 / 0.7);
+}
+.ring[data-dragging='true'] { cursor: grabbing; }
+.knurl { position: absolute; inset: 0 0 auto; height: 1.75rem; border-bottom: 1px solid rgb(0 0 0 / 0.6); }
+.knurl i { position: absolute; top: 0; bottom: 0; width: 4px; background: linear-gradient(90deg, #0d0e0f 50%, #565b60); }
+.scale { position: absolute; inset: 2.35rem 0 0; font-size: 1.375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.scale span { position: absolute; top: 0; color: var(--ink-2); transition: color var(--fast); }
+.scale span[data-active='true'] { color: var(--copper-strong); }
+.index { position: absolute; bottom: 0; left: 50%; width: 3px; height: 0.5rem; margin-left: -1.5px; background: var(--copper); }

@@ -1,0 +1,74 @@
+import { useSyncExternalStore } from 'react'
+
+/** Everything the app remembers, kept in this browser only. Bump VERSION and extend `load` when the shape changes. */
+export interface QuizResult { quizId: string; correct: number; total: number; at: number }
+export interface AppState {
+  cameraId: string
+  lensId: string
+  completedLessons: string[]
+  lastLesson: { chapterId: string; lessonId: string } | null
+  quizResults: QuizResult[]
+  completedMissions: string[]
+  settings: { textScale: number; reduceMotion: boolean }
+}
+
+const VERSION = 1
+const KEY = `focus-academy:v${VERSION}`
+
+const initial: AppState = {
+  cameraId: 'sony-a7iii',
+  lensId: 'sony-fe-85-14-gm',
+  completedLessons: [],
+  lastLesson: null,
+  quizResults: [],
+  completedMissions: [],
+  settings: { textScale: 1, reduceMotion: false },
+}
+
+function load(): AppState {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    if (!saved || typeof saved !== 'object') return initial
+    return { ...initial, ...saved, settings: { ...initial.settings, ...saved.settings } }
+  } catch {
+    return initial
+  }
+}
+
+let state = load()
+const listeners = new Set<() => void>()
+
+function applySettings() {
+  const root = document.documentElement
+  root.style.setProperty('--text-scale', String(state.settings.textScale))
+  root.dataset.motion = state.settings.reduceMotion ? 'reduced' : 'full'
+}
+applySettings()
+
+function update(patch: Partial<AppState>) {
+  state = { ...state, ...patch }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    // Private browsing or full storage: the app keeps working for this visit.
+  }
+  applySettings()
+  listeners.forEach((notify) => notify())
+}
+
+const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+
+export const actions = {
+  visitLesson: (chapterId: string, lessonId: string) => update({ lastLesson: { chapterId, lessonId } }),
+  toggleLesson: (key: string) => update({ completedLessons: toggle(state.completedLessons, key) }),
+  toggleMission: (id: string) => update({ completedMissions: toggle(state.completedMissions, id) }),
+  addQuizResult: (result: QuizResult) => update({ quizResults: [result, ...state.quizResults].slice(0, 50) }),
+  setSettings: (patch: Partial<AppState['settings']>) => update({ settings: { ...state.settings, ...patch } }),
+  resetProgress: () => update({ completedLessons: [], lastLesson: null, quizResults: [], completedMissions: [] }),
+}
+
+const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+export const useStore = () => useSyncExternalStore(subscribe, () => state)
+
+export const prefersReducedMotion = () =>
+  state.settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches

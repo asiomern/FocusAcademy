@@ -1,0 +1,20 @@
+.anchor { scroll-margin-top: 0; }
+.simulators { display: grid; gap: var(--s-4); }
+.simulators > * { min-width: 0; }
+.feature { position: relative; display: block; overflow: hidden; border-radius: var(--r-photo); }
+.scene { width: 100%; aspect-ratio: 4 / 3; }
+.featureText { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); padding: var(--s-7) var(--s-4) var(--s-4); background: linear-gradient(transparent, rgb(12 13 14 / 0.9)); }
+.featureText h3 { font-size: var(--t-xl); }
+.featureText p { color: var(--ink-2); }
+.missions { display: grid; gap: var(--s-7); }
+.missions img { height: auto; border-radius: var(--r-photo); }
+.missions h3 { margin-top: var(--s-4); font-size: var(--t-l); }
+.sample { color: var(--ink-2); font-size: var(--t-s); }
+.missions ol { list-style: decimal; padding-inline-start: 1.4rem; margin: var(--s-3) 0 var(--s-4); }
+.missions ol li { padding: var(--s-1) 0; }
+.missions ol li::marker { color: var(--copper-strong); }
+@media (min-width: 56rem) {
+  .simulators { grid-template-columns: 3fr 2fr; gap: var(--s-7); align-items: center; }
+  .scene { aspect-ratio: 16 / 10; }
+  .missions { grid-template-columns: 1fr 1fr; }
+}

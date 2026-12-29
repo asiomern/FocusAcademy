@@ -1,0 +1,9 @@
+.rows > li + li { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: var(--s-4); min-height: 4rem; padding: var(--s-3) 0; }
+.text { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
+.title { font-size: var(--t-m); }
+.detail { color: var(--ink-2); font-size: var(--t-s); }
+.icon { color: var(--copper); }
+.done { color: var(--focus-ok); }
+.chevron { color: var(--ink-3); transition: transform var(--fast); }
+@media (hover: hover) { .link:hover .chevron { transform: translateX(-4px); color: var(--ink); } }

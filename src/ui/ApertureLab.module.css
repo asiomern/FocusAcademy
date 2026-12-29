@@ -1,0 +1,5 @@
+.lab { overflow: hidden; border-radius: var(--r-photo); background: var(--charcoal); }
+.scene { aspect-ratio: 4 / 3; max-height: 62svh; width: 100%; }
+.readout { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-4); }
+.readout strong { min-width: 4.5rem; font-size: var(--t-xl); font-weight: 400; font-variant-numeric: tabular-nums; }
+.readout span { color: var(--ink-2); }

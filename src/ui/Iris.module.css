@@ -1,0 +1,6 @@
+.iris { height: auto; flex: none; }
+.blades { fill: var(--graphite); }
+.lines { stroke: #4a5055; stroke-width: 0.8; fill: none; }
+.ring { fill: none; stroke: var(--copper); stroke-width: 1.4; }
+.core { stop-color: #ffe9d3; }
+.edge { stop-color: var(--copper); }

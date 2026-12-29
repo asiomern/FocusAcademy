@@ -1,0 +1,73 @@
+/* Focus Academy design tokens. Every colour, size and duration in the app comes from here. */
+@property --blur {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  /* Surfaces: soft black, charcoal, graphite */
+  --night: #121314;
+  --charcoal: #1b1d1f;
+  --graphite: #272a2d;
+  --line: #373b3f;
+  --control-line: #757b81;
+
+  /* Text */
+  --ink: #f1eeea;
+  --ink-2: #b9b8b5;
+  --ink-3: #999b9d;
+
+  /* Accent: the copper-orange ring around the camera's lens mount */
+  --copper: #dba274;
+  --copper-strong: #ebb88d;
+  --copper-deep: #7c4f31;
+  --on-copper: #1d130b;
+
+  /* Status: green is the camera's own "in focus" colour */
+  --focus-ok: #86c796;
+  --miss: #e58f7b;
+
+  /* Type */
+  --font: 'IBM Plex Sans Hebrew', 'Segoe UI', system-ui, sans-serif;
+  --t-xs: 0.8125rem;
+  --t-s: 0.9375rem;
+  --t-m: 1.0625rem;
+  --t-l: 1.3125rem;
+  --t-xl: clamp(1.625rem, 1.3rem + 1.5vw, 2.25rem);
+  --t-2xl: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+
+  /* Space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --measure: 38rem;
+  --page: 78rem;
+
+  /* Shape: photos stay crisp, controls are softer, sheets softest */
+  --r-photo: 6px;
+  --r-control: 12px;
+  --r-sheet: 20px;
+  --tap: 3rem;
+
+  /* Depth */
+  --shadow-lift: 0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.75);
+  --shadow-text: 0 1px 1.25rem rgb(0 0 0 / 0.55);
+
+  /* Motion */
+  --fast: 140ms;
+  --mid: 280ms;
+  --slow: 620ms;
+  --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+
+  --tabbar: 4.25rem;
+  --topbar: 4.5rem;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}

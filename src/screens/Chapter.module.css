@@ -1,0 +1,10 @@
+.hero { position: relative; display: grid; min-height: min(62svh, 40rem); isolation: isolate; }
+.hero > img { position: absolute; inset: 0; z-index: -2; }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(18 19 20 / 0.25), transparent 30%, rgb(18 19 20 / 0.7) 70%, var(--night)); }
+.title { align-self: end; width: 100%; max-width: calc(var(--measure) + 14rem + 2 * var(--gutter)); margin-inline: auto; padding: 6rem var(--gutter) var(--s-5); text-shadow: var(--shadow-text); }
+.title a { color: var(--ink); }
+.title h1 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.1; }
+.title p { margin-top: var(--s-2); max-width: 32rem; font-size: var(--t-m); }
+.body { max-width: calc(var(--measure) + 14rem + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.body section { margin-top: var(--s-6); }
+.count { margin: var(--s-3) 0 var(--s-2); color: var(--ink-2); }
