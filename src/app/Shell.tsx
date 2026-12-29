@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
+import { useStore } from '../lib/store'
+import { Welcome } from '../screens/Welcome'
 import { Icon, type IconName } from '../ui/Icon'
 import s from './Shell.module.css'
 
@@ -13,6 +15,7 @@ const areas: { to: string; label: string; icon: IconName }[] = [
 
 export function Shell() {
   const { pathname } = useLocation()
+  const { met } = useStore()
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
   const [scrolled, setScrolled] = useState(false)
@@ -29,6 +32,8 @@ export function Shell() {
     return () => window.removeEventListener('scroll', check)
   }, [])
 
+  // The first visit to the home screen starts with an introduction. A direct link to a lesson opens the lesson.
+  if (pathname === '/' && !met) return <main ref={main} tabIndex={-1}><Welcome /></main>
   return (
     <>
       <a className={s.skip} href="#main">דילוג לתוכן</a>

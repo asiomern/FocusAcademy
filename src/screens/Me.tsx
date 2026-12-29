@@ -1,10 +1,11 @@
 import { useRef } from 'react'
+import { useNavigate } from 'react-router'
 import { course } from '../content/course'
 import { quizzes } from '../content/practice'
 import { chapterProgress, useCourseProgress, useGear } from '../lib/course'
 import { actions } from '../lib/store'
 import { Button } from '../ui/Button'
-import { Segmented, Switch } from '../ui/Controls'
+import { Field, Segmented, Switch } from '../ui/Controls'
 import { Iris } from '../ui/Iris'
 import { PageTitle, Screen, Section } from '../ui/Layout'
 import { Meter } from '../ui/Meter'
@@ -16,6 +17,7 @@ const date = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long' })
 export function Me() {
   const { done, total, ratio, state } = useCourseProgress()
   const { camera, lens } = useGear()
+  const navigate = useNavigate()
   const dialog = useRef<HTMLDialogElement>(null)
   return (
     <Screen title="האזור שלי">
@@ -39,6 +41,10 @@ export function Me() {
           </Section>
         </div>
         <div>
+          <Section title="איך לקרוא לך?">
+            <Field label="השם שלי" detail="נשמר רק במכשיר הזה. אפשר גם להשאיר ריק." value={state.name} onChange={actions.setName} maxLength={20} />
+            <div className={s.again}><Button variant="quiet" onClick={() => { actions.setMet(false); void navigate('/') }}>לראות שוב את ההיכרות</Button></div>
+          </Section>
           <Section title="הציוד שלי">
             <Rows>
               <Row icon="camera" title={`${camera.brand} ${camera.name}`} detail="מצלמה" to="/camera" />

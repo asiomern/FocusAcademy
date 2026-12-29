@@ -59,7 +59,7 @@ export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (corr
                     ))}
                   </div>
                 )}
-                <p className={cx(s.answer, ok ? s.ok : s.miss)}><Icon name={ok ? 'check' : 'close'} size={20} /><span>{ok ? 'נכון. ' : 'לא נכון. '}בחרתם: <bdi>{q.options[answers[i]!]}</bdi></span></p>
+                <p className={cx(s.answer, ok ? s.ok : s.miss)}><Icon name={ok ? 'check' : 'close'} size={20} /><span>{ok ? 'נכון. ' : 'לא הפעם. '}הבחירה שלך: <bdi>{q.options[answers[i]!]}</bdi></span></p>
                 <p className={cx(s.answer, s.ok)}><Icon name="check" size={20} /><span>התשובה הנכונה: <bdi>{q.options[q.answer]}</bdi></span></p>
                 <p className={s.why}>{q.explanation}</p>
                 {!ok && lesson && <Link className={s.again} to={lesson.path}>לחזור לשיעור: {lesson.lesson.title}</Link>}

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Step } from '../../content/types'
 import { chapterPath, nextInChapter, type LessonRef } from '../../lib/course'
+import { personal, useName } from '../../lib/guide'
 import { actions, useStore } from '../../lib/store'
 import { Button } from '../Button'
 import { BackLink, Screen } from '../Layout'
@@ -38,8 +39,10 @@ function StepView({ step, onDone, onSolved }: { step: Step; onDone: () => void; 
 const ACTIVE = new Set<Step['type']>(['cap', 'journey', 'expose', 'hold', 'fix', 'check', 'match', 'order'])
 
 /** One idea per screen. The step is part of the address, so the phone's back button goes one step back. */
-export function LessonPlayer({ lessonRef, steps }: { lessonRef: LessonRef; steps: Step[] }) {
+export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonRef; steps: Step[] }) {
   const { chapter, lesson, key } = lessonRef
+  const name = useName()
+  const steps = useMemo(() => personal(written, name), [written, name])
   const [params, setParams] = useSearchParams()
   const saved = useStore().lessonSteps[key] ?? 0
   const navigate = useNavigate()

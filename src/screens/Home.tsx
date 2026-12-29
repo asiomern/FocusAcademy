@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { course } from '../content/course'
 import { chapterPath, useCourseProgress, useGear } from '../lib/course'
+import { greeting, useName, useReturning } from '../lib/guide'
 import { prefersReducedMotion } from '../lib/store'
 import { ApertureRing } from '../ui/ApertureRing'
 import { Button } from '../ui/Button'
@@ -40,6 +41,8 @@ function useRingIntro(max: number) {
 export function Home() {
   const { camera, lens } = useGear()
   const { done, total, ratio, next, resuming, caughtUp } = useCourseProgress()
+  const name = useName()
+  const returning = useReturning()
   const ring = useRingIntro(lens.stops.length - 1)
   const at = course.indexOf(next.chapter)
   const upcoming = [...course.slice(at), ...course.slice(0, at)].slice(0, 4)
@@ -50,12 +53,12 @@ export function Home() {
         <DepthScene value={ring.value} animate={!ring.running} className={s.scene} onReady={ring.photoReady} />
         <p className={s.brand} dir="ltr">Focus Academy</p>
         <div className={s.heroText}>
-          <p>{caughtUp ? 'סיימתם את מה שמוכן. אפשר לחזור על' : resuming ? 'הפסקת כאן' : done ? 'השיעור הבא' : 'השיעור הראשון'}</p>
+          <p>{greeting({ name, returning: returning && (resuming || done > 0), caughtUp, resuming, started: done > 0 })}</p>
           <h1>{next.lesson.title}</h1>
           <Button to={next.path}>{caughtUp ? 'לחזור על השיעור' : resuming || done ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</Button>
         </div>
         <div className={s.ring}>
-          <p id="ring-hint">סובבו את הטבעת ותראו מה קורה לרקע</p>
+          <p id="ring-hint">מה יקרה לרקע אם נסובב את הטבעת?</p>
           <ApertureRing stops={lens.stops} value={ring.value} onChange={ring.take} />
         </div>
       </section>
@@ -65,7 +68,7 @@ export function Home() {
           <div className={s.course}>
             <div className={s.progress}>
               <Iris ratio={ratio} label={`הושלמו ${done} מתוך ${total} שיעורים`} size={104} />
-              <p><strong>{done} מתוך {total}</strong> שיעורים הושלמו. הצמצם נפתח ככל שמתקדמים.</p>
+              <p><strong>{done} מתוך {total}</strong> שיעורים כבר מאחוריך. הצמצם נפתח עוד קצת אחרי כל שיעור.</p>
             </div>
             <ul className={s.rail}>
               {upcoming.map((c) => (
@@ -83,9 +86,9 @@ export function Home() {
         <div className={s.split}>
           <Section title="לתרגל">
             <Rows>
-              <Row icon="aperture" title="סימולטורים" detail="לשחק עם ההגדרות ולראות מה משתנה" to="/practice/simulators" />
-              <Row icon="quiz" title="מבחנים" detail="שאלות קצרות, עם הסברים בסוף" to="/practice/quizzes" />
-              <Row icon="mission" title="משימות צילום" detail="לצאת עם המצלמה ולנסות" to="/practice/missions" />
+              <Row icon="aperture" title="סימולטורים" detail="לשחק, ולראות מה משתנה בתמונה" to="/practice/simulators" />
+              <Row icon="quiz" title="מבחנים" detail="לבדוק מה נשאר איתנו, עם הסברים בסוף" to="/practice/quizzes" />
+              <Row icon="mission" title="משימות צילום" detail="לצאת עם המצלמה ולנסות באמת" to="/practice/missions" />
             </Rows>
           </Section>
           <Section title="הציוד שלי">

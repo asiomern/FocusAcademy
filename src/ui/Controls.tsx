@@ -30,6 +30,17 @@ export function Slide({ label, low, high, value, max, onChange }: { label: strin
   )
 }
 
+export function Field({ label, detail, value, onChange, maxLength, placeholder }: { label: string; detail?: string; value: string; onChange: (value: string) => void; maxLength?: number; placeholder?: string }) {
+  const id = useId()
+  return (
+    <div className={s.text}>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="text" dir="auto" autoComplete="given-name" enterKeyHint="done" value={value} onChange={(e) => onChange(e.target.value)} maxLength={maxLength} placeholder={placeholder} aria-describedby={detail && `${id}-detail`} />
+      {detail && <small id={`${id}-detail`}>{detail}</small>}
+    </div>
+  )
+}
+
 export function Switch({ label, detail, checked, onChange }: { label: string; detail?: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className={s.switch}>

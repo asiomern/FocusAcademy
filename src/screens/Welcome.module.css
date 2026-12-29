@@ -1,0 +1,31 @@
+.welcome { position: relative; display: grid; grid-template-rows: minmax(14rem, 1fr) auto; min-height: 100svh; isolation: isolate; }
+.view { position: absolute; inset: 0 0 auto; height: min(62svh, 40rem); z-index: -1; overflow: hidden; }
+.scene { position: absolute; inset: 0; }
+.blades { position: absolute; inset: 0; width: 100%; height: 100%; }
+.blades path { fill: var(--night); }
+.blades line { stroke: var(--line); stroke-width: 1; }
+/* The photo melts into the page, so the words sit on a quiet surface */
+.view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(18 19 20 / 0.7), transparent 26%, transparent 50%, var(--night) 96%); }
+.top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + var(--s-3)) var(--gutter) 0; text-shadow: var(--shadow-text); white-space: nowrap; }
+.top p { font-size: var(--t-l); font-weight: 500; }
+.top button { min-height: var(--tap); padding-inline: var(--s-2); margin-inline-end: calc(-1 * var(--s-2)); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: currentColor; }
+.talk { grid-row: 2; max-width: 34rem; padding: 0 var(--gutter) calc(var(--safe-b) + var(--s-6)); animation: arrive var(--slow) var(--ease); }
+.talk, .talk form { display: grid; gap: var(--s-4); justify-items: start; }
+.talk form { width: 100%; }
+.talk form > div { width: 100%; }
+@keyframes arrive { from { opacity: 0; transform: translateY(1rem); } }
+.talk h1 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.1; overflow-wrap: anywhere; text-shadow: var(--shadow-text); }
+.talk h1:focus { outline: none; }
+.talk p { font-size: 1.1875rem; line-height: 1.5; }
+.talk ul { display: grid; gap: var(--s-4); }
+.talk li { display: flex; gap: var(--s-4); }
+.talk li svg { margin-top: 0.15rem; color: var(--copper); }
+.talk li p { color: var(--ink-2); font-size: var(--t-m); }
+.talk li b { display: block; color: var(--ink); font-size: 1.1875rem; font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-2); }
+@media (min-width: 56rem) {
+  .welcome { grid-template: 1fr / 1fr 1fr; align-items: center; }
+  .view { inset: 0 auto 0 0; width: 55%; height: auto; }
+  .view::after { background: linear-gradient(rgb(18 19 20 / 0.6), transparent 16%), linear-gradient(to left, var(--night), transparent 30%); }
+  .talk { grid-row: 1; grid-column: 1; padding-block: 6rem; }
+}

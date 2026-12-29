@@ -3,6 +3,10 @@ import { useSyncExternalStore } from 'react'
 /** Everything the app remembers, kept in this browser only. Bump VERSION and extend `load` when the shape changes. */
 export interface QuizResult { quizId: string; correct: number; total: number; at: number }
 export interface AppState {
+  /** What the learner asked to be called. Empty when they preferred not to say. */
+  name: string
+  /** The introduction was finished or skipped. */
+  met: boolean
   cameraId: string
   lensId: string
   completedLessons: string[]
@@ -18,6 +22,8 @@ const VERSION = 1
 const KEY = `focus-academy:v${VERSION}`
 
 const initial: AppState = {
+  name: '',
+  met: false,
   cameraId: 'sony-a7iii',
   lensId: 'sony-fe-85-14-gm',
   completedLessons: [],
@@ -62,6 +68,8 @@ function update(patch: Partial<AppState>) {
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
 export const actions = {
+  setName: (name: string) => update({ name: name.slice(0, 20) }),
+  setMet: (met: boolean) => update({ met }),
   visitLesson: (chapterId: string, lessonId: string) => update({ lastLesson: { chapterId, lessonId } }),
   reachStep: (key: string, step: number) => { if (state.lessonSteps[key] !== step) update({ lessonSteps: { ...state.lessonSteps, [key]: step } }) },
   completeLesson: (key: string) => update({ completedLessons: [...new Set([...state.completedLessons, key])], lessonSteps: { ...state.lessonSteps, [key]: 0 } }),

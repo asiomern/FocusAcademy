@@ -128,7 +128,7 @@ export function HoldStep({ step, onSolved }: Props<'hold'>) {
       stage={<><div className={s.photo}><Exposed level={level(ms)} />{taken && <ToneTag tone={toneOf(level(ms))} />}</div><Shutter live={{ open, share: ms / (GOOD_MS * 2.5) }} /></>}
       controls={<button type="button" className={s.hold} data-open={open}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); press() }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
-        onKeyDown={(e) => key(e, press)} onKeyUp={(e) => key(e, release)} onBlur={release} onContextMenu={(e) => e.preventDefault()}>{open ? 'האור נכנס. עזבו כדי לסגור' : 'לחצו והחזיקו'}</button>}
+        onKeyDown={(e) => key(e, press)} onKeyUp={(e) => key(e, release)} onBlur={release} onContextMenu={(e) => e.preventDefault()}>{open ? 'האור נכנס. משחררים כדי לסגור' : 'לוחצים ומחזיקים'}</button>}
       note={taken ? step.notes[toneOf(level(ms))] : open ? 'האור מצטבר על החיישן.' : 'הווילון סגור, והחיישן בחושך.'}>
       <Goals goals={step.goals} reached={reached} />
     </StepFrame>
@@ -145,13 +145,15 @@ export function FixStep({ step, onSolved }: Props<'fix'>) {
   }
   return (
     <StepFrame title={step.title} action={step.action} stage={dials.stage} controls={dials.controls}>
-      <div>{result !== 'right' && <Button onClick={check}>בדקו תשובה</Button>}</div>
+      <div>{result !== 'right' && <Button onClick={check}>לבדוק את התשובה</Button>}</div>
       <div aria-live="polite">{result && <Verdict ok={result === 'right'}>{result === 'right' ? step.right : result === 'wrongDial' ? step.wrongDial : step.still[result]}</Verdict>}</div>
     </StepFrame>
   )
 }
 
-const Recall = () => <p className={s.recall}>חזרה קצרה על השיעור הקודם</p>
+/** Openers for a wrong answer. The step picks one, so the same line does not come back every time. */
+const GENTLE = ['לא בדיוק, וזה בסדר.', 'רגע, ננסה להסתכל על זה אחרת.', 'עוד לא, ובשביל זה מנסים.']
+const Recall = () => <p className={s.recall}>רגע לפני שממשיכים: מה נשאר איתנו מהשיעור הקודם?</p>
 
 /** A wrong answer gets a reason, another picture and another try. The answer itself is told after the second miss. */
 export function CheckStep({ step, onSolved }: Props<'check'>) {
@@ -169,14 +171,14 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
       {step.visual && <div className={s.visual}><QuestionVisual visual={step.visual} /></div>}
       <Options name={id} labelledBy={id} options={step.options.map((o) => o.text)} pictures={step.options.map((o) => o.picture)} value={picked} onChange={setPicked} disabled={checked}
         marks={checked ? step.options.map((_, i) => (i === picked ? (ok ? 'ok' : 'miss') : undefined)) : undefined} />
-      {!checked && <div className={s.act}><Button onClick={check} disabled={picked === undefined}>בדקו תשובה</Button></div>}
+      {!checked && <div className={s.act}><Button onClick={check} disabled={picked === undefined}>לבדוק את התשובה</Button></div>}
       <div aria-live="polite">
         {checked && ok && <Verdict ok>{step.right}</Verdict>}
         {wrong && (
           <div className={s.help}>
-            <Verdict ok={false}>עוד לא. {step.options[picked!].why}</Verdict>
+            <Verdict ok={false}>{GENTLE[(step.question.length + misses) % GENTLE.length]} {step.options[picked!].why}</Verdict>
             {step.help && <><p>{step.help.text}</p><div className={s.visual}><QuestionVisual visual={step.help.visual} /></div></>}
-            {misses > 1 && <p><b>התשובה היא: {step.options[step.answer].text}.</b> {step.right.replace(/^נכון\. /, '')}</p>}
+            {misses > 1 && <p><b>התשובה היא: {step.options[step.answer].text}.</b> {step.right.replace(/^[^!]*! /, '')}</p>}
           </div>
         )}
       </div>
@@ -205,9 +207,9 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
           </li>
         ))}
       </ul>
-      <div aria-live="polite">{checked && <Verdict ok={all}>{all ? step.right : 'חלק מההתאמות עוד לא נכונות. קראו את ההסבר ונסו שוב, מה שנכון נשאר.'}</Verdict>}</div>
+      <div aria-live="polite">{checked && <Verdict ok={all}>{all ? step.right : 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.'}</Verdict>}</div>
       <div className={s.act}>
-        {!checked && <Button disabled={picks.includes(-1)} onClick={() => { setChecked(true); if (all) onSolved() }}>בדקו תשובה</Button>}
+        {!checked && <Button disabled={picks.includes(-1)} onClick={() => { setChecked(true); if (all) onSolved() }}>לבדוק את התשובה</Button>}
         {checked && !all && <Button onClick={() => { setChecked(false); setPicks(picks.map((p, i) => (right[i] ? p : -1))) }}>לנסות שוב</Button>}
       </div>
     </div>
@@ -230,7 +232,7 @@ export function OrderStep({ step, onSolved }: Props<'order'>) {
       </div>
       <div aria-live="polite">{result !== undefined && <Verdict ok={result}>{result ? step.right : step.wrong}</Verdict>}{result === false && <div className={s.visual}><Journey part={0} /></div>}</div>
       <div className={s.act}>
-        {result === undefined && <Button disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); setResult(ok); if (ok) onSolved() }}>בדקו תשובה</Button>}
+        {result === undefined && <Button disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); setResult(ok); if (ok) onSolved() }}>לבדוק את התשובה</Button>}
         {result === false && <Button onClick={() => { setOrder([]); setResult(undefined) }}>לנסות שוב</Button>}
       </div>
     </div>
@@ -241,7 +243,7 @@ export const RememberStep = ({ step }: { step: Extract<Step, { type: 'remember' 
   <div className={s.remember}>
     {step.visual && <QuestionVisual visual={step.visual} />}
     <div>
-      <p className={s.recall}>מה לזכור</p>
+      <p className={s.recall}>מה לוקחים מכאן</p>
       <h2 tabIndex={-1} data-step-title>{step.message}</h2>
       <p>{step.next}</p>
     </div>

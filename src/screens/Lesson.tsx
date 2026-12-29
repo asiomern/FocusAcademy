@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import { allLessons, chapterPath, findLesson } from '../lib/course'
+import { settle } from '../lib/guide'
 import { actions, useStore } from '../lib/store'
 import { Button } from '../ui/Button'
 import { PageTitle, Screen } from '../ui/Layout'
@@ -16,7 +17,7 @@ export function Lesson() {
   const ref = findLesson(chapterId, lessonId)
   const key = ref?.key
 
-  useEffect(() => { if (key && chapterId && lessonId) actions.visitLesson(chapterId, lessonId) }, [key, chapterId, lessonId])
+  useEffect(() => { if (key && chapterId && lessonId) { actions.visitLesson(chapterId, lessonId); settle() } }, [key, chapterId, lessonId])
   if (!ref) return <NotFound />
 
   const at = allLessons.indexOf(ref)

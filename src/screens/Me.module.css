@@ -7,6 +7,7 @@
 .chapters li > :last-child { grid-column: 1 / -1; }
 .chapters li > :nth-child(2) { color: var(--ink-2); font-variant-numeric: tabular-nums; direction: ltr; }
 .empty p { margin-bottom: var(--s-4); color: var(--ink-2); }
+.again { margin-top: var(--s-4); }
 .reset { margin-top: var(--s-4); }
 .dialog { width: min(30rem, calc(100vw - 2rem)); margin: auto; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-sheet); background: var(--charcoal); color: var(--ink); box-shadow: var(--shadow-lift); }
 .dialog::backdrop { background: rgb(8 9 10 / 0.72); }

@@ -80,7 +80,7 @@ export type MicroStep =
   | { type: 'expose'; title: string; action: string; dials: Dial[]; start: Partial<Record<Dial, number>>; goals: { text: string; tone: Tone; opening?: 'big' | 'small' }[]; notes: Record<Tone, string>; principle: string; caption: string }
   | { type: 'hold'; title: string; action: string; goals: { text: string; tone: Tone }[]; notes: Record<Tone, string>; principle: string; caption: string }
   | { type: 'fix'; title: string; action: string; dials: Dial[]; start: Partial<Record<Dial, number>>; use: Dial; right: string; still: Record<'dark' | 'bright', string>; wrongDial?: string }
-  | { type: 'check'; recall?: boolean; question: string; visual?: QuestionVisual; options: { text: string; picture?: QuestionVisual; why?: string }[]; answer: number; right: string; help?: { visual: QuestionVisual; text: string } }
+  | { /** `right` opens with a short cheer that ends in "!". */ type: 'check'; recall?: boolean; question: string; visual?: QuestionVisual; options: { text: string; picture?: QuestionVisual; why?: string }[]; answer: number; right: string; help?: { visual: QuestionVisual; text: string } }
   | { type: 'match'; recall?: boolean; title: string; action: string; choices: string[]; items: { text?: string; picture?: QuestionVisual; answer: number; why: string }[]; right: string }
   | { type: 'order'; title: string; action: string; items: string[]; answer: number[]; right: string; wrong: string }
   | { type: 'remember'; message: string; visual?: QuestionVisual; next: string }
