@@ -11,6 +11,6 @@ export const NotFound = () => (
 export const CrashScreen = () => (
   <Screen title="משהו השתבש" narrow>
     <PageTitle title="המסך לא נטען">טעינה מחדש פותרת את זה ברוב המקרים. ההתקדמות שלך שמורה במכשיר.</PageTitle>
-    <Button icon="reset" onClick={() => window.location.assign('/')}>טעינה מחדש</Button>
+    <Button icon="reset" onClick={() => window.location.assign(import.meta.env.BASE_URL)}>טעינה מחדש</Button>
   </Screen>
 )

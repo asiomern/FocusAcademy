@@ -14,8 +14,10 @@ interface Props {
   style?: CSSProperties
 }
 
-export const srcSet = (id: ImageId) => images[id].widths.map((w) => `/images/${id}-${w}.webp ${w}w`).join(', ')
-export const largest = (id: ImageId) => `/images/${id}-${images[id].widths.at(-1)}.webp`
+/** Resolves a file in public/images under whatever path the site is served from. */
+export const imageUrl = (file: string) => `${import.meta.env.BASE_URL}images/${file}`
+export const srcSet = (id: ImageId) => images[id].widths.map((w) => `${imageUrl(`${id}-${w}.webp`)} ${w}w`).join(', ')
+export const largest = (id: ImageId) => imageUrl(`${id}-${images[id].widths.at(-1)}.webp`)
 
 /** Fills its box and keeps the photo's subject in frame. */
 export function Photo({ image, alt = '', sizes = '100vw', ratio, eager, className, style }: Props) {

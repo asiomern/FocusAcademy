@@ -1,5 +1,6 @@
 import { images } from '../content/images'
 import { cx } from './cx'
+import { imageUrl } from './Photo'
 import s from './DepthScene.module.css'
 
 /**
@@ -13,9 +14,9 @@ export function DepthScene({ value, animate = true, className }: { value: number
   return (
     <div className={cx(s.scene, className)} role="img" aria-label={images.hero.alt}>
       <div className={s.back} style={{ filter: `blur(${blur.toFixed(3)}cqmax)`, transition: animate ? undefined : 'none' }}>
-        <img src="/images/hero-back.webp" alt="" style={{ objectPosition: position }} draggable={false} />
+        <img src={imageUrl('hero-back.webp')} alt="" style={{ objectPosition: position }} draggable={false} />
       </div>
-      <img className={s.subject} src="/images/hero-subject.webp" alt="" style={{ objectPosition: position }} draggable={false} />
+      <img className={s.subject} src={imageUrl('hero-subject.webp')} alt="" style={{ objectPosition: position }} draggable={false} />
     </div>
   )
 }
