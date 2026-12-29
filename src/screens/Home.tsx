@@ -19,9 +19,10 @@ function useRingIntro(max: number) {
   const [play] = useState(() => !introPlayed && !prefersReducedMotion())
   const [value, setValue] = useState(play ? max : 0)
   const [running, setRunning] = useState(play)
+  const [photoReady, setPhotoReady] = useState(false)
   const frame = useRef(0)
   useEffect(() => {
-    if (!play) return
+    if (!play || !photoReady || introPlayed) return
     const start = performance.now() + 700
     const step = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / 1900))
@@ -31,9 +32,9 @@ function useRingIntro(max: number) {
     }
     frame.current = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame.current)
-  }, [play, max])
+  }, [play, photoReady, max])
   const take = (next: number) => { cancelAnimationFrame(frame.current); introPlayed = true; setRunning(false); setValue(next) }
-  return { value, running, take }
+  return { value, running, take, photoReady: () => setPhotoReady(true) }
 }
 
 export function Home() {
@@ -46,7 +47,7 @@ export function Home() {
   return (
     <Screen title="Focus Academy" bleed>
       <section className={s.hero}>
-        <DepthScene value={ring.value} animate={!ring.running} className={s.scene} />
+        <DepthScene value={ring.value} animate={!ring.running} className={s.scene} onReady={ring.photoReady} />
         <p className={s.brand} dir="ltr">Focus Academy</p>
         <div className={s.heroText}>
           <p>{started ? 'הפסקת כאן' : 'השיעור הראשון'}</p>
