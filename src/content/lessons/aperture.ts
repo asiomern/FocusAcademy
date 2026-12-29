@@ -5,9 +5,9 @@ import { shutterFor } from '../../lib/optics'
 /**
  * Lesson: aperture and depth of field. The reference for every later lesson.
  * Camera facts: ILCE-7M3 Help Guide (read). Screen and buttons: photo of the camera's back.
- * Aperture ring facts: Sony's manual for the GM II version of the lens (read), and the photo of this lens for its markings.
- * The manual of this exact lens, 45752770M.pdf, is linked in the lesson but sony.com refused to serve it to our tools.
- * IRIS LOCK exists only on GM II, so it must not appear here.
+ * From the lens manual, 4-575-277-01 (read): aperture ring, "A" on the ring, f/1.4 to f/16, AF/MF switch.
+ * Not in the manual: 11 aperture blades (Sony's specifications page), third-stop ring steps (Sony's product page).
+ * IRIS LOCK exists only on the GM II version, so it must not appear here.
  */
 
 /** Where each number is printed on the `ring` photo, in percent. The white index line sits above 5.6. */
@@ -186,17 +186,20 @@ export const apertureLesson: Step[] = [
         { label: 'במסך', image: 'back', markers: [{ x: 33.7, y: 88.8, size: 11 }], text: 'הצמצם מופיע בתחתית המסך ליד האות F. בתמונה הוא F4.5. מצד שמאל שלו מהירות התריס, ומצד ימין ה‑ISO.' },
       ] },
       { title: 'פקסו על העין', views: [
-        { image: 'elder', markers: [{ x: 62, y: 44, size: 15 }], text: 'המצלמה יודעת למצוא פנים ולהעדיף אותן בפוקוס. בתפריט \u2068Camera Settings1\u2069, תחת \u2068Face/Eye AF Set.\u2069, הפעילו את \u2068Face/Eye Prty in AF\u2069. לחצו על כפתור הצילום עד חצי הדרך, וחכו לסימון הפוקוס. נדרשת גרסת תוכנה 3.00 ומעלה.' },
+        { label: 'מפעילים AF', image: 'back', markers: [{ x: 18.3, y: 45, size: 13 }], text: 'AF הוא פוקוס אוטומטי: המצלמה מחדדת במקומכם. הוא עובד רק כשגם העדשה וגם המצלמה מכוונות אליו. בעדשה, הזיזו את המתג AF/MF שבצד ל‑AF. במצלמה, לחצו MENU, ותחת \u2068Camera Settings1\u2069 בחרו \u2068Focus Mode\u2069 ואז \u2068Single-shot AF\u2069, שמתאים למי שעומד במקום.' },
+        { label: 'על העין', image: 'elder', markers: [{ x: 62, y: 44, size: 15 }], text: 'המצלמה יודעת למצוא פנים ולהעדיף אותן בפוקוס. בתפריט \u2068Camera Settings1\u2069, תחת \u2068Face/Eye AF Set.\u2069, הפעילו את \u2068Face/Eye Prty in AF\u2069. לחצו על כפתור הצילום עד חצי הדרך, וחכו לסימון הפוקוס. נדרשת גרסת תוכנה 3.00 ומעלה.' },
       ] },
       { title: 'בדקו לפני הצילום ואחריו', views: [
         { label: 'לפני', display: { position: 0, shutter: '1/8000', warn: true, mark: 'shutter' }, text: 'מהירות התריס מהבהבת? המצלמה לא מצליחה להתאים אותה לאור. שנו את הצמצם עד שההבהוב נפסק.' },
         { label: 'אחרי', image: 'back', markers: PLAYBACK, text: 'כפתור 1 מציג את התמונה, וכפתור 2 מגדיל אותה. סובבו את הגלגל העגול כדי לשנות את ההגדלה, ובדקו שהעין חדה.' },
       ] },
     ],
-    caption: 'פעולות המצלמה אומתו במדריך הרשמי של A7 III. פעולת טבעת הצמצם אומתה במדריך הרשמי של Sony לדגם השני של העדשה, GM II. סימוני הטבעת נראים בתמונה של העדשה שלכם. את המדריך שלה עצמה לא הצלחנו לפתוח, והקישור אליו כאן.',
+    caption: 'פעולות המצלמה אומתו במדריך הרשמי של A7 III. טבעת הצמצם, טווח הערכים ומתג AF/MF אומתו במדריך ההפעלה של העדשה. 11 הלהבים מופיעים במפרט הרשמי, ושליש הצעד בעמוד המוצר הרשמי.',
     sources: [
       { label: 'מדריך Sony ל‑A7 III', url: 'https://helpguide.sony.net/ilc/1720/v1/en/print.html' },
       { label: 'מדריך Sony לעדשה', url: 'https://www.sony.com/electronics/support/res/manuals/4575/45752770M.pdf' },
+      { label: 'מפרט העדשה', url: 'https://www.sony.com/en-jo/electronics/camera-lenses/sel85f14gm/specifications' },
+      { label: 'עמוד המוצר', url: 'https://electronics.sony.com/imaging/lenses/full-frame-e-mount/p/sel85f14gm' },
     ],
   },
   {
