@@ -1,0 +1,2 @@
+.blades { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.blades figure { margin: 0; text-align: center; }

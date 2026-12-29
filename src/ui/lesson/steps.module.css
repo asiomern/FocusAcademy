@@ -24,17 +24,41 @@
 .caption { margin-top: var(--s-5); color: var(--ink-3); font-size: var(--t-xs); line-height: 1.6; }
 .caption a { display: inline-flex; align-items: center; min-height: var(--tap); margin-inline-end: var(--s-5); color: var(--copper-strong); text-decoration: underline; text-underline-offset: 0.25em; }
 
-.situations { display: grid; gap: var(--s-7); }
+.reading { display: block; color: var(--copper-strong); font-weight: 500; }
+.roles { border-top: 1px solid var(--line); }
+.roles div { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+.roles dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.roles dd + dd { grid-column: 1 / -1; color: var(--ink-2); font-size: var(--t-s); font-weight: 400; }
+
+.count { margin-bottom: var(--s-3); color: var(--ink-2); }
+.count:focus { outline: none; }
+.situation { display: grid; gap: var(--s-4); }
+.situation > *, .after > * { min-width: 0; }
 .situation > img { height: auto; border-radius: var(--r-photo); }
-.situation h3 { margin-top: var(--s-4); font-size: var(--t-l); }
-.situation > p { color: var(--ink-2); }
-.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin: var(--s-3) 0; }
-.picks button { min-height: var(--tap); border: 1px solid var(--control-line); border-radius: var(--r-control); text-align: center; font-size: var(--t-m); transition: background var(--fast), border-color var(--fast); }
-.picks button[aria-pressed='true'] { border-color: var(--copper); background: rgb(219 162 116 / 0.14); }
-.picks button[aria-pressed='true'][data-best='true'] { border-color: var(--focus-ok); background: rgb(134 199 150 / 0.14); }
-.result p { display: flex; gap: var(--s-2); }
-.good svg { margin-top: 0.2rem; color: var(--focus-ok); }
-.result .lesson { margin-top: var(--s-2); color: var(--copper-strong); font-weight: 500; }
+.situation h3 { font-size: var(--t-l); }
+.seen { color: var(--ink-2); }
+.ask { margin-top: var(--s-3); font-size: 1.1875rem; font-weight: 500; line-height: 1.5; }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin: var(--s-4) 0; }
+.picks label { position: relative; display: grid; place-items: center; min-height: var(--tap); border: 1px solid var(--control-line); border-radius: var(--r-control); font-size: var(--t-m); cursor: pointer; transition: background var(--fast), border-color var(--fast); }
+.picks input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
+.picks label:has(input:checked) { border-color: var(--copper); background: rgb(219 162 116 / 0.14); }
+.picks label:has(input:focus-visible) { outline: 2px solid var(--copper-strong); outline-offset: 3px; }
+.picks[data-checked='true'] label { cursor: default; }
+.picks[data-checked='true'] label[data-mark='best'] { border-color: var(--focus-ok); background: rgb(134 199 150 / 0.14); }
+.picks[data-checked='true'] label[data-mark='miss'] { border-color: var(--miss); background: rgb(229 143 123 / 0.12); }
+.answer { display: grid; gap: var(--s-3); }
+.answer b, .adjust b { font-weight: 500; }
+.verdict { display: flex; gap: var(--s-2); }
+.verdict strong { font-size: 1.1875rem; font-weight: 500; }
+.verdict svg { flex: none; margin-top: 0.2rem; }
+.good svg { color: var(--focus-ok); }
+.bad svg { color: var(--miss); }
+.after { display: grid; gap: var(--s-6); margin-top: var(--s-4); animation: open var(--mid) var(--ease); }
+.demo { display: grid; gap: var(--s-3); align-content: start; }
+.demo > * { min-width: 0; }
+.demo h4 { font-size: var(--t-l); font-weight: 400; }
+.adjust { padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--copper); }
+.moves { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 
 .guide { max-width: 44rem; }
 .guide > li { border-top: 1px solid var(--line); }
@@ -45,10 +69,6 @@
 .panel > * { min-width: 0; width: 100%; }
 .panel > a, .panel > button { width: auto; }
 @keyframes open { from { opacity: 0; transform: translateY(-0.5rem); } }
-.guidePhoto { position: relative; overflow: hidden; border-radius: var(--r-photo); direction: ltr; }
-.guidePhoto > img { height: auto; }
-.marker { position: absolute; aspect-ratio: 1; translate: -50% -50%; border: 3px solid var(--copper-strong); border-radius: 50%; box-shadow: 0 0 0 100vmax rgb(8 9 10 / 0.42); animation: aim var(--slow) var(--ease); }
-@keyframes aim { from { opacity: 0; scale: 1.8; } }
 .guideText { font-size: 1.1875rem; line-height: 1.6; }
 
 .missionTitle { font-size: var(--t-l); }
@@ -58,4 +78,4 @@
 .checks input:checked + i { border-color: var(--focus-ok); background: var(--focus-ok); color: #0f2114; }
 .checks input:checked + i svg { opacity: 1; }
 .checks input:focus-visible + i { outline: 2px solid var(--copper-strong); outline-offset: 3px; }
-@media (min-width: 56rem) { .situations { grid-template-columns: 1fr 1fr; } .scene { max-height: 70svh; } }
+@media (min-width: 56rem) { .situation { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-6); } .after { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: var(--s-7); } .scene { max-height: 70svh; } }

@@ -6,6 +6,7 @@ import { DepthScene } from './DepthScene'
 import { Icon } from './Icon'
 import { Iris } from './Iris'
 import { Meter } from './Meter'
+import { QuestionVisual } from './lesson/QuestionVisual'
 import s from './QuizView.module.css'
 
 /** One question per step. Answers and explanations appear only at the end. */
@@ -35,7 +36,7 @@ export function QuizView({ questions, onFinish, exit }: { questions: Question[];
           <Iris ratio={correct / questions.length} label={`${correct} מתוך ${questions.length} תשובות נכונות`} size={148} />
           <div>
             <h2 ref={heading} tabIndex={-1}>{correct} מתוך {questions.length} נכונות</h2>
-            <p>{correct === questions.length ? 'כל התשובות נכונות.' : 'ההסברים כאן למטה. אפשר לנסות שוב בכל זמן.'}</p>
+            <p>{correct === questions.length ? 'כל התשובות נכונות. כדאי לעבור שוב על ההסברים כאן למטה.' : 'ההסברים כאן למטה. אפשר לנסות שוב בכל זמן.'}</p>
           </div>
         </div>
         <ol className={s.review}>
@@ -43,10 +44,21 @@ export function QuizView({ questions, onFinish, exit }: { questions: Question[];
             const ok = answers[i] === q.answer
             return (
               <li key={q.id}>
-                <h3>{q.prompt}</h3>
-                <p className={cx(s.answer, ok ? s.ok : s.miss)}><Icon name={ok ? 'check' : 'close'} size={20} /><span>התשובה שלך: <bdi>{q.options[answers[i]!]}</bdi></span></p>
-                {!ok && <p className={cx(s.answer, s.ok)}><Icon name="check" size={20} /><span>התשובה הנכונה: <bdi>{q.options[q.answer]}</bdi></span></p>}
+                <h3><span className="sr-only">שאלה {i + 1}: </span>{q.prompt}</h3>
+                {q.visual && <div className={s.visualBox}><QuestionVisual visual={q.visual} /></div>}
+                {q.scenes && (
+                  <div className={cx(s.pair, s.reviewPair)}>
+                    {q.scenes.map((value, n) => (
+                      <figure key={n} data-mark={n === q.answer ? 'ok' : n === answers[i] ? 'miss' : undefined}>
+                        <DepthScene value={value} alt={value < 3 ? 'הרקע מטושטש' : 'הרקע חד'} className={s.scene} /><figcaption>{q.options[n]}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
+                <p className={cx(s.answer, ok ? s.ok : s.miss)}><Icon name={ok ? 'check' : 'close'} size={20} /><span>{ok ? 'נכון. ' : 'לא נכון. '}בחרתם: <bdi>{q.options[answers[i]!]}</bdi></span></p>
+                <p className={cx(s.answer, s.ok)}><Icon name="check" size={20} /><span>התשובה הנכונה: <bdi>{q.options[q.answer]}</bdi></span></p>
                 <p className={s.why}>{q.explanation}</p>
+                {q.tip && <p className={s.tip}><b>לנסות במצלמה:</b> {q.tip}</p>}
               </li>
             )
           })}
@@ -66,6 +78,7 @@ export function QuizView({ questions, onFinish, exit }: { questions: Question[];
       <Meter done={step} total={questions.length} label="התקדמות במבחן" />
       <div key={q.id} className={s.question}>
         <h2 ref={heading} tabIndex={-1} id="question">{q.prompt}</h2>
+        {q.visual && <div className={s.visualBox}><QuestionVisual visual={q.visual} /></div>}
         <div role="radiogroup" aria-labelledby="question" className={cx(s.options, q.scenes && s.pair)}>
           {q.options.map((option, i) => (
             <label key={option} className={q.scenes && s.visual}>

@@ -1,0 +1,6 @@
+.box { position: relative; overflow: hidden; border-radius: var(--r-photo); direction: ltr; }
+.box > img { height: auto; }
+.marker { position: absolute; aspect-ratio: 1; translate: -50% -50%; border: 3px solid var(--copper-strong); border-radius: 50%; box-shadow: 0 0 0 100vmax rgb(8 9 10 / 0.42); animation: aim var(--slow) var(--ease); }
+.numbered { box-shadow: 0 0 0 2px rgb(8 9 10 / 0.6); }
+.marker b { position: absolute; top: -0.9rem; left: -0.9rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--copper-strong); color: var(--on-copper); font: 500 0.9375rem/1 var(--font); }
+@keyframes aim { from { opacity: 0; scale: 1.8; } }

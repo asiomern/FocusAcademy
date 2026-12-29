@@ -6,7 +6,7 @@ import { actions, useStore } from '../../lib/store'
 import { Button } from '../Button'
 import { BackLink, Screen } from '../Layout'
 import { Meter } from '../Meter'
-import { ChooseStep, DepthStep, ExploreStep, GuideStep, IntroStep, LightStep, MechanismStep, MissionStep, QuizStep } from './steps'
+import { ChooseStep, DepthStep, ExploreStep, GuideStep, IntroStep, LightStep, MechanismStep, MissionStep, QuizStep, ShutterStep } from './steps'
 import s from './LessonPlayer.module.css'
 
 function StepView({ step, onDone }: { step: Step; onDone: () => void }) {
@@ -15,6 +15,7 @@ function StepView({ step, onDone }: { step: Step; onDone: () => void }) {
     case 'explore': return <ExploreStep step={step} />
     case 'mechanism': return <MechanismStep step={step} />
     case 'depth': return <DepthStep step={step} />
+    case 'shutter': return <ShutterStep step={step} />
     case 'light': return <LightStep step={step} />
     case 'choose': return <ChooseStep step={step} />
     case 'guide': return <GuideStep step={step} />

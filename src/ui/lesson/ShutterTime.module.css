@@ -1,0 +1,8 @@
+.box { overflow: hidden; border-radius: var(--r-photo); background: linear-gradient(#202427, #15171a 50%); direction: ltr; }
+.box svg { display: block; width: 100%; height: auto; }
+.tree { fill: #4b5d52; }
+.ground { stroke: var(--control-line); }
+.seam { fill: none; stroke: var(--copper-deep); stroke-width: 1.5; }
+.label { padding: var(--s-3) var(--s-4); direction: rtl; color: var(--ink-2); font-size: var(--t-s); }
+.cell { fill: var(--graphite); stroke: var(--night); }
+.lit { fill: var(--copper-strong); }

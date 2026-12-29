@@ -21,8 +21,15 @@ const SPEEDS: Record<number, string> = {
 }
 const FASTEST = 13
 
-/** What aperture priority would choose at ISO 100. `light` is the exposure value of the scene. */
-export function shutterFor(position: number, light: number) {
-  const power = light - 1 - Math.round(position)
-  return { label: SPEEDS[Math.min(FASTEST, power)], tooBright: power > FASTEST, handheldRisk: power < 7 }
+/** What aperture priority would choose at a fixed ISO. `light` is the exposure value of the scene at ISO 100. */
+export function shutterFor(position: number, light: number, iso = 100) {
+  const power = light - 1 - Math.round(position) + Math.round(Math.log2(iso / 100))
+  const label = SPEEDS[Math.min(FASTEST, power)]
+  return { power, label, spoken: spoken(label), tooBright: power > FASTEST, handheldRisk: power < 7 }
+}
+
+/** How to read a shutter speed out loud, for someone who has never seen one. */
+function spoken(label: string) {
+  if (label.startsWith('1/')) return `חלק אחד מתוך ${label.slice(2)} של שנייה`
+  return { '0.5"': 'חצי שנייה', '1"': 'שנייה שלמה', '2"': 'שתי שניות שלמות' }[label] ?? `${label.replace('"', '')} שניות שלמות`
 }

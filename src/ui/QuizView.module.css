@@ -29,3 +29,11 @@
 .pair { grid-template-columns: 1fr 1fr; }
 .options .visual { flex-wrap: wrap; padding: var(--s-2) var(--s-2) var(--s-3); gap: var(--s-3); }
 .visual .scene { width: 100%; aspect-ratio: 1; border-radius: var(--r-photo); }
+.visualBox { margin-block: var(--s-4); }
+.reviewPair { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
+.reviewPair figure { margin: 0; padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-control); text-align: center; }
+.reviewPair figure[data-mark='ok'] { border-color: var(--focus-ok); }
+.reviewPair figure[data-mark='miss'] { border-color: var(--miss); }
+.reviewPair .scene { width: 100%; aspect-ratio: 1; margin-bottom: var(--s-2); border-radius: var(--r-photo); }
+.tip { margin-top: var(--s-3); padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--copper); }
+.tip b { font-weight: 500; }

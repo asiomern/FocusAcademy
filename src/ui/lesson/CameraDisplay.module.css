@@ -1,7 +1,10 @@
 .display { position: relative; overflow: hidden; border: 0.5rem solid #0a0b0c; border-radius: var(--r-control); background: #000; }
-.scene { width: 100%; aspect-ratio: 3 / 2; }
+.scene { width: 100%; aspect-ratio: 3 / 2; overflow: hidden; }
+.scene > img { transition: filter var(--mid); }
+.wide { aspect-ratio: 2 / 1; }
 .mode { position: absolute; z-index: 1; top: var(--s-2); left: var(--s-2); min-width: 1.9rem; text-align: center; border: 1.5px solid #fff; border-radius: 4px; background: rgb(0 0 0 / 0.45); font-weight: 500; }
 .row { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-around; padding: var(--s-2); text-align: center; white-space: nowrap; font-size: clamp(0.875rem, 5vw, 1.1875rem); font-variant-numeric: tabular-nums; }
 .shutter { color: var(--copper-strong); font-weight: 500; }
 .warn { color: var(--miss); animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0.2; } }
+.row [data-mark='true'] { padding: 0 var(--s-2); border-radius: 2rem; outline: 3px solid var(--copper-strong); outline-offset: 2px; }

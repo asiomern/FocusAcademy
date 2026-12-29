@@ -22,8 +22,34 @@ export interface RingNote { from: number; text: string }
 export interface Marker { x: number; y: number; size: number }
 
 interface Hands { title: string; action: string; start: number; notes: RingNote[]; principle: string }
-export interface Situation { image: ImageId; title: string; question: string; options: { stop: string; best?: boolean; result: string }[]; lesson: string }
-export interface GuideView { label?: string; image: ImageId | 'display'; marker?: Marker; text: string }
+/** Something in the side view of a scene. `need` marks what must come out sharp. */
+export interface Target { at: number; label: string; kind: 'person' | 'eye' | 'ear' | 'rock' | 'tree' | 'mountain'; need?: boolean }
+/** A side view of a scene, in metres. The camera focuses at `focus`. */
+export interface SceneView { focus: number; from: number; to: number; targets: Target[] }
+
+/** A real scene to choose an aperture for. Nothing about the recommended answer is shown before the learner checks. */
+export interface Situation {
+  image: ImageId; title: string
+  /** What is in the photo. */
+  seen: string
+  question: string
+  options: { stop: number; result: string }[]
+  best: number
+  why: string
+  /** What to change when the starting point is not enough. */
+  adjust: string
+  /** Typical light and a fixed ISO, for the calculated shutter speed. */
+  light: number; iso: number
+  /** Side view to try after checking. Without it, the demo is about shutter time. */
+  view?: SceneView
+  goal: string
+  how: GuidePart
+}
+
+/** A drawn camera screen. `position` is the ring position. */
+export interface DisplayView { position: number; shutter: string; iso?: number; warn?: boolean; photo?: ImageId; mark?: 'aperture' | 'shutter' }
+/** One marker spotlights a place; several markers are numbered. */
+export interface GuideView { label?: string; image?: ImageId; display?: DisplayView; markers?: Marker[]; text: string }
 export interface GuidePart { title: string; views: GuideView[] }
 
 /**
@@ -35,7 +61,8 @@ export type Step =
   | (Hands & { type: 'explore'; caption: string; goals: { text: string; min?: number; max?: number }[] })
   | (Hands & { type: 'mechanism'; caption: string })
   | (Hands & { /** Here `from` in the notes is the depth of field in centimetres. */ type: 'depth'; caption: string; distances: number[] })
-  | (Omit<Hands, 'notes'> & { type: 'light'; caption: string; scenes: { label: string; light: number }[]; results: { tooBright: string; slow: string; fine: string } })
+  | { type: 'shutter'; title: string; action: string; start: number; speeds: { parts: number; note: string }[]; principle: string; caption: string }
+  | (Omit<Hands, 'notes'> & { type: 'light'; caption: string; scenes: { label: string; light: number; why: string }[]; results: { tooBright: string; verySlow: string; slow: string; fine: string; fast: string } })
   | { type: 'choose'; title: string; action: string; situations: Situation[]; caption: string }
   | { type: 'guide'; title: string; action: string; parts: GuidePart[]; caption: string; sources: { label: string; url: string }[] }
   | { type: 'mission'; title: string; action: string; missionId: string; caption: string }
@@ -79,7 +106,16 @@ export interface Lens {
 export interface Question { id: string; prompt: string; options: string[]; answer: number; explanation: string
   /** Shows each option as the demo photo at this ring position, instead of text alone. */
   scenes?: number[]
+  /** Shown with the question, and again in the summary. */
+  visual?: QuestionVisual
+  /** What to do with the camera in hand. */
+  tip?: string
 }
+export type QuestionVisual =
+  | { type: 'photo'; image: ImageId; marker?: Marker; alt: string }
+  | { type: 'blades'; positions: number[] }
+  | { type: 'view'; view: SceneView; alt: string }
+  | { type: 'display'; display: DisplayView; alt: string }
 export interface Quiz { id: string; title: string; questions?: Question[] }
 export interface Simulator { id: string; title: string; summary: string; ready: boolean }
 export interface Mission { id: string; title: string; sample?: boolean; steps: string[]; image: ImageId }

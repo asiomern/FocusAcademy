@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { images } from '../../content/images'
 import { missions, quizzes } from '../../content/practice'
 import type { GuidePart, RingNote, Situation, Step } from '../../content/types'
 import { useGear } from '../../lib/course'
@@ -17,6 +18,10 @@ import { QuizView } from '../QuizView'
 import { ApertureBlades } from './ApertureBlades'
 import { CameraDisplay } from './CameraDisplay'
 import { DepthDiagram } from './DepthDiagram'
+import { LightBalance } from './LightBalance'
+import { Marked } from './Marked'
+import { ShutterTime } from './ShutterTime'
+import { SideView } from './SideView'
 import { StepFrame } from './StepFrame'
 import s from './steps.module.css'
 
@@ -93,58 +98,151 @@ export function DepthStep({ step }: { step: Of<'depth'> }) {
   )
 }
 
+export function ShutterStep({ step }: { step: Of<'shutter'> }) {
+  const [at, setAt] = useState(step.start)
+  const [seen, setSeen] = useState([step.start])
+  const { parts, note } = step.speeds[at]
+  return (
+    <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={seen.length > 2}
+      stage={<ShutterTime parts={parts} />}
+      controls={<Segmented label="מהירות התריס, בשניות" value={at} onChange={(i) => { setAt(i); if (!seen.includes(i)) setSeen([...seen, i]) }} options={step.speeds.map((x, i) => ({ value: i, label: `1/${x.parts}` }))} />}
+      note={<><strong className={s.reading}><bdi>1/{parts}</bdi> קוראים: חלק אחד מתוך {parts} של שנייה.</strong>{note}</>} />
+  )
+}
+
+const isolate = (text: string) => `\u2068${text}\u2069`
+
 export function LightStep({ step }: { step: Of<'light'> }) {
   const { value, index, stop, moved, ring } = useRing(step.start)
-  const [scene, setScene] = useState(0)
+  const [scene, setScene] = useState(1)
   const [changed, setChanged] = useState(false)
-  const shutter = shutterFor(index, step.scenes[scene].light)
+  const [now, setNow] = useState({ index, scene })
+  const [before, setBefore] = useState<{ index: number; scene: number }>()
+  if (now.index !== index || now.scene !== scene) { setBefore(now); setNow({ index, scene }) }
+
+  const { light, why } = step.scenes[scene]
+  const shutter = shutterFor(index, light)
+  const effect = shutter.tooBright ? step.results.tooBright : shutter.power < 3 ? step.results.verySlow : shutter.handheldRisk ? step.results.slow : shutter.power > 8 ? step.results.fast : step.results.fine
+
+  // Why the number has just changed, in the learner's own terms.
+  let reason = why
+  if (before && before.scene === scene && !shutter.tooBright) {
+    const was = shutterFor(before.index, light), steps = Math.abs(index - before.index), closed = index > before.index
+    if (!was.tooBright) reason = `${closed ? 'סגרתם' : 'פתחתם'} את הצמצם: נכנס ${steps === 1 ? (closed ? 'חצי מהאור' : 'פי 2 אור') : closed ? `פי ${2 ** steps} פחות אור` : `פי ${2 ** steps} אור`}. לכן המצלמה ${closed ? 'האריכה' : 'קיצרה'} את הזמן פי ${2 ** steps}, ${isolate(was.label)} הפך ל‑${isolate(shutter.label)}.`
+  }
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={moved && changed}
-      stage={<CameraDisplay value={value} stop={stop} shutter={shutter.label} warn={shutter.tooBright} />}
+      stage={<><CameraDisplay value={value} stop={stop} shutter={shutter.label} warn={shutter.tooBright} mark="shutter" wide /><p className={s.reading}><bdi>{shutter.label}</bdi> פירושו {shutter.spoken}.</p><LightBalance light={light} position={index}>{shutter.tooBright ? 'השורה עברה את הקו: יותר מדי אור.' : reason}</LightBalance></>}
       controls={<>{ring}<Segmented label="כמה אור יש" value={scene} onChange={(i) => { setScene(i); setChanged(true) }} options={step.scenes.map((x, i) => ({ value: i, label: x.label }))} /></>}
-      note={shutter.tooBright ? step.results.tooBright : shutter.handheldRisk ? step.results.slow : step.results.fine}>
-      <Readout items={[{ label: 'בחרתם', value: `f/${stop}` }, { label: 'המצלמה בחרה', value: `${shutter.label.replace('"', '')} שנ׳` }]} />
+      note={effect}>
+      <div>
+        <h3 className={s.small}>מי קובע מה בהדמיה הזאת</h3>
+        <dl className={s.roles}>
+          <div><dt>צמצם</dt><dd><bdi>f/{stop}</bdi></dd><dd>אתם, בטבעת</dd></div>
+          <div><dt>מהירות תריס</dt><dd><bdi>{shutter.label}</bdi></dd><dd>המצלמה, לפי האור</dd></div>
+          <div><dt>ISO, רגישות לאור</dt><dd>100</dd><dd>קבוע כאן, כדי שרק התריס ישתנה. ב‑<bdi>ISO AUTO</bdi> המצלמה יכולה לשנות גם אותו.</dd></div>
+        </dl>
+      </div>
     </StepFrame>
   )
 }
 
-function SituationCard({ situation }: { situation: Situation }) {
-  const [picked, setPicked] = useState<number>()
-  const option = picked === undefined ? undefined : situation.options[picked]
+/** After checking: turn the ring and watch the same scene work or fail. */
+function SituationDemo({ situation, start }: { situation: Situation; start: number }) {
+  const { value, index, stop, ring } = useRing(start)
+  const { lens } = useGear()
+  const { view, goal } = situation
+  const shutter = shutterFor(index, situation.light, situation.iso)
+  const depth = view && depthOfField(lens.focalLength, value, view.focus)
+  const missed = view && depth && view.targets.filter((t) => t.need && (t.at < depth.near || t.at > depth.far))
+  const steady = !shutter.handheldRisk
+  const works = missed ? !missed.length : steady
   return (
-    <li className={s.situation}>
-      <Photo image={situation.image} ratio="3 / 2" sizes="(min-width: 56rem) 34rem, 100vw" />
-      <h3>{situation.title}</h3>
-      <p>{situation.question}</p>
-      <div className={s.picks} role="group" aria-label={`צמצם עבור ${situation.title}`}>
-        {situation.options.map((o, i) => <button key={o.stop} type="button" dir="ltr" aria-pressed={picked === i} data-best={o.best} onClick={() => setPicked(i)}>{o.stop}</button>)}
-      </div>
-      <div aria-live="polite" className={s.result}>
-        {option && <><p className={cx(option.best && s.good)}>{option.best && <Icon name="check" size={20} />}<span>{option.result}</span></p>{option.best && <p className={s.lesson}>{situation.lesson}</p>}</>}
-      </div>
-    </li>
+    <div className={s.demo}>
+      <h4>{view ? 'נסו בעצמכם: מבט מהצד' : 'נסו בעצמכם: מה התריס עושה לתמונה'}</h4>
+      {view && depth
+        ? <SideView view={view} near={depth.near} far={depth.far} label={`אזור החדות ב‑f/${stop}`} />
+        : <CameraDisplay value={0} stop={stop} shutter={shutter.label} iso={situation.iso} photo={situation.image} smear={steady ? 0 : Math.min(9, 0.5 * 2 ** (7 - shutter.power) / 2)} wide />}
+      {ring}
+      <p aria-live="polite" className={cx(s.verdict, works ? s.good : s.bad)}><Icon name={works ? 'check' : 'close'} size={20} /><span>
+        <bdi>f/{stop}</bdi>: {works ? goal : missed?.length ? `עדיין לא. מחוץ לאזור החד: ${missed.map((t) => t.label).join(', ')}` : 'התמונה נמרחת'}.
+        {view && !steady && <> אבל התריס ייפתח ל‑<bdi>{shutter.label}</bdi> שנייה, ומהיד זה עלול להימרח.</>}
+      </span></p>
+    </div>
   )
 }
 
-export const ChooseStep = ({ step }: { step: Of<'choose'> }) => (
-  <div className={s.wide}>
-    <header><h2 tabIndex={-1} data-step-title>{step.title}</h2><p>{step.action}</p></header>
-    <ul className={s.situations}>{step.situations.map((x) => <SituationCard key={x.title} situation={x} />)}</ul>
-    <p className={s.caption}>{step.caption}</p>
-  </div>
-)
+function SituationCard({ situation }: { situation: Situation }) {
+  const { lens } = useGear()
+  const [picked, setPicked] = useState<number>()
+  const [checked, setChecked] = useState(false)
+  const option = situation.options.find((o) => o.stop === picked)
+  const right = picked === situation.best
+  const best = <bdi>f/{situation.best}</bdi>
+  return (
+    <div className={s.situation}>
+      <Photo image={situation.image} ratio="3 / 2" sizes="(min-width: 56rem) 40rem, 100vw" />
+      <div>
+        <h3>{situation.title}</h3>
+        <p className={s.seen}>{situation.seen}</p>
+        <p className={s.ask}>{situation.question}</p>
+        <div className={s.picks} role="radiogroup" aria-label={situation.question} data-checked={checked}>
+          {situation.options.map((o) => (
+            <label key={o.stop} data-mark={checked ? (o.stop === situation.best ? 'best' : o.stop === picked ? 'miss' : undefined) : undefined}>
+              <input type="radio" name={situation.title} checked={picked === o.stop} disabled={checked} onChange={() => setPicked(o.stop)} /><bdi>f/{o.stop}</bdi>
+            </label>
+          ))}
+        </div>
+        {!checked && <Button disabled={picked === undefined} onClick={() => setChecked(true)}>בדקו תשובה</Button>}
+        <div aria-live="polite">
+          {checked && option && (
+            <div className={s.answer}>
+              <p className={cx(s.verdict, right ? s.good : s.bad)}><Icon name={right ? 'check' : 'close'} size={22} /><strong>{right ? <>נכון, {best} הוא נקודת התחלה טובה.</> : <>בחרתם <bdi>f/{picked}</bdi>. כאן עדיף להתחיל מ‑{best}.</>}</strong></p>
+              {!right && <p><b>מה יקרה ב‑<bdi>f/{picked}</bdi>:</b> {option.result}</p>}
+              <p><b>למה {best}:</b> {situation.why}</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {checked && (
+        <div className={s.after}>
+          <SituationDemo situation={situation} start={lens.stops.indexOf(picked!)} />
+          <div className={s.demo}><h4>{situation.how.title}</h4><GuidePanel part={situation.how} /><p className={s.adjust}><b>זו רק נקודת התחלה.</b> {situation.adjust}</p></div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function ChooseStep({ step }: { step: Of<'choose'> }) {
+  const [at, setAt] = useState(0)
+  const top = useRef<HTMLParagraphElement>(null)
+  const go = (i: number) => { setAt(i); top.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }
+  return (
+    <div className={s.wide}>
+      <header><h2 tabIndex={-1} data-step-title>{step.title}</h2><p>{step.action}</p></header>
+      <p ref={top} tabIndex={-1} className={s.count}>תמונה {at + 1} מתוך {step.situations.length}</p>
+      {/* All stay mounted, so going back keeps the answers. */}
+      {step.situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} /></div>)}
+      <div className={s.moves}>
+        {at < step.situations.length - 1 && <Button variant="quiet" onClick={() => go(at + 1)}>לתמונה הבאה</Button>}
+        {at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
+      </div>
+      <p className={s.caption}>{step.caption}</p>
+    </div>
+  )
+}
 
 function GuidePanel({ part }: { part: GuidePart }) {
   const [at, setAt] = useState(0)
-  const view = part.views[at]
+  const { lens } = useGear()
+  const { image, display, markers, text } = part.views[at]
   return (
     <>
       {part.views.length > 1 && <Segmented label={part.title} hideLabel value={at} onChange={setAt} options={part.views.map((v, i) => ({ value: i, label: v.label! }))} />}
-      <div className={s.guidePhoto}>
-        {view.image === 'display' ? <CameraDisplay value={0} stop={1.4} shutter="1/8000" warn /> : <Photo image={view.image} ratio="4 / 3" sizes="(min-width: 56rem) 40rem, 100vw" />}
-        {view.marker && <i key={at} className={s.marker} style={{ left: `${view.marker.x}%`, top: `${view.marker.y}%`, width: `${view.marker.size}%` }} aria-hidden />}
-      </div>
-      <p className={s.guideText}>{view.text}</p>
+      {display && <CameraDisplay value={display.position} stop={lens.stops[display.position]} shutter={display.shutter} iso={display.iso} warn={display.warn} photo={display.photo} mark={display.mark} />}
+      {image && <Marked key={at} markers={markers}><Photo image={image} alt={images[image].alt} ratio="4 / 3" sizes="(min-width: 56rem) 40rem, 100vw" /></Marked>}
+      <p className={s.guideText}>{text}</p>
     </>
   )
 }

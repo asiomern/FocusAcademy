@@ -1,0 +1,7 @@
+.view { display: block; width: 100%; height: auto; border-radius: var(--r-photo); background: linear-gradient(#202427, #15171a 69%, #101213 69%); direction: ltr; }
+.ground { stroke: var(--control-line); }
+.band { fill: var(--focus-ok); fill-opacity: 0.28; stroke: var(--focus-ok); transition: x var(--fast), width var(--fast); }
+.target { fill: var(--ink); transition: filter var(--mid); }
+.target[data-sharp='false'] { filter: blur(3px); opacity: 0.75; }
+.text { fill: var(--ink); font-size: 12px; text-anchor: middle; direction: rtl; font-family: var(--font); }
+.camera { fill: #6b7177; }

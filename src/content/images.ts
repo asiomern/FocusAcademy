@@ -65,6 +65,11 @@ export const images = {
     license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.he',
     source: commons('Sony Alpha7 III 20 apr 2018c.jpg'), changes: 'התמונה נחתכה, סובבה והוכהתה. הגרסה הערוכה מופצת באותו רישיון.',
   },
+  back: {
+    title: 'הגב של A7 III', alt: 'גב מצלמת Sony A7 III: המסך, הכפתורים והחוגות', widths: [640, 1280], focus: '50% 50%', author: '昼落ち',
+    license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.he',
+    source: commons('Sony Alpha7 III 20 apr 2018d.jpg'), changes: 'התמונה נחתכה, הוכהתה והצבעים רוככו. הגרסה הערוכה מופצת באותו רישיון.',
+  },
   ring: {
     title: 'טבעת הצמצם של ‎85mm GM', alt: 'טבעת הצמצם של העדשה: A באדום, ואחריה 16 עד 1.4', widths: [640, 1280], focus: '50% 50%', author: 'Henry Söderlund',
     license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/deed.he',
