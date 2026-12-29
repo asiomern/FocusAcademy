@@ -39,7 +39,7 @@ function useRingIntro(max: number) {
 
 export function Home() {
   const { camera, lens } = useGear()
-  const { done, total, ratio, next, started } = useCourseProgress()
+  const { done, total, ratio, next, resuming, caughtUp } = useCourseProgress()
   const ring = useRingIntro(lens.stops.length - 1)
   const at = course.indexOf(next.chapter)
   const upcoming = [...course.slice(at), ...course.slice(0, at)].slice(0, 4)
@@ -50,9 +50,9 @@ export function Home() {
         <DepthScene value={ring.value} animate={!ring.running} className={s.scene} onReady={ring.photoReady} />
         <p className={s.brand} dir="ltr">Focus Academy</p>
         <div className={s.heroText}>
-          <p>{started ? 'הפסקת כאן' : 'השיעור הראשון'}</p>
+          <p>{caughtUp ? 'סיימתם את מה שמוכן. אפשר לחזור על' : resuming ? 'הפסקת כאן' : done ? 'השיעור הבא' : 'השיעור הראשון'}</p>
           <h1>{next.lesson.title}</h1>
-          <Button to={next.path}>{started ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</Button>
+          <Button to={next.path}>{caughtUp ? 'לחזור על השיעור' : resuming || done ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</Button>
         </div>
         <div className={s.ring}>
           <p id="ring-hint">סובבו את הטבעת ותראו מה קורה לרקע</p>

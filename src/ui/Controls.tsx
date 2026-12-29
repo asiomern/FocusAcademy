@@ -19,6 +19,17 @@ export function Segmented<T extends string | number>({ label, options, value, on
   )
 }
 
+/** A plain slider with words at its ends, for ideas that have no numbers yet. In Hebrew the low end is on the right. */
+export function Slide({ label, low, high, value, max, onChange }: { label: string; low: string; high: string; value: number; max: number; onChange: (value: number) => void }) {
+  return (
+    <label className={s.slide}>
+      <span>{label}</span>
+      <input type="range" min={0} max={max} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-valuetext={value === 0 ? low : value === max ? high : `${value + 1} מתוך ${max + 1}`} />
+      <span className={s.ends} aria-hidden><span>{low}</span><span>{high}</span></span>
+    </label>
+  )
+}
+
 export function Switch({ label, detail, checked, onChange }: { label: string; detail?: string; checked: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className={s.switch}>

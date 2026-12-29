@@ -67,20 +67,45 @@ export type Step =
   | { type: 'guide'; title: string; action: string; parts: GuidePart[]; caption: string; sources: { label: string; url: string }[] }
   | { type: 'mission'; title: string; action: string; missionId: string; caption: string }
   | { type: 'quiz'; title: string; quizId: string }
+  | MicroStep
+
+/** Exposure in the beginner lessons: 0 is right, every whole number is one doubling. Openings and times run from 0 to 4, with no numbers on screen. */
+export type Tone = 'dark' | 'right' | 'bright'
+export type Dial = 'light' | 'opening' | 'time'
+
+/** Building blocks of the short beginner lessons: one idea per step, a question soon after every idea. */
+export type MicroStep =
+  | { type: 'cap'; title: string; action: string; on: string; off: string; principle: string; caption: string }
+  | { type: 'journey'; title: string; action: string; parts: { name: string; text: string }[]; principle: string }
+  | { type: 'expose'; title: string; action: string; dials: Dial[]; start: Partial<Record<Dial, number>>; goals: { text: string; tone: Tone; opening?: 'big' | 'small' }[]; notes: Record<Tone, string>; principle: string; caption: string }
+  | { type: 'hold'; title: string; action: string; goals: { text: string; tone: Tone }[]; notes: Record<Tone, string>; principle: string; caption: string }
+  | { type: 'fix'; title: string; action: string; dials: Dial[]; start: Partial<Record<Dial, number>>; use: Dial; right: string; still: Record<'dark' | 'bright', string>; wrongDial?: string }
+  | { type: 'check'; recall?: boolean; question: string; visual?: QuestionVisual; options: { text: string; picture?: QuestionVisual; why?: string }[]; answer: number; right: string; help?: { visual: QuestionVisual; text: string } }
+  | { type: 'match'; recall?: boolean; title: string; action: string; choices: string[]; items: { text?: string; picture?: QuestionVisual; answer: number; why: string }[]; right: string }
+  | { type: 'order'; title: string; action: string; items: string[]; answer: number[]; right: string; wrong: string }
+  | { type: 'remember'; message: string; visual?: QuestionVisual; next: string }
 
 export interface Lesson {
   id: string
   title: string
-  /** A full, interactive lesson. */
+  /** An interactive lesson. */
   steps?: Step[]
+  /** micro: a short beginner lesson with one idea. deep: a long lesson that assumes the short ones. */
+  kind?: 'micro' | 'deep'
+  /** Progress is saved under chapter/lesson. A lesson that moved keeps its old key here, and its old address keeps working. */
+  key?: string
   /** A short design sample. A lesson with neither steps nor blocks is planned but not written yet. */
   blocks?: Block[]
 }
 
 export interface Topic { title: string; lessons: Lesson[] }
 
+export type LevelId = 'zero' | 'basic' | 'advanced'
+export interface Level { id: LevelId; title: string; summary: string }
+
 export interface Chapter {
   id: string
+  level: LevelId
   title: string
   summary: string
   image: ImageId
@@ -104,18 +129,28 @@ export interface Lens {
 }
 
 export interface Question { id: string; prompt: string; options: string[]; answer: number; explanation: string
-  /** Shows each option as the demo photo at this ring position, instead of text alone. */
-  scenes?: number[]
+  /** A picture for each option. */
+  pictures?: QuestionVisual[]
   /** Shown with the question, and again in the summary. */
   visual?: QuestionVisual
   /** What to do with the camera in hand. */
   tip?: string
+  /** The lesson to go back to after a wrong answer, as chapter/lesson. */
+  lesson?: string
 }
 export type QuestionVisual =
+  | { /** The demo photo at a ring position. */ type: 'scene'; position: number; alt: string }
+  | { /** The demo photo, darker or brighter. */ type: 'exposed'; level: number }
+  | { type: 'opening'; size: number }
+  | { type: 'time'; length: number }
+  | { type: 'journey'; part?: number; cap?: boolean }
   | { type: 'photo'; image: ImageId; marker?: Marker; alt: string }
   | { type: 'blades'; positions: number[] }
   | { type: 'view'; view: SceneView; alt: string }
   | { type: 'display'; display: DisplayView; alt: string }
-export interface Quiz { id: string; title: string; questions?: Question[] }
+export interface Quiz { id: string; title: string; questions?: Question[]
+  /** A soft gate: advice after the quiz, never a lock. */
+  gate?: { pass: number; ready: string; notYet: string }
+}
 export interface Simulator { id: string; title: string; summary: string; ready: boolean }
 export interface Mission { id: string; title: string; sample?: boolean; steps: string[]; image: ImageId }

@@ -28,7 +28,7 @@ export function Me() {
           </div>
           <ul className={s.chapters}>
             {course.map((c) => {
-              const p = chapterProgress(c, state)
+              const { ready: _, ...p } = chapterProgress(c, state)
               return <li key={c.id}><span>{c.title}</span><span>{p.done}/{p.total}</span><Meter {...p} label={c.title} /></li>
             })}
           </ul>

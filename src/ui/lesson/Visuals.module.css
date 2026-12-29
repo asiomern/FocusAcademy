@@ -1,0 +1,23 @@
+.exposed { overflow: hidden; border-radius: var(--r-photo); background: #000; }
+.exposed > div { transition: filter var(--mid); }
+.scene { width: 100%; aspect-ratio: 3 / 2; }
+.opening svg { display: block; }
+.shutter, .journey { display: block; width: 100%; height: auto; border-radius: var(--r-photo); background: #0d0e0f; direction: ltr; }
+.frame { fill: var(--charcoal); stroke: var(--line); }
+.sensor { fill: #ffdcb4; }
+.curtain { fill: #2b2f33; stroke: #0b0c0d; transition: transform var(--fast); }
+.dial { fill: var(--charcoal); stroke: var(--control-line); }
+.time { fill: none; stroke: var(--copper); stroke-width: 28; }
+.marks { stroke: var(--ink-2); stroke-width: 2; }
+.body { fill: var(--charcoal); stroke: var(--control-line); }
+.barrel { fill: var(--graphite); stroke: var(--control-line); }
+.beam, .glass, .plate, .source { transition: opacity var(--mid), fill var(--mid); }
+.beam[data-lit='false'] { opacity: 0.18; }
+.source[data-lit='false'] { opacity: 0.4; }
+.glass { fill: #8fb4c7; fill-opacity: 0.3; stroke: #a9c6d4; }
+.glass[data-lit='true'] { fill-opacity: 0.85; stroke: #fff; }
+.plate { fill: var(--control-line); }
+.plate[data-lit='true'] { fill: var(--copper-strong); }
+.cap { fill: #050606; stroke: var(--copper-strong); stroke-width: 1.5; }
+.ring { fill: none; stroke: var(--control-line); }
+.journey text { fill: var(--ink); font-size: 14px; text-anchor: middle; font-family: var(--font); direction: rtl; }

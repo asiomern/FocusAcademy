@@ -3,18 +3,6 @@
 @keyframes enter { from { opacity: 0; transform: translateX(-1.5rem); } }
 .question h2 { font-size: var(--t-xl); }
 .question h2:focus, .score h2:focus { outline: none; }
-.options { display: grid; gap: var(--s-3); margin-top: var(--s-5); }
-.options label {
-  position: relative; display: flex; align-items: center; gap: var(--s-4); min-height: 3.75rem; padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--control-line); border-radius: var(--r-control); cursor: pointer; font-size: var(--t-m);
-  transition: background var(--fast), border-color var(--fast);
-}
-.options input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.options i { flex: none; width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--control-line); border-radius: 50%; transition: border var(--fast); }
-.options label:has(input:checked) { border-color: var(--copper); background: rgb(219 162 116 / 0.12); }
-.options label:has(input:checked) i { border: 0.4rem solid var(--copper); }
-.options label:has(input:focus-visible) { outline: 2px solid var(--copper-strong); outline-offset: 3px; }
-@media (hover: hover) { .options label:hover { background: var(--charcoal); } }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 .score { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-5); }
 .score h2 { font-size: var(--t-xl); }
@@ -26,14 +14,13 @@
 .ok { color: var(--focus-ok); }
 .miss { color: var(--miss); }
 .why { margin-top: var(--s-3); color: var(--ink-2); }
-.pair { grid-template-columns: 1fr 1fr; }
-.options .visual { flex-wrap: wrap; padding: var(--s-2) var(--s-2) var(--s-3); gap: var(--s-3); }
-.visual .scene { width: 100%; aspect-ratio: 1; border-radius: var(--r-photo); }
 .visualBox { margin-block: var(--s-4); }
-.reviewPair { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
+.reviewPair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-bottom: var(--s-4); }
+.reviewPair figcaption { margin-top: var(--s-2); }
 .reviewPair figure { margin: 0; padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-control); text-align: center; }
 .reviewPair figure[data-mark='ok'] { border-color: var(--focus-ok); }
 .reviewPair figure[data-mark='miss'] { border-color: var(--miss); }
-.reviewPair .scene { width: 100%; aspect-ratio: 1; margin-bottom: var(--s-2); border-radius: var(--r-photo); }
 .tip { margin-top: var(--s-3); padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--copper); }
 .tip b { font-weight: 500; }
+.again { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--copper-strong); text-decoration: underline; text-underline-offset: 0.25em; }
+.gate { max-width: 30rem; }

@@ -7,25 +7,33 @@ export interface LessonRef { chapter: Chapter; lesson: Lesson; key: string; path
 
 export const chapterPath = (chapterId: string) => `/course/${chapterId}`
 const toRef = (chapter: Chapter, lesson: Lesson): LessonRef =>
-  ({ chapter, lesson, key: `${chapter.id}/${lesson.id}`, path: `${chapterPath(chapter.id)}/${lesson.id}` })
+  ({ chapter, lesson, key: lesson.key ?? `${chapter.id}/${lesson.id}`, path: `${chapterPath(chapter.id)}/${lesson.id}` })
 
 const lessonsOf = (chapter: Chapter) => chapter.topics.flatMap((t) => t.lessons).map((l) => toRef(chapter, l))
 export const allLessons = course.flatMap(lessonsOf)
-export const findLesson = (chapterId?: string, lessonId?: string) => allLessons.find((r) => r.key === `${chapterId}/${lessonId}`)
+export const findLesson = (chapterId?: string, lessonId?: string) => allLessons.find((r) => r.path === `${chapterPath(chapterId ?? '')}/${lessonId}`) ?? allLessons.find((r) => r.key === `${chapterId}/${lessonId}`)
+/** Written, and part of the main path. The deep lesson is opened by choice, not suggested. */
+const suggested = (r: LessonRef) => Boolean(r.lesson.steps) && r.lesson.kind !== 'deep'
+/** The next written lesson in the same chapter. */
+export const nextInChapter = (ref: LessonRef) => allLessons.slice(allLessons.indexOf(ref) + 1).find((r) => r.chapter === ref.chapter && suggested(r))
 
 export function chapterProgress(chapter: Chapter, state: AppState) {
   const refs = lessonsOf(chapter)
-  return { done: refs.filter((r) => state.completedLessons.includes(r.key)).length, total: refs.length }
+  return { done: refs.filter((r) => state.completedLessons.includes(r.key)).length, total: refs.length, ready: refs.some((r) => r.lesson.steps || r.lesson.blocks) }
 }
 
 export function useCourseProgress() {
   const state = useStore()
   const done = allLessons.filter((r) => state.completedLessons.includes(r.key)).length
   const last = state.lastLesson && findLesson(state.lastLesson.chapterId, state.lastLesson.lessonId)
-  let next = last ?? allLessons[0]
-  // The last lesson is finished: move on to the one after it.
-  if (last && state.completedLessons.includes(last.key)) next = allLessons[allLessons.indexOf(last) + 1] ?? last
-  return { done, total: allLessons.length, ratio: done / allLessons.length, next, started: Boolean(last), state }
+  const open = (r: LessonRef) => suggested(r) && !state.completedLessons.includes(r.key)
+  // Stay on an unfinished lesson. Otherwise the next written one, then any that was skipped.
+  const resume = last && (last.lesson.steps || last.lesson.blocks) && !state.completedLessons.includes(last.key) ? last : undefined
+  const following = resume ?? (last ? allLessons.slice(allLessons.indexOf(last) + 1).find(open) : undefined) ?? allLessons.find(open)
+  return {
+    done, total: allLessons.length, ratio: done / allLessons.length, state,
+    next: following ?? last ?? allLessons[0], resuming: Boolean(resume), caughtUp: !following,
+  }
 }
 
 export function useGear() {

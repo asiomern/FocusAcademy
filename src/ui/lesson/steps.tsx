@@ -281,12 +281,11 @@ export function MissionStep({ step }: { step: Of<'mission'> }) {
 
 export function QuizStep({ step, onDone }: { step: Of<'quiz'>; onDone: () => void }) {
   const quiz = quizzes.find((q) => q.id === step.quizId)!
-  const questions = quiz.questions!
   return (
     <div className={s.quiz}>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
-      <QuizView questions={questions} exit={<Button icon="check" onClick={onDone}>סיום השיעור</Button>}
-        onFinish={(correct) => actions.addQuizResult({ quizId: quiz.id, correct, total: questions.length, at: Date.now() })} />
+      <QuizView quiz={quiz} exit={<Button icon="check" onClick={onDone}>סיום השיעור</Button>}
+        onFinish={(correct) => actions.addQuizResult({ quizId: quiz.id, correct, total: quiz.questions!.length, at: Date.now() })} />
     </div>
   )
 }

@@ -1,16 +1,19 @@
 import { Link, useViewTransitionState } from 'react-router'
-import { course } from '../content/course'
+import { course, levels } from '../content/course'
 import type { Chapter } from '../content/types'
-import { chapterPath, chapterProgress } from '../lib/course'
+import { allLessons, chapterPath, chapterProgress } from '../lib/course'
 import { useStore } from '../lib/store'
 import { PageTitle, Screen } from '../ui/Layout'
 import { Photo } from '../ui/Photo'
+import { SoonTag } from '../ui/SoonTag'
 import s from './Course.module.css'
+
+const deep = allLessons.find((r) => r.lesson.kind === 'deep')!.path
 
 function ChapterCard({ chapter, number }: { chapter: Chapter; number: number }) {
   const to = chapterPath(chapter.id)
   const opening = useViewTransitionState(to)
-  const { done, total } = chapterProgress(chapter, useStore())
+  const { done, total, ready } = chapterProgress(chapter, useStore())
   return (
     <li>
       <Link to={to} className={s.card} viewTransition>
@@ -19,8 +22,8 @@ function ChapterCard({ chapter, number }: { chapter: Chapter; number: number }) 
         <div className={s.text}>
           <span className={s.number} aria-hidden>{number}</span>
           <div>
-            <h2><span className="sr-only">פרק {number}: </span>{chapter.title}</h2>
-            <p>{done ? `${done} מתוך ${total} שיעורים הושלמו` : `${total} שיעורים`}</p>
+            <h3><span className="sr-only">פרק {number}: </span>{chapter.title}</h3>
+            <p>{done ? `${done} מתוך ${total} שיעורים הושלמו` : `${total} שיעורים`}{!ready && <SoonTag />}</p>
           </div>
         </div>
       </Link>
@@ -30,7 +33,15 @@ function ChapterCard({ chapter, number }: { chapter: Chapter; number: number }) 
 
 export const Course = () => (
   <Screen title="מסלול הלימוד">
-    <PageTitle title="מסלול הלימוד">שבעה פרקים, מהצילום הראשון ועד פורטרט. מומלץ ללמוד לפי הסדר, אבל הכול פתוח.</PageTitle>
-    <ol className={s.chapters}>{course.map((c, i) => <ChapterCard key={c.id} chapter={c} number={i + 1} />)}</ol>
+    <PageTitle title="מסלול הלימוד">מושג אחד בכל פעם, בשיעורים קצרים. מומלץ ללמוד לפי הסדר, אבל הכול פתוח. כבר מכירים את המושגים? <Link to={deep} className={s.deep} viewTransition>לשיעור ההעמקה על צמצם</Link></PageTitle>
+    {levels.map((level) => {
+      const chapters = course.filter((c) => c.level === level.id)
+      return chapters.length > 0 && (
+        <section key={level.id} className={s.level}>
+          <h2>{level.title}</h2><p>{level.summary}</p>
+          <ol className={s.chapters}>{chapters.map((c) => <ChapterCard key={c.id} chapter={c} number={course.indexOf(c) + 1} />)}</ol>
+        </section>
+      )
+    })}
   </Screen>
 )

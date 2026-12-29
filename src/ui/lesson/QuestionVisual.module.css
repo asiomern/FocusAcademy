@@ -1,2 +1,3 @@
 .blades { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .blades figure { margin: 0; text-align: center; }
+.scene { width: 100%; aspect-ratio: 1; border-radius: var(--r-photo); }

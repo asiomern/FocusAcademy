@@ -13,7 +13,7 @@ export function Quiz() {
   return (
     <Screen title={quiz.title} narrow>
       <PageTitle title={quiz.title} back={{ to: '/practice/quizzes', label: 'מבחני ידע' }} />
-      <QuizView key={id} questions={questions} onFinish={(correct) => actions.addQuizResult({ quizId: id, correct, total: questions.length, at: Date.now() })} />
+      <QuizView key={id} quiz={quiz} onFinish={(correct) => actions.addQuizResult({ quizId: id, correct, total: questions.length, at: Date.now() })} />
     </Screen>
   )
 }
