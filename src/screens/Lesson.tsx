@@ -5,6 +5,7 @@ import { actions, useStore } from '../lib/store'
 import { Button } from '../ui/Button'
 import { PageTitle, Screen } from '../ui/Layout'
 import { LessonBlocks } from '../ui/LessonBlocks'
+import { LessonPlayer } from '../ui/lesson/LessonPlayer'
 import { SoonTag } from '../ui/SoonTag'
 import { NotFound } from './Fallback'
 import s from './Lesson.module.css'
@@ -21,6 +22,8 @@ export function Lesson() {
   const at = allLessons.indexOf(ref)
   const previous = allLessons[at - 1], next = allLessons[at + 1]
   const done = completedLessons.includes(ref.key)
+
+  if (ref.lesson.steps) return <LessonPlayer key={ref.key} lessonRef={ref} steps={ref.lesson.steps} />
 
   return (
     <Screen title={ref.lesson.title} narrow>

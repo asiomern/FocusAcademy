@@ -1,20 +1,50 @@
-.anchor { scroll-margin-top: 0; }
-.simulators { display: grid; gap: var(--s-4); }
-.simulators > * { min-width: 0; }
-.feature { position: relative; display: block; overflow: hidden; border-radius: var(--r-photo); }
-.scene { width: 100%; aspect-ratio: 4 / 3; }
-.featureText { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); padding: var(--s-7) var(--s-4) var(--s-4); background: linear-gradient(transparent, rgb(12 13 14 / 0.9)); }
-.featureText h3 { font-size: var(--t-xl); }
-.featureText p { color: var(--ink-2); }
-.missions { display: grid; gap: var(--s-7); }
-.missions img { height: auto; border-radius: var(--r-photo); }
-.missions h3 { margin-top: var(--s-4); font-size: var(--t-l); }
-.sample { color: var(--ink-2); font-size: var(--t-s); }
-.missions ol { list-style: decimal; padding-inline-start: 1.4rem; margin: var(--s-3) 0 var(--s-4); }
-.missions ol li { padding: var(--s-1) 0; }
-.missions ol li::marker { color: var(--copper-strong); }
+.goals { display: grid; gap: var(--s-5); }
+.goal { position: relative; display: grid; overflow: hidden; border-radius: var(--r-photo); }
+.picture { position: relative; overflow: hidden; min-width: 0; }
+.text { min-width: 0; padding: var(--s-5); }
+.text h2 { font-size: var(--t-xl); }
+.text p { margin-top: var(--s-1); }
+.status { font-size: var(--t-s); }
+.go { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); margin-top: var(--s-2); font-weight: 500; }
+.go svg { transition: transform var(--fast); }
+
+/* Try: the photo is the demo, half sharp and half soft */
+.play { background: var(--charcoal); }
+.play .picture { aspect-ratio: 16 / 9; }
+.scene { width: 100%; height: 100%; }
+.half { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+.half::before { content: ''; position: absolute; z-index: 1; inset-block: 0; left: 50%; width: 2px; background: var(--ink); }
+.play .status, .play .text > p { color: var(--ink-2); }
+.play .go { color: var(--copper-strong); }
+
+/* Check: a solid copper card with a face looking back */
+.check { grid-template-columns: 3fr 2fr; background: var(--copper); color: var(--on-copper); }
+.check .picture { order: 2; }
+.check .picture img { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.check .picture img { background: none; }
+
+/* Shoot: the world through a viewfinder */
+.shoot { min-height: 22rem; align-items: end; }
+.shoot > * { grid-area: 1 / 1; }
+.shoot .picture { height: 100%; }
+.shoot .picture img { position: absolute; inset: 0; }
+.shoot .picture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgb(12 13 14 / 0.88) 75%); }
+.shoot .text { position: relative; padding: var(--s-6); }
+.shoot .go { color: var(--copper-strong); }
+.frame { position: absolute; z-index: 1; inset: var(--s-4); --c: var(--ink) 0 100%; background:
+  linear-gradient(var(--c)) 0 0 / 1.75rem 2px, linear-gradient(var(--c)) 0 0 / 2px 1.75rem,
+  linear-gradient(var(--c)) 100% 0 / 1.75rem 2px, linear-gradient(var(--c)) 100% 0 / 2px 1.75rem,
+  linear-gradient(var(--c)) 0 100% / 1.75rem 2px, linear-gradient(var(--c)) 0 100% / 2px 1.75rem,
+  linear-gradient(var(--c)) 100% 100% / 1.75rem 2px, linear-gradient(var(--c)) 100% 100% / 2px 1.75rem; background-repeat: no-repeat; }
+
 @media (min-width: 56rem) {
-  .simulators { grid-template-columns: 3fr 2fr; gap: var(--s-7); align-items: center; }
-  .scene { aspect-ratio: 16 / 10; }
-  .missions { grid-template-columns: 1fr 1fr; }
+  .goals { grid-template-columns: repeat(2, 1fr); }
+  .goals > li:first-child { grid-column: 1 / -1; }
+  .goal { height: 100%; }
+  .play { grid-template-columns: 2fr 3fr; align-items: center; }
+  .play .picture { order: 2; aspect-ratio: 2 / 1; }
+  .play .text { padding: var(--s-6); }
+  .check .text { align-self: end; }
+  .check, .shoot { min-height: 24rem; }
 }
+@media (hover: hover) { .goal:hover .go svg { transform: translateX(-4px); } }

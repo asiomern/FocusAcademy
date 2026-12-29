@@ -1,0 +1,24 @@
+.step { display: grid; gap: var(--s-4); animation: enter var(--mid) var(--ease); }
+.step > * { min-width: 0; }
+@keyframes enter { from { opacity: 0; transform: translateX(-1.25rem); } }
+.head h2 { font-size: var(--t-xl); font-weight: 400; }
+.head h2:focus { outline: none; }
+.head p { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--t-m); }
+.stage { display: grid; gap: var(--s-2); align-content: start; }
+.stage > * { min-width: 0; }
+.side { display: grid; gap: var(--s-4); align-content: start; }
+.side > * { min-width: 0; }
+.note { font-size: 1.1875rem; line-height: 1.55; min-height: 3.6rem; }
+.principle { display: flex; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-radius: var(--r-sheet); background: var(--copper); color: var(--on-copper); font-size: var(--t-m); font-weight: 500; line-height: 1.5; animation: settle var(--slow) var(--ease); }
+.principle svg { margin-top: 0.15rem; }
+@keyframes settle { from { opacity: 0; transform: translateY(0.75rem); } }
+.caption { color: var(--ink-3); font-size: var(--t-xs); line-height: 1.6; }
+.caption a { display: inline-flex; align-items: center; min-height: var(--tap); margin-inline-end: var(--s-4); color: var(--copper-strong); text-decoration: underline; text-underline-offset: 0.25em; }
+@media (min-width: 56rem) {
+  .step { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-5) var(--s-7); }
+  .stage { grid-row: 1 / span 3; }
+  .side { grid-column: 2; }
+  .caption { grid-column: 2; }
+  .head { grid-column: 2; }
+  .step { grid-template-rows: auto auto 1fr; }
+}

@@ -83,9 +83,9 @@ export function Home() {
         <div className={s.split}>
           <Section title="לתרגל">
             <Rows>
-              <Row icon="aperture" title="סימולטורים" detail="לשחק עם ההגדרות ולראות מה משתנה" to="/practice#simulators" />
-              <Row icon="quiz" title="מבחנים" detail="שאלות קצרות, עם הסברים בסוף" to="/practice#quizzes" />
-              <Row icon="mission" title="משימות צילום" detail="לצאת עם המצלמה ולנסות" to="/practice#missions" />
+              <Row icon="aperture" title="סימולטורים" detail="לשחק עם ההגדרות ולראות מה משתנה" to="/practice/simulators" />
+              <Row icon="quiz" title="מבחנים" detail="שאלות קצרות, עם הסברים בסוף" to="/practice/quizzes" />
+              <Row icon="mission" title="משימות צילום" detail="לצאת עם המצלמה ולנסות" to="/practice/missions" />
             </Rows>
           </Section>
           <Section title="הציוד שלי">

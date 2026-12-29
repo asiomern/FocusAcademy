@@ -52,6 +52,24 @@ export const images = {
     title: 'פורטרט עם פרח', alt: 'פורטרט של גבר שפרח אדום מכסה חלק מפניו', widths: stock, focus: '50% 42%', author: 'Henri Meilhac', ...cc0,
     source: commons("Man's face with a flower (Unsplash).jpg"),
   },
+  friends: {
+    title: 'חברים ביער', alt: 'שני חברים נשענים על מעקה עץ, אחד קרוב יותר למצלמה', widths: stock, focus: '45% 55%', author: 'Elijah Henderson', ...cc0,
+    source: commons('Friends near a forest (Unsplash).jpg'),
+  },
+  valley: {
+    title: 'עמק בזריחה', alt: 'סלעים קרובים ומאחוריהם עמק והרים בשמש נמוכה', widths: stock, focus: '55% 60%', author: 'Jasper Boer', ...cc0,
+    source: commons('Mountain Valley (Unsplash).jpg'),
+  },
+  modedial: {
+    title: 'חוגת המצבים של A7 III', alt: 'חוגת המצבים וחוגת פיצוי החשיפה של Sony A7 III, מנקודת המבט של הצלם', widths: [640, 1280], focus: '50% 50%', author: '昼落ち',
+    license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.he',
+    source: commons('Sony Alpha7 III 20 apr 2018c.jpg'), changes: 'התמונה נחתכה, סובבה והוכהתה. הגרסה הערוכה מופצת באותו רישיון.',
+  },
+  ring: {
+    title: 'טבעת הצמצם של ‎85mm GM', alt: 'טבעת הצמצם של העדשה: A באדום, ואחריה 16 עד 1.4', widths: [640, 1280], focus: '50% 50%', author: 'Henry Söderlund',
+    license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/deed.he',
+    source: commons('Sony FE 85mm F1.4 GM - by Henry Söderlund (51195890541).jpg'), changes: 'התמונה נחתכה והובהרה.',
+  },
   camera: {
     title: 'Sony A7 III', alt: 'גוף מצלמת Sony A7 III', widths: [640, 1280], focus: '50% 50%', author: '昼落ち',
     license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.he',

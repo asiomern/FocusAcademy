@@ -1,23 +1,29 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { CompareSide } from '../content/types'
 import type { ImageId } from '../content/images'
 import { Photo } from './Photo'
 import s from './Compare.module.css'
 
-/** Two versions of one photo with a divider to drag. A native range input keeps it usable by keyboard and screen readers. */
-export function Compare({ image, before, after }: { image: ImageId; before: CompareSide; after: CompareSide }) {
+/** Two versions of one photo, made with CSS filters. */
+export const Compare = ({ image, before, after }: { image: ImageId; before: CompareSide; after: CompareSide }) => (
+  <CompareFrame beforeLabel={before.label} afterLabel={after.label}
+    before={<Photo image={image} style={{ filter: before.filter }} />} after={<Photo image={image} style={{ filter: after.filter }} />} />
+)
+
+/** Any two pictures of the same scene with a divider to drag. A native range input keeps it usable by keyboard and screen readers. */
+export function CompareFrame({ before, after, beforeLabel, afterLabel, onUse }: { before: ReactNode; after: ReactNode; beforeLabel: string; afterLabel: string; onUse?: () => void }) {
   const [at, setAt] = useState(50)
   return (
     <div className={s.compare} dir="ltr">
-      <Photo image={image} style={{ filter: after.filter }} />
+      {after}
       <div className={s.before} style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}>
-        <Photo image={image} style={{ filter: before.filter }} />
+        {before}
       </div>
-      <span className={s.labelBefore} data-hidden={at < 24} dir="rtl">{before.label}</span>
-      <span className={s.labelAfter} data-hidden={at > 70} dir="rtl">{after.label}</span>
+      <span className={s.labelBefore} data-hidden={at < 24} dir="rtl">{beforeLabel}</span>
+      <span className={s.labelAfter} data-hidden={at > 70} dir="rtl">{afterLabel}</span>
       <div className={s.divider} style={{ left: `${at}%` }} aria-hidden><i /></div>
-      <input type="range" min={0} max={100} value={at} onChange={(e) => setAt(Number(e.target.value))}
-        aria-label={`השוואה בין ${before.label} לבין ${after.label}`} />
+      <input type="range" min={0} max={100} value={at} onChange={(e) => { setAt(Number(e.target.value)); onUse?.() }}
+        aria-label={`השוואה בין ${beforeLabel} לבין ${afterLabel}`} />
     </div>
   )
 }

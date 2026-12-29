@@ -26,3 +26,6 @@
 .ok { color: var(--focus-ok); }
 .miss { color: var(--miss); }
 .why { margin-top: var(--s-3); color: var(--ink-2); }
+.pair { grid-template-columns: 1fr 1fr; }
+.options .visual { flex-wrap: wrap; padding: var(--s-2) var(--s-2) var(--s-3); gap: var(--s-3); }
+.visual .scene { width: 100%; aspect-ratio: 1; border-radius: var(--r-photo); }

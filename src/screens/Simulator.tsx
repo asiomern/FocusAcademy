@@ -10,7 +10,7 @@ export function Simulator() {
   if (!simulator) return <NotFound />
   return (
     <Screen title={simulator.title} narrow>
-      <PageTitle title={simulator.title} back={{ to: '/practice', label: 'תרגול' }}>הדמיה על תמונה אחת, לא צילום בעדשה.</PageTitle>
+      <PageTitle title={simulator.title} back={{ to: '/practice/simulators', label: 'סימולטורים' }}>הדמיה על תמונה אחת, לא צילום בעדשה.</PageTitle>
       <ApertureLab />
     </Screen>
   )

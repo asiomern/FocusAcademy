@@ -32,6 +32,7 @@ export const lenses: Lens[] = [
       { label: 'להבי צמצם', value: '11' },
       { label: 'קוטר פילטר', value: '77 מ"מ' },
     ],
+    focalLength: 85,
     stops: [1.4, 2, 2.8, 4, 5.6, 8, 11, 16],
   },
 ]

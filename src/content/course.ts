@@ -1,8 +1,9 @@
+import { apertureLesson } from './lessons/aperture'
 import type { Chapter, Lesson } from './types'
 
 const planned = (id: string, title: string): Lesson => ({ id, title })
 
-/** Chapter and lesson names are a proposed outline. Lessons with `blocks` are design samples, not final teaching content. */
+/** Chapter and lesson names are a proposed outline. A lesson with `steps` is complete. One with `blocks` is a design sample. */
 export const course: Chapter[] = [
   {
     id: 'basics', title: 'צעדים ראשונים', image: 'photographer',
@@ -27,12 +28,7 @@ export const course: Chapter[] = [
     summary: 'הפתח שבעדשה, והקשר שלו לרקע מטושטש.',
     topics: [
       { title: 'הצמצם', lessons: [
-        { id: 'what-is-aperture', title: 'מהו צמצם', blocks: [
-          { type: 'text', body: 'הצמצם הוא הפתח שדרכו האור נכנס לעדשה. אפשר לפתוח אותו לרווחה או לסגור אותו כמעט לגמרי.' },
-          { type: 'aperture', caption: 'סובבו את הטבעת ושימו לב לרקע. זו הדמיה, לא צילום בעדשה.' },
-          { type: 'text', heading: 'מספר קטן, פתח גדול', body: 'זה מבלבל בהתחלה: f/1.4 הוא פתח רחב, ו‑f/16 הוא פתח צר. ככל שהפתח רחב יותר, הרקע מטושטש יותר.' },
-          { type: 'takeaway', body: 'רוצים רקע רך? בחרו מספר f קטן.' },
-        ] },
+        { id: 'what-is-aperture', title: 'צמצם ועומק שדה', steps: apertureLesson },
         planned('f-numbers', 'לקרוא את סולם ה‑f'),
       ] },
       { title: 'עומק שדה', lessons: [planned('depth', 'מה חד ומה מטושטש'), planned('distance', 'המרחק מהמצולם')] },

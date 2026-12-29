@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Question } from '../content/types'
 import { Button } from './Button'
 import { cx } from './cx'
+import { DepthScene } from './DepthScene'
 import { Icon } from './Icon'
 import { Iris } from './Iris'
 import { Meter } from './Meter'
 import s from './QuizView.module.css'
 
 /** One question per step. Answers and explanations appear only at the end. */
-export function QuizView({ questions, onFinish }: { questions: Question[]; onFinish: (correct: number) => void }) {
+export function QuizView({ questions, onFinish, exit }: { questions: Question[]; onFinish: (correct: number) => void; exit?: ReactNode }) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<(number | undefined)[]>([])
   const heading = useRef<HTMLHeadingElement>(null)
@@ -51,7 +52,7 @@ export function QuizView({ questions, onFinish }: { questions: Question[]; onFin
           })}
         </ol>
         <div className={s.actions}>
-          <Button to="/practice">חזרה לתרגול</Button>
+          {exit ?? <Button to="/practice/quizzes">חזרה למבחנים</Button>}
           <Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>
         </div>
       </div>
@@ -65,11 +66,12 @@ export function QuizView({ questions, onFinish }: { questions: Question[]; onFin
       <Meter done={step} total={questions.length} label="התקדמות במבחן" />
       <div key={q.id} className={s.question}>
         <h2 ref={heading} tabIndex={-1} id="question">{q.prompt}</h2>
-        <div role="radiogroup" aria-labelledby="question" className={s.options}>
+        <div role="radiogroup" aria-labelledby="question" className={cx(s.options, q.scenes && s.pair)}>
           {q.options.map((option, i) => (
-            <label key={option}>
+            <label key={option} className={q.scenes && s.visual}>
               <input type="radio" name={q.id} checked={answers[step] === i}
                 onChange={() => setAnswers((all) => { const copy = [...all]; copy[step] = i; return copy })} />
+              {q.scenes && <DepthScene value={q.scenes[i]} alt={q.scenes[i] < 3 ? 'הרקע מטושטש' : 'הרקע חד'} className={s.scene} />}
               <i aria-hidden /><bdi>{option}</bdi>
             </label>
           ))}

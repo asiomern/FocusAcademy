@@ -18,7 +18,7 @@ function Layer({ name, className }: { name: 'hero-back' | 'hero-subject'; classN
  * `value` is the position on the aperture scale: 0 = widest (softest background).
  * The two layers appear together, so a slow connection never shows the background alone.
  */
-export function DepthScene({ value, animate = true, className, onReady }: { value: number; animate?: boolean; className?: string; onReady?: () => void }) {
+export function DepthScene({ value, animate = true, className, alt, onReady }: { value: number; alt?: string; animate?: boolean; className?: string; onReady?: () => void }) {
   const scene = useRef<HTMLDivElement>(null)
   const notify = useRef(onReady)
   const [ready, setReady] = useState(false)
@@ -36,7 +36,7 @@ export function DepthScene({ value, animate = true, className, onReady }: { valu
   // Each full stop shrinks the opening by the square root of two, and the blur with it.
   const blur = Math.max(0, 1.35 * (Math.SQRT1_2 ** value - 0.09))
   return (
-    <div ref={scene} data-ready={ready} className={cx(s.scene, className)} role="img" aria-label={images.hero.alt}>
+    <div ref={scene} data-ready={ready} className={cx(s.scene, className)} role="img" aria-label={alt ?? images.hero.alt}>
       <div className={s.back} style={{ filter: `blur(${blur.toFixed(3)}cqmax)`, transition: animate ? undefined : 'none' }}>
         <Layer name="hero-back" />
       </div>

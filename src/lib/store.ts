@@ -6,6 +6,8 @@ export interface AppState {
   cameraId: string
   lensId: string
   completedLessons: string[]
+  /** The step reached in each full lesson. */
+  lessonSteps: Record<string, number>
   lastLesson: { chapterId: string; lessonId: string } | null
   quizResults: QuizResult[]
   completedMissions: string[]
@@ -19,6 +21,7 @@ const initial: AppState = {
   cameraId: 'sony-a7iii',
   lensId: 'sony-fe-85-14-gm',
   completedLessons: [],
+  lessonSteps: {},
   lastLesson: null,
   quizResults: [],
   completedMissions: [],
@@ -60,11 +63,13 @@ const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter(
 
 export const actions = {
   visitLesson: (chapterId: string, lessonId: string) => update({ lastLesson: { chapterId, lessonId } }),
+  reachStep: (key: string, step: number) => { if (state.lessonSteps[key] !== step) update({ lessonSteps: { ...state.lessonSteps, [key]: step } }) },
+  completeLesson: (key: string) => update({ completedLessons: [...new Set([...state.completedLessons, key])], lessonSteps: { ...state.lessonSteps, [key]: 0 } }),
   toggleLesson: (key: string) => update({ completedLessons: toggle(state.completedLessons, key) }),
   toggleMission: (id: string) => update({ completedMissions: toggle(state.completedMissions, id) }),
   addQuizResult: (result: QuizResult) => update({ quizResults: [result, ...state.quizResults].slice(0, 50) }),
   setSettings: (patch: Partial<AppState['settings']>) => update({ settings: { ...state.settings, ...patch } }),
-  resetProgress: () => update({ completedLessons: [], lastLesson: null, quizResults: [], completedMissions: [] }),
+  resetProgress: () => update({ completedLessons: [], lessonSteps: {}, lastLesson: null, quizResults: [], completedMissions: [] }),
 }
 
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }

@@ -32,7 +32,7 @@ export function Chapter() {
           <Section key={topic.title} title={topic.title}>
             <Rows>
               {topic.lessons.map((l) => (
-                <Row key={l.id} title={l.title} detail={l.blocks && 'שיעור לדוגמה'} soon={!l.blocks}
+                <Row key={l.id} title={l.title} detail={l.steps ? 'שיעור מלא' : l.blocks && 'שיעור לדוגמה'} soon={!l.steps && !l.blocks}
                   to={`${chapterPath(chapter.id)}/${l.id}`} done={state.completedLessons.includes(`${chapter.id}/${l.id}`)} />
               ))}
             </Rows>

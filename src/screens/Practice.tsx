@@ -1,64 +1,49 @@
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { missions, quizzes, simulators } from '../content/practice'
-import { actions, useStore } from '../lib/store'
-import { Button } from '../ui/Button'
+import { useStore } from '../lib/store'
+import { cx } from '../ui/cx'
 import { DepthScene } from '../ui/DepthScene'
 import { Icon } from '../ui/Icon'
-import { PageTitle, Screen, Section } from '../ui/Layout'
+import { PageTitle, Screen } from '../ui/Layout'
 import { Photo } from '../ui/Photo'
-import { Row, Rows } from '../ui/Row'
 import s from './Practice.module.css'
 
-export function Practice() {
-  const { hash } = useLocation()
-  const { quizResults, completedMissions } = useStore()
-  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView() }, [hash])
-  const [open, ...rest] = [...simulators].sort((a, b) => Number(b.ready) - Number(a.ready))
+function Goal({ to, look, title, text, status, action, picture }: { to: string; look: string; title: string; text: string; status: string; action: string; picture: ReactNode }) {
+  return (
+    <li>
+      <Link to={to} className={cx(s.goal, look)} viewTransition>
+        <div className={s.picture}>{picture}</div>
+        <div className={s.text}>
+          <h2>{title}</h2>
+          <p>{text}</p>
+          <p className={s.status}>{status}</p>
+          <span className={s.go}>{action}<Icon name="forward" size={20} /></span>
+        </div>
+      </Link>
+    </li>
+  )
+}
 
+/** Three reasons to be here. Each has its own look and its own screen. */
+export function Practice() {
+  const { quizResults, completedMissions } = useStore()
+  const open = quizzes.filter((q) => q.questions)
+  const taken = open.filter((q) => quizResults.some((r) => r.quizId === q.id)).length
+  const done = missions.filter((m) => completedMissions.includes(m.id)).length
+  const ready = simulators.filter((x) => x.ready).length
   return (
     <Screen title="תרגול">
-      <PageTitle title="תרגול">לנסות, לטעות ולנסות שוב.</PageTitle>
-      <div id="simulators" className={s.anchor}>
-        <Section title="סימולטורים">
-          <div className={s.simulators}>
-            <Link to={`/practice/simulators/${open.id}`} className={s.feature} viewTransition>
-              <DepthScene value={0} className={s.scene} />
-              <div className={s.featureText}><div><h3>{open.title}</h3><p>{open.summary}</p></div><Icon name="forward" /></div>
-            </Link>
-            <Rows>{rest.map((x) => <Row key={x.id} title={x.title} detail={x.summary} soon />)}</Rows>
-          </div>
-        </Section>
-      </div>
-      <div id="quizzes" className={s.anchor}>
-        <Section title="מבחנים">
-          <Rows>
-            {quizzes.map((q) => {
-              const last = quizResults.find((r) => r.quizId === q.id)
-              const detail = q.questions && (last ? `בפעם האחרונה: ${last.correct} מתוך ${last.total}` : `${q.questions.length} שאלות, התשובות בסוף`)
-              return <Row key={q.id} icon="quiz" title={q.title} detail={detail} to={q.questions && `/practice/quiz/${q.id}`} soon={!q.questions} />
-            })}
-          </Rows>
-        </Section>
-      </div>
-      <div id="missions" className={s.anchor}>
-        <Section title="משימות צילום">
-          <ul className={s.missions}>
-            {missions.map((m) => {
-              const done = completedMissions.includes(m.id)
-              return (
-                <li key={m.id}>
-                  <Photo image={m.image} ratio="3 / 2" sizes="(min-width: 56rem) 36rem, 100vw" />
-                  <h3>{m.title}</h3>
-                  <p className={s.sample}>משימה לדוגמה</p>
-                  <ol>{m.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-                  <Button variant="quiet" icon="check" pressed={done} onClick={() => actions.toggleMission(m.id)}>{done ? 'המשימה הושלמה' : 'סימון כהושלמה'}</Button>
-                </li>
-              )
-            })}
-          </ul>
-        </Section>
-      </div>
+      <PageTitle title="תרגול">מה עושים עכשיו?</PageTitle>
+      <ul className={s.goals}>
+        <Goal to="/practice/simulators" look={s.play} title="להתנסות" text="סימולטורים: משנים הגדרה ורואים מיד מה קורה לתמונה. בלי מצלמה." action="לסימולטורים"
+          status={ready === 1 ? 'סימולטור אחד פתוח' : `${ready} סימולטורים פתוחים`}
+          picture={<><DepthScene value={7} alt="" className={s.scene} /><div className={s.half}><DepthScene value={0} alt="" className={s.scene} /></div></>} />
+        <Goal to="/practice/quizzes" look={s.check} title="לבדוק את עצמי" text="מבחני ידע: כמה שאלות קצרות, וההסברים בסוף." action="למבחנים"
+          status={taken ? `הושלמו ${taken} מתוך ${open.length} מבחנים` : `${open.length} מבחנים פתוחים`} picture={<Photo image="elder" sizes="(min-width: 56rem) 26rem, 45vw" />} />
+        <Goal to="/practice/missions" look={s.shoot} title="לצאת לצלם" text="משימות קצרות עם המצלמה שלכם, בעולם האמיתי." action="למשימות"
+          status={done ? `הושלמו ${done} מתוך ${missions.length} משימות` : `${missions.length} משימות מחכות`} picture={<><Photo image="valley" sizes="(min-width: 56rem) 40rem, 100vw" /><i className={s.frame} aria-hidden /></>} />
+      </ul>
     </Screen>
   )
 }

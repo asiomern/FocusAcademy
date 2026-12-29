@@ -1,0 +1,7 @@
+.blades { width: 100%; height: auto; background: #0d0e0f; border-radius: var(--r-photo); }
+.barrel { fill: #1b1d1f; stroke: #34383c; stroke-width: 1; }
+.thread { fill: none; stroke: #0b0c0d; stroke-width: 6; stroke-dasharray: 1 1; }
+.blade { stroke: #0c0d0e; stroke-width: 0.7; stroke-linejoin: round; }
+.edge { fill: none; stroke: #ffe9d3; stroke-width: 0.6; }
+.rim { fill: none; stroke: #0b0c0d; stroke-width: 2.5; }
+.glow { mix-blend-mode: screen; pointer-events: none; }

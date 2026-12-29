@@ -1,0 +1,10 @@
+.diagram { width: 100%; height: auto; border-radius: var(--r-photo); background: linear-gradient(#202427, #15171a 82%, #101213 82%); direction: ltr; }
+.band { fill: var(--focus-ok); fill-opacity: 0.45; stroke: var(--focus-ok); stroke-width: 1; }
+.ground { stroke: var(--control-line); }
+.tick { stroke: var(--control-line); }
+.text { fill: var(--ink-2); font-size: 11px; text-anchor: middle; font-family: var(--font); }
+.person { fill: var(--ink); transition: transform var(--mid) var(--ease); }
+.tree { fill: #3c4a42; }
+.camera { fill: #5b6167; }
+.mount { fill: var(--copper); }
+.leg { fill: none; stroke: #5b6167; stroke-width: 2; }
