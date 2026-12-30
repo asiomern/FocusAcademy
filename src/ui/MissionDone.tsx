@@ -1,8 +1,8 @@
 import type { Mission } from '../content/types'
 import { actions, useStore } from '../lib/store'
-import { Button } from './Button'
+import { DoneMark } from './Feedback'
 
 export function MissionDone({ mission }: { mission: Mission }) {
   const done = useStore().completedMissions.includes(mission.id)
-  return <Button variant="quiet" icon="check" pressed={done} onClick={() => actions.toggleMission(mission.id)}>{done ? 'המשימה הושלמה' : 'סימון כהושלמה'}</Button>
+  return <DoneMark done={done} mark="סימון כהושלמה" text="המשימה הושלמה" onToggle={() => actions.toggleMission(mission.id)} />
 }

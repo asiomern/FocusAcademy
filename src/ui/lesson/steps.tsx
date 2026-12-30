@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { images } from '../../content/images'
 import { missions, quizzes } from '../../content/practice'
 import type { GuidePart, RingNote, Situation, Step } from '../../content/types'
 import { useGear } from '../../lib/course'
 import { depthOfField, shutterFor } from '../../lib/optics'
 import { usePreload } from '../../lib/preload'
+import { bringBack } from '../../lib/scroll'
 import { actions } from '../../lib/store'
 import { ApertureRing } from '../ApertureRing'
 import { Button } from '../Button'
@@ -12,6 +14,7 @@ import { CompareFrame } from '../Compare'
 import { Segmented } from '../Controls'
 import { cx } from '../cx'
 import { DepthScene } from '../DepthScene'
+import { Hint, Result, Success } from '../Feedback'
 import { Icon } from '../Icon'
 import { Pager } from '../Pager'
 import { MissionDone } from '../MissionDone'
@@ -25,6 +28,7 @@ import { Marked } from './Marked'
 import { ShutterTime } from './ShutterTime'
 import { SideView } from './SideView'
 import { StepFrame } from './StepFrame'
+import { REST, Task, useGoals } from './Task'
 import s from './steps.module.css'
 
 type Of<T extends Step['type']> = Extract<Step, { type: T }>
@@ -32,12 +36,12 @@ type Of<T extends Step['type']> = Extract<Step, { type: T }>
 const noteAt = (notes: RingNote[], at: number) => notes.findLast((n) => n.from <= at)?.text
 
 /** Ring position plus whether the learner has touched it yet. */
-function useRing(start: number) {
+function useRing(start: number, onTurn?: (index: number) => void) {
   const { lens } = useGear()
   const [value, setValue] = useState(start)
   const [moved, setMoved] = useState(false)
   const index = Math.round(value)
-  const ring = <ApertureRing stops={lens.stops} value={value} onChange={(next) => { setValue(next); if (Math.round(next) !== start) setMoved(true) }} />
+  const ring = <ApertureRing stops={lens.stops} value={value} onChange={(next) => { setValue(next); onTurn?.(Math.round(next)); if (Math.round(next) !== start) setMoved(true) }} />
   return { value, index, stop: lens.stops[index], moved, ring }
 }
 
@@ -53,19 +57,12 @@ export const IntroStep = ({ step }: { step: Of<'intro'> }) => (
 )
 
 export function ExploreStep({ step }: { step: Of<'explore'> }) {
-  const { value, index, stop, ring } = useRing(step.start)
-  const [reached, setReached] = useState<number[]>([])
-  const now = step.goals.flatMap((g, i) => (index >= (g.min ?? 0) && index <= (g.max ?? 99) && !reached.includes(i) ? [i] : []))
-  if (now.length) setReached([...reached, ...now])
+  const { done, attempt, all } = useGoals(step.goals.length)
+  const { value, index, stop, ring } = useRing(step.start, (at) => attempt((i) => at >= (step.goals[i].min ?? 0) && at <= (step.goals[i].max ?? 99), REST))
   return (
-    <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={reached.length === step.goals.length}
+    <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={all} task={<Task goals={step.goals} done={done} />}
       stage={<DepthScene value={value} className={s.scene} />} controls={ring}
-      note={<><strong className={s.stop} dir="ltr">f/{stop}</strong>{noteAt(step.notes, index)}</>}>
-      <ul className={s.goals}>{step.goals.map((g, i) => {
-        const done = reached.includes(i)
-        return <li key={g.text} data-done={done}><i>{done && <Icon name="check" size={16} />}</i>{g.text}{done && <span className="sr-only">, הושלם</span>}</li>
-      })}</ul>
-    </StepFrame>
+      note={<><strong className={s.stop} dir="ltr">f/{stop}</strong>{noteAt(step.notes, index)}</>} />
   )
 }
 
@@ -179,7 +176,11 @@ function SituationCard({ situation }: { situation: Situation }) {
   const [picked, setPicked] = useState<number>()
   const [checked, setChecked] = useState(false)
   const option = situation.options.find((o) => o.stop === picked)
+  const [misses, setMisses] = useState(0)
+  const picks = useRef<HTMLDivElement>(null)
   const right = picked === situation.best
+  // The first miss explains and offers another try. The answer is told after the second one.
+  const told = checked && (right || misses > 1)
   const best = <bdi>f/{situation.best}</bdi>
   return (
     <div className={s.situation}>
@@ -188,25 +189,27 @@ function SituationCard({ situation }: { situation: Situation }) {
         <h3>{situation.title}</h3>
         <p className={s.seen}>{situation.seen}</p>
         <p className={s.ask}>{situation.question}</p>
-        <div className={s.picks} role="radiogroup" aria-label={situation.question} data-checked={checked}>
+        <div ref={picks} className={s.picks} role="radiogroup" aria-label={situation.question} data-checked={checked}>
           {situation.options.map((o) => (
-            <label key={o.stop} data-mark={checked ? (o.stop === situation.best ? 'best' : o.stop === picked ? 'miss' : undefined) : undefined}>
+            <label key={o.stop} data-mark={checked ? (told && o.stop === situation.best ? 'best' : o.stop === picked ? 'miss' : undefined) : undefined}>
               <input type="radio" name={situation.title} checked={picked === o.stop} disabled={checked} onChange={() => setPicked(o.stop)} /><bdi>f/{o.stop}</bdi>
             </label>
           ))}
         </div>
-        {!checked && <Button wide disabled={picked === undefined} onClick={() => setChecked(true)}>בדקו תשובה</Button>}
-        <div aria-live="polite">
-          {checked && option && (
-            <div className={s.answer}>
-              <p className={cx(s.verdict, right ? s.good : s.bad)}><Icon name={right ? 'check' : 'close'} size={22} /><strong>{right ? <>נכון, {best} הוא נקודת התחלה טובה.</> : <>בחרתם <bdi>f/{picked}</bdi>. כאן עדיף להתחיל מ‑{best}.</>}</strong></p>
-              {!right && <p><b>מה יקרה ב‑<bdi>f/{picked}</bdi>:</b> {option.result}</p>}
-              <p><b>למה {best}:</b> {situation.why}</p>
-            </div>
-          )}
-        </div>
+        {!checked && <Button wide disabled={picked === undefined} onClick={() => { setChecked(true); if (!right) setMisses(misses + 1) }}>בדקו תשובה</Button>}
+        <Result show={checked}>
+          <div className={s.answer}>
+            {right ? <Success>נכון, {best} הוא נקודת התחלה טובה.</Success> : (
+              <Hint onRetry={told ? undefined : () => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(picks.current) }}>
+                <p><b>מה יקרה ב‑<bdi>f/{picked}</bdi>:</b> {option?.result}</p>
+                {told && <p><b>כאן עדיף להתחיל מ‑{best}.</b></p>}
+              </Hint>
+            )}
+            {told && <p><b>למה {best}:</b> {situation.why}</p>}
+          </div>
+        </Result>
       </div>
-      {checked && (
+      {told && (
         <div className={s.after}>
           <SituationDemo situation={situation} start={lens.stops.indexOf(picked!)} />
           <div className={s.demo}><h4>{situation.how.title}</h4><GuidePanel part={situation.how} /><p className={s.adjust}><b>זו רק נקודת התחלה.</b> {situation.adjust}</p></div>
@@ -285,7 +288,7 @@ export function QuizStep({ step, onDone }: { step: Of<'quiz'>; onDone: () => voi
   return (
     <div className={s.quiz}>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
-      <QuizView quiz={quiz} exit={<Button icon="check" onClick={onDone}>סיום השיעור</Button>}
+      <QuizView quiz={quiz} exit={<Button onClick={onDone}>סיום השיעור</Button>}
         onFinish={(correct) => actions.addQuizResult({ quizId: quiz.id, correct, total: quiz.questions!.length, at: Date.now() })} />
     </div>
   )

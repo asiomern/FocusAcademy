@@ -6,9 +6,9 @@ import { imageUrl } from '../Photo'
 import { ApertureBlades } from './ApertureBlades'
 import s from './Visuals.module.css'
 
-/** The demo photo with more or less light. Only the brightness changes. */
-export const Exposed = ({ level }: { level: number }) => (
-  <div className={s.exposed} role="img" aria-label={level < -8 ? 'תמונה שחורה' : `תמונה של אריה: ${toneName[toneOf(level)]}`}>
+/** The demo photo with more or less light. Only the brightness changes. With `unveil`, light spreads over it slowly, as when a cap comes off. */
+export const Exposed = ({ level, unveil }: { level: number; unveil?: boolean }) => (
+  <div className={s.exposed} data-unveil={unveil && (level < -8 ? 'dark' : 'lit')} role="img" aria-label={level < -8 ? 'תמונה שחורה' : `תמונה של אריה: ${toneName[toneOf(level)]}`}>
     <div style={{ filter: `brightness(${brightness(level).toFixed(3)})` }}><DepthScene value={3} className={s.scene} alt="" /></div>
   </div>
 )
@@ -56,8 +56,8 @@ export function Shutter({ length, live }: { length?: number; live?: { open: bool
   )
 }
 
-/** From the lion, through the lens, to the sensor. `part` lights one station; `cap` stops the light at the lens. */
-export function Journey({ part, cap }: { part?: number; cap?: boolean }) {
+/** From the lion, through the lens, to the sensor. `part` lights one station; `cap` stops the light at the lens. With `moves`, the cap is taken off and put back in motion. */
+export function Journey({ part, cap, moves }: { part?: number; cap?: boolean; moves?: boolean }) {
   const id = useId()
   const lit = (i: number) => part === undefined || part === i
   return (
@@ -68,10 +68,13 @@ export function Journey({ part, cap }: { part?: number; cap?: boolean }) {
       </defs>
       <path className={s.body} d="M24 44h34l10 -14h44l10 14h26v92H24z" />
       <path className={s.barrel} d="M148 52h34v76h-34z" />
-      <path className={s.beam} data-lit={lit(0)} d={cap ? 'M276 52L190 58V122L276 128z' : 'M276 52L172 58V122L276 128z'} fill={`url(#${id}b)`} />
-      {!cap && <path className={s.beam} data-lit={lit(1) || lit(2)} d="M166 58L52 74V106L166 122z" fill={`url(#${id}b)`} />}
+      <path className={s.beam} data-lit={lit(0)} d={cap === undefined ? 'M276 52L172 58V122L276 128z' : 'M276 52L190 57V123L276 128z'} fill={`url(#${id}b)`} />
+      <g className={s.inside} data-shut={Boolean(cap)}>
+        {cap !== undefined && <path d="M190 57L172 58V122L190 123z" fill="#ffdcb4" fillOpacity=".25" />}
+        <path className={s.beam} data-lit={lit(1) || lit(2)} d="M166 58L52 74V106L166 122z" fill={`url(#${id}b)`} />
+      </g>
       <ellipse className={s.glass} data-lit={lit(1)} cx="168" cy="90" rx="9" ry="35" />
-      {cap && <rect className={s.cap} x="182" y="48" width="9" height="84" rx="3" />}
+      {cap !== undefined && <rect className={s.cap} data-cap={cap ? 'on' : 'off'} data-moves={moves} x="182" y="48" width="9" height="84" rx="3" />}
       <rect className={s.plate} data-lit={!cap && lit(2)} x="42" y="62" width="9" height="56" rx="2" />
       <g data-lit={lit(0)} className={s.source}><image href={imageUrl('hero-640.webp')} x="232" y="38" width="156" height="104" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}c)`} /><circle className={s.ring} cx="300" cy="90" r="46" /></g>
       <text x="300" y="164">האריה</text><text x="168" y="164">העדשה</text><text x="58" y="164">החיישן</text>

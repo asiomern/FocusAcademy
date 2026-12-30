@@ -16,6 +16,9 @@ export const findLesson = (chapterId?: string, lessonId?: string) => allLessons.
 const suggested = (r: LessonRef) => Boolean(r.lesson.steps) && r.lesson.kind !== 'deep'
 /** The next written lesson in the same chapter. */
 export const nextInChapter = (ref: LessonRef) => allLessons.slice(allLessons.indexOf(ref) + 1).find((r) => r.chapter === ref.chapter && suggested(r))
+/** The next lesson on the main path, written or not. */
+export const nextOnPath = (ref: LessonRef) => allLessons.slice(allLessons.indexOf(ref) + 1).find((r) => r.lesson.kind !== 'deep')
+export const isWritten = (ref?: LessonRef) => Boolean(ref?.lesson.steps || ref?.lesson.blocks)
 
 export function chapterProgress(chapter: Chapter, state: AppState) {
   const refs = lessonsOf(chapter)

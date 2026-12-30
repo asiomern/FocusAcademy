@@ -5,6 +5,7 @@
 .row > div > * { padding-inline: var(--s-3); }
 .back { grid-column: 1; }
 .forward { grid-column: 2; }
+@media (max-width: 39.99rem) { .forward:only-child { grid-column: 1 / -1; } }
 .skip { display: grid; justify-items: center; margin-top: var(--s-2); }
 @media (min-width: 40rem) {
   .row > div { grid-template-columns: minmax(13rem, max-content); }

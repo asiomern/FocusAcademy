@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import type { Step } from '../../content/types'
-import { chapterPath, nextInChapter, type LessonRef } from '../../lib/course'
+import { chapterPath, type LessonRef } from '../../lib/course'
 import { personal, useName } from '../../lib/guide'
 import { usePreload } from '../../lib/preload'
 import { actions, useStore } from '../../lib/store'
 import { Button } from '../Button'
-import { BackLink, Screen } from '../Layout'
+import { Icon } from '../Icon'
+import { Screen } from '../Layout'
 import { FilmStrip } from '../FilmStrip'
 import { Pager } from '../Pager'
+import { LessonEnd } from './LessonEnd'
 import { LessonOpening } from './LessonOpening'
 import { ChooseStep, DepthStep, ExploreStep, GuideStep, IntroStep, LightStep, MechanismStep, MissionStep, QuizStep, ShutterStep } from './steps'
 import { CapStep, CheckStep, ExposeStep, FixStep, HoldStep, JourneyStep, MatchStep, OrderStep, RememberStep } from './micro'
@@ -41,56 +43,70 @@ function StepView({ step, onDone, onSolved }: { step: Step; onDone: () => void; 
 /** Steps that ask the learner to do something. Until it is done, moving on is offered quietly as a skip, never blocked. */
 const ACTIVE = new Set<Step['type']>(['cap', 'journey', 'expose', 'hold', 'fix', 'check', 'match', 'order'])
 
+/** Questions. Everything else that can be touched is there to play with. */
+const CHECKS = new Set<Step['type']>(['order', 'fix', 'check', 'match', 'choose', 'quiz'])
+const PLAY = new Set<Step['type']>(['intro', 'cap', 'journey', 'expose', 'hold', 'explore', 'mechanism', 'depth', 'shutter', 'light'])
+
 /** One idea per screen. The step is part of the address, so the phone's back button goes one step back. */
 export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonRef; steps: Step[] }) {
   const { chapter, lesson, key } = lessonRef
   const name = useName()
   const steps = useMemo(() => personal(written, name), [written, name])
   const [params, setParams] = useSearchParams()
-  const saved = useStore().lessonSteps[key] ?? 0
-  const navigate = useNavigate()
+  const { lessonSteps, completedLessons } = useStore()
+  const saved = lessonSteps[key] ?? 0
   const asked = params.get('step')
+  // The closing screen exists only after the lesson was finished.
+  const ended = asked === 'end' && completedLessons.includes(key)
   const wanted = asked === null ? saved : Number(asked) - 1
-  const at = Number.isInteger(wanted) ? Math.min(steps.length - 1, Math.max(0, wanted)) : 0
+  const at = ended ? steps.length : Number.isInteger(wanted) ? Math.min(steps.length - 1, Math.max(0, wanted)) : 0
   const body = useRef<HTMLDivElement>(null)
   const shown = useRef(at)
   const [solved, setSolved] = useState<number[]>([])
-  const waiting = ACTIVE.has(steps[at].type) && !solved.includes(at)
-  const following = nextInChapter(lessonRef)
+  const waiting = !ended && ACTIVE.has(steps[at].type) && !solved.includes(at)
   // The plain address of a lesson that was not begun shows its opening. Coming back in the middle goes straight to the step.
   const opening = asked === null && saved === 0 ? lesson.opening : undefined
   usePreload(opening ? undefined : steps[at + 1])
 
   useEffect(() => {
     if (opening) return
-    actions.reachStep(key, at)
+    if (!ended) actions.reachStep(key, at)
     if (shown.current === at) return
     shown.current = at
     body.current?.querySelector<HTMLElement>('[data-step-title]')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [key, at, opening])
+  }, [key, at, opening, ended])
   // Keep the address in line with the step that was resumed.
   useEffect(() => { if (asked === null && !opening) setParams({ step: String(at + 1) }, { replace: true }) }, [asked, at, opening, setParams])
 
   const go = (index: number) => setParams({ step: String(index + 1) })
-  const finish = () => { actions.completeLesson(key); void navigate(lesson.kind === 'micro' && following ? following.path : chapterPath(chapter.id), { viewTransition: true }) }
+  const finish = () => { actions.completeLesson(key); setParams({ step: 'end' }) }
 
   if (opening) return <LessonOpening lessonRef={lessonRef} opening={opening} first={steps[0]} onStart={() => go(0)} />
 
+  const step = ended ? undefined : steps[at]
   const last = at === steps.length - 1
+  const kind = step && (CHECKS.has(step.type) ? 'check' : PLAY.has(step.type) ? 'play' : undefined)
   return (
     <Screen title={lesson.title}>
-      <header className={s.top}>
-        <div className={s.line}><BackLink to={chapterPath(chapter.id)} label={chapter.title} /><span>{at + 1} מתוך {steps.length}</span></div>
-        <h1 className={at ? 'sr-only' : s.title}>{lesson.title}</h1>
+      {/* Outside the part that changes with every step, so the strip is never built again during a lesson. */}
+      <div className={s.top}>
+        <Link className={s.exit} to={chapterPath(chapter.id)} viewTransition><Icon name="close" size={20} />יציאה<span className="sr-only"> מהשיעור, אל הפרק {chapter.title}</span></Link>
         <FilmStrip at={at} total={steps.length} label="התקדמות בשיעור" />
-      </header>
-      <div ref={body} key={at}><StepView step={steps[at]} onDone={finish} onSolved={() => setSolved((all) => (all.includes(at) ? all : [...all, at]))} /></div>
-      <Pager label="מעבר בין שלבי השיעור"
-        back={at > 0 ? <Button variant="quiet" onClick={() => go(at - 1)}>לשלב הקודם</Button> : lesson.opening && <Button variant="quiet" onClick={() => setParams({})}>לפתיחה</Button>}
-        forward={!last ? <Button disabled={waiting} onClick={() => go(at + 1)}>{at || lesson.kind === 'micro' ? 'ממשיכים' : 'מתחילים'}</Button>
-          : steps[at].type === 'remember' && <Button onClick={finish}>{following ? <>לשיעור הבא<span className="sr-only">: {following.lesson.title}</span></> : 'סיום השיעור'}</Button>}
-        skip={waiting && !last && <Button variant="text" onClick={() => go(at + 1)}>לדלג בינתיים</Button>} />
+        <span className={s.count} aria-hidden>{Math.min(at + 1, steps.length)} מתוך {steps.length}</span>
+      </div>
+      <h1 className={at ? 'sr-only' : s.title}>{lesson.title}</h1>
+      <div ref={body} key={at}>
+        {kind && <p className={s.kind} data-kind={kind}><Icon name={kind === 'check' ? 'quiz' : 'settings'} size={18} />{kind === 'check' ? 'בודקים מה הבנו' : 'מתנסים בחופשיות'}</p>}
+        {step ? <StepView step={step} onDone={finish} onSolved={() => setSolved((all) => (all.includes(at) ? all : [...all, at]))} /> : <LessonEnd lessonRef={lessonRef} />}
+      </div>
+      {step && (
+        <Pager label="מעבר בין שלבי השיעור"
+          back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לשלב הקודם</Button>}
+          forward={!last ? <Button disabled={waiting} onClick={() => go(at + 1)}>{at || lesson.kind === 'micro' ? 'ממשיכים' : 'מתחילים'}</Button>
+            : step.type === 'remember' && <Button onClick={finish}>סיום השיעור</Button>}
+          skip={waiting && !last && <Button variant="text" onClick={() => go(at + 1)}>לדלג בינתיים</Button>} />
+      )}
     </Screen>
   )
 }

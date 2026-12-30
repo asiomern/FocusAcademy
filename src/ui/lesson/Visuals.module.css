@@ -1,8 +1,12 @@
 .exposed { overflow: hidden; border-radius: var(--r-photo); background: #000; }
 .exposed > div { transition: filter var(--mid); }
-.scene { width: 100%; aspect-ratio: 3 / 2; }
+/* Light arrives from the middle outwards and settles. It only grows, so it never reads as a flash. */
+.exposed[data-unveil] > div { transition: filter 420ms var(--ease), clip-path 420ms var(--ease); }
+.exposed[data-unveil='dark'] > div { clip-path: circle(8%); }
+.exposed[data-unveil='lit'] > div { clip-path: circle(75%); transition: filter 1200ms 260ms cubic-bezier(0.4, 0.1, 0.4, 1), clip-path 1200ms 260ms cubic-bezier(0.4, 0.1, 0.4, 1); }
+.scene { width: 100%; aspect-ratio: var(--shape, 3 / 2); max-height: max(46svh, 14rem); }
 .opening svg { display: block; }
-.shutter, .journey { display: block; width: 100%; height: auto; border-radius: var(--r-photo); background: #0d0e0f; direction: ltr; }
+.shutter, .journey { display: block; width: 100%; height: auto; max-height: max(30svh, 11rem); border-radius: var(--r-photo); background: #0d0e0f; direction: ltr; }
 .frame { fill: var(--charcoal); stroke: var(--line); }
 .sensor { fill: #ffdcb4; }
 .curtain { fill: #2b2f33; stroke: #0b0c0d; transition: transform var(--fast); }
@@ -18,6 +22,14 @@
 .glass[data-lit='true'] { fill-opacity: 0.85; stroke: #fff; }
 .plate { fill: var(--control-line); }
 .plate[data-lit='true'] { fill: var(--copper-strong); }
-.cap { fill: #050606; stroke: var(--copper-strong); stroke-width: 1.5; }
+.cap { fill: #050606; stroke: var(--copper-strong); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
+.cap[data-cap='off'] { opacity: 0; }
+.cap[data-cap='off'][data-moves='true'] { animation: capOff 760ms cubic-bezier(0.5, 0, 0.7, 0.6); }
+.cap[data-cap='on'][data-moves='true'] { animation: capOn 620ms var(--ease); }
+/* Pulled straight off the lens first, and only then it drops away */
+@keyframes capOff { 0% { opacity: 1; } 35% { opacity: 1; transform: translate(16px, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(30px, 66px) rotate(38deg); } }
+@keyframes capOn { 0% { opacity: 0; transform: translate(30px, 66px) rotate(38deg); } 25% { opacity: 1; } 65% { transform: translate(16px, 0); } 100% { transform: none; } }
+.inside { transform-origin: 190px 90px; transition: transform 700ms 240ms var(--ease), opacity 200ms 240ms; }
+.inside[data-shut='true'] { transform: scaleX(0); opacity: 0; transition-duration: 260ms; transition-delay: 300ms; }
 .ring { fill: none; stroke: var(--control-line); }
 .journey text { fill: var(--ink); font-size: 14px; text-anchor: middle; font-family: var(--font); direction: rtl; }

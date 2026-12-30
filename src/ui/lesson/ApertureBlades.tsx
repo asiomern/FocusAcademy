@@ -26,7 +26,7 @@ export function ApertureBlades({ value }: { value: number }) {
         <radialGradient id={`${id}l`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={R}>
           <stop offset="0" stopColor="#fff6ea" /><stop offset=".55" stopColor="#ffdcb4" /><stop offset="1" stopColor="#dba274" />
         </radialGradient>
-        <radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="104">
+        <radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="77">
           <stop offset="0" stopColor="#dba274" stopOpacity={0.1 + open * 0.4} /><stop offset="1" stopColor="#dba274" stopOpacity="0" />
         </radialGradient>
       </defs>
@@ -40,7 +40,7 @@ export function ApertureBlades({ value }: { value: number }) {
         <path d={hole} className={s.edge} />
         <circle r={R} className={s.rim} />
       </g>
-      <circle r="104" fill={`url(#${id}g)`} className={s.glow} />
+      <circle r="77" fill={`url(#${id}g)`} className={s.glow} />
     </svg>
   )
 }

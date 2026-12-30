@@ -1,57 +1,48 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
 import type { Dial, Step, Tone } from '../../content/types'
 import { DIAL_MAX, levelOf, toneName, toneOf, type Dials } from '../../lib/exposure'
+import { bringBack } from '../../lib/scroll'
 import { Button } from '../Button'
 import { Segmented, Slide } from '../Controls'
 import { cx } from '../cx'
-import { Icon } from '../Icon'
+import { Hint, Note, Result, Success } from '../Feedback'
 import { Options } from '../Options'
 import { QuestionVisual } from './QuestionVisual'
 import { StepFrame } from './StepFrame'
+import { REST, Task, useGoals } from './Task'
 import { Exposed, Journey, Opening, Shutter } from './Visuals'
 import s from './micro.module.css'
 
 type Props<T extends Step['type']> = { step: Extract<Step, { type: T }>; onSolved: () => void }
 
-const Verdict = ({ ok, children }: { ok: boolean; children: ReactNode }) => (
-  <p className={cx(s.verdict, ok ? s.ok : s.miss)}><Icon name={ok ? 'check' : 'reset'} size={22} /><span>{children}</span></p>
-)
-const Goals = ({ goals, reached }: { goals: { text: string }[]; reached: number[] }) => (
-  <ul className={s.goals}>{goals.map((g, i) => <li key={g.text} data-done={reached.includes(i)}><i>{reached.includes(i) && <Icon name="check" size={16} />}</i>{g.text}{reached.includes(i) && <span className="sr-only">, הושלם</span>}</li>)}</ul>
-)
 const ToneTag = ({ tone }: { tone: Tone }) => <p className={s.tone} data-tone={tone}>{toneName[tone]}</p>
-
-/** Remembers which goals were reached and reports once all of them were. */
-function useGoals(count: number, onSolved: () => void) {
-  const [reached, setReached] = useState<number[]>([])
-  const reach = (hits: number[]) => {
-    const all = [...new Set([...reached, ...hits])]
-    if (all.length === reached.length) return
-    setReached(all)
-    if (all.length === count) onSolved()
-  }
-  return { reached, reach, all: reached.length === count }
-}
 
 export function CapStep({ step, onSolved }: Props<'cap'>) {
   const [on, setOn] = useState(true)
   const [tried, setTried] = useState(false)
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={tried}
-      stage={<><Exposed level={on ? -9 : 0} /><Journey cap={on} /></>}
-      controls={<div className={s.press}><Button variant={tried ? 'quiet' : 'primary'} onClick={() => { setOn(!on); setTried(true); onSolved() }}>{on ? 'להוריד את המכסה' : 'להחזיר את המכסה'}</Button></div>}
+      stage={<><Exposed level={on ? -9 : 0} unveil /><Journey cap={on} moves={tried} /></>}
+      controls={<div className={s.press}><Button variant={on ? 'primary' : 'on'} onClick={() => { setOn(!on); setTried(true); onSolved() }}>{on ? 'להוריד את המכסה' : 'להחזיר את המכסה'}</Button></div>}
       note={on ? step.on : step.off} />
   )
 }
 
 export function JourneyStep({ step, onSolved }: Props<'journey'>) {
   const [at, setAt] = useState(0)
-  const { reach, all } = useGoals(step.parts.length, onSolved)
-  useEffect(() => reach([0]), [])
+  const [seen, setSeen] = useState([0])
+  const all = seen.length === step.parts.length
+  const visit = (i: number) => {
+    setAt(i)
+    if (seen.includes(i)) return
+    setSeen([...seen, i])
+    if (seen.length + 1 === step.parts.length) onSolved()
+  }
   return (
     <StepFrame title={step.title} action={step.action} principle={step.principle} revealed={all}
       stage={<Journey part={at} />}
-      controls={<Segmented label="תחנות בדרך של האור" hideLabel value={at} onChange={(i) => { setAt(i); reach([i]) }} options={step.parts.map((p, i) => ({ value: i, label: p.name }))} />}
+      controls={<Segmented label="תחנות בדרך של האור" hideLabel value={at} onChange={visit} options={step.parts.map((p, i) => ({ value: i, label: p.name }))} />}
       note={step.parts[at].text} />
   )
 }
@@ -62,7 +53,9 @@ const DIALS: Record<Dial, { label: string; low: string; high: string }> = {
   time: { label: 'זמן פתוח', low: 'קצר', high: 'ארוך' },
 }
 
-/** The photo, the parts of the camera that change it, and a slider for each. */
+const Shot = ({ level }: { level: number }) => <div className={s.photo}><Exposed level={level} /><ToneTag tone={toneOf(level)} /></div>
+
+/** The parts of the camera that change the photo, and a slider for each. The step decides when the photo itself follows. */
 function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void) {
   const [values, setValues] = useState(start)
   const level = levelOf(values)
@@ -70,27 +63,22 @@ function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void) {
   const move = (next: Dials) => { setValues(next); onMove?.(next) }
   return {
     values, setValues, level, tone: toneOf(level),
-    stage: (
-      <>
-        <div className={s.photo}><Exposed level={level} /><ToneTag tone={toneOf(level)} /></div>
-        {mechanisms.length > 0 && <div className={cx(s.parts, mechanisms.length > 1 && s.two)}>{mechanisms.map((d) => <div key={d}>{d === 'opening' ? <Opening size={values.opening!} /> : <Shutter length={values.time!} />}</div>)}</div>}
-      </>
+    parts: mechanisms.length > 0 && (
+      <div className={cx(s.parts, mechanisms.length > 1 && s.two)}>{mechanisms.map((d) => <div key={d}>{d === 'opening' ? <Opening size={values.opening!} /> : <Shutter length={values.time!} />}</div>)}</div>
     ),
     controls: <div className={cx(s.dials, dials.length > 1 && s.two)}>{dials.map((d) => <Slide key={d} {...DIALS[d]} max={DIAL_MAX} value={values[d]!} onChange={(v) => move({ ...values, [d]: v })} />)}</div>,
   }
 }
 
 export function ExposeStep({ step, onSolved }: Props<'expose'>) {
-  const { reached, reach, all } = useGoals(step.goals.length, onSolved)
+  const { done, attempt, all } = useGoals(step.goals.length, onSolved)
   const dials = useDials(step.dials, step.start, (next) => {
     const tone = toneOf(levelOf(next)), size = next.opening ?? 2
-    reach(step.goals.flatMap((g, i) => (g.tone === tone && (!g.opening || (g.opening === 'big' ? size > 2 : size < 2)) ? [i] : [])))
+    attempt((i) => { const g = step.goals[i]; return g.tone === tone && (!g.opening || (g.opening === 'big' ? size > 2 : size < 2)) }, REST)
   })
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={all}
-      stage={dials.stage} controls={dials.controls} note={step.notes[dials.tone]}>
-      <Goals goals={step.goals} reached={reached} />
-    </StepFrame>
+      task={<Task goals={step.goals} done={done} />} stage={<><Shot level={dials.level} />{dials.parts}</>} controls={dials.controls} note={step.notes[dials.tone]} />
   )
 }
 
@@ -98,7 +86,7 @@ const GOOD_MS = 1100
 
 /** The learner is the shutter: light gathers for as long as the button is held. */
 export function HoldStep({ step, onSolved }: Props<'hold'>) {
-  const { reached, reach, all } = useGoals(step.goals.length, onSolved)
+  const { done, attempt, all } = useGoals(step.goals.length, onSolved)
   const [open, setOpen] = useState(false)
   const [ms, setMs] = useState(0)
   const began = useRef(0), frame = useRef(0)
@@ -119,34 +107,42 @@ export function HoldStep({ step, onSolved }: Props<'hold'>) {
     cancelAnimationFrame(frame.current)
     setMs(held); setOpen(false)
     const tone = toneOf(level(held))
-    reach(step.goals.flatMap((g, i) => (g.tone === tone ? [i] : [])))
+    attempt((i) => step.goals[i].tone === tone)
   }
   const key = (e: KeyboardEvent, act: () => void) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act() } }
   const taken = ms > 0 && !open
   return (
-    <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={all}
+    <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={all} task={<Task goals={step.goals} done={done} />}
       stage={<><div className={s.photo}><Exposed level={level(ms)} />{taken && <ToneTag tone={toneOf(level(ms))} />}</div><Shutter live={{ open, share: ms / (GOOD_MS * 2.5) }} /></>}
       controls={<button type="button" className={s.hold} data-open={open}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); press() }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
         onKeyDown={(e) => key(e, press)} onKeyUp={(e) => key(e, release)} onBlur={release} onContextMenu={(e) => e.preventDefault()}>{open ? 'האור נכנס. משחררים כדי לסגור' : 'לוחצים ומחזיקים'}</button>}
-      note={taken ? step.notes[toneOf(level(ms))] : open ? 'האור מצטבר על החיישן.' : 'הווילון סגור, והחיישן בחושך.'}>
-      <Goals goals={step.goals} reached={reached} />
-    </StepFrame>
+      note={taken ? step.notes[toneOf(level(ms))] : open ? 'האור מצטבר על החיישן.' : 'הווילון סגור, והחיישן בחושך.'} />
   )
 }
 
+/** A check, not a playground: the photo keeps still while the learner decides, and shows the outcome only after checking. */
 export function FixStep({ step, onSolved }: Props<'fix'>) {
   const [result, setResult] = useState<'right' | 'dark' | 'bright' | 'wrongDial'>()
+  const [taken, setTaken] = useState(step.start)
+  const controls = useRef<HTMLFieldSetElement>(null)
   const dials = useDials(step.dials, step.start, () => setResult(undefined))
+  const moved = step.dials.some((d) => dials.values[d] !== taken[d])
   const check = () => {
     const other = step.dials.find((d) => d !== step.use && dials.values[d] !== step.start[d])
-    if (other) { setResult('wrongDial'); dials.setValues({ ...dials.values, [other]: step.start[other] }) }
-    else { setResult(dials.tone); if (dials.tone === 'right') onSolved() }
+    if (other) { setResult('wrongDial'); dials.setValues({ ...dials.values, [other]: step.start[other] }); return }
+    setTaken(dials.values)
+    setResult(dials.tone)
+    if (dials.tone === 'right') onSolved()
   }
   return (
-    <StepFrame title={step.title} action={step.action} stage={dials.stage} controls={dials.controls}>
-      <div>{result !== 'right' && <Button wide onClick={check}>לבדוק את התשובה</Button>}</div>
-      <div aria-live="polite">{result && <Verdict ok={result === 'right'}>{result === 'right' ? step.right : result === 'wrongDial' ? step.wrongDial : step.still[result]}</Verdict>}</div>
+    <StepFrame title={step.title} action={step.action} stage={<><Shot level={levelOf(taken)} />{dials.parts}</>}
+      controls={<fieldset ref={controls} className={s.plain} disabled={result === 'right'}>{dials.controls}</fieldset>}>
+      {!result && <div className={s.decide}><Button wide disabled={!moved} onClick={check}>לבדוק את התשובה</Button><p>קודם מחליטים, ואז בודקים. התמונה תשתנה רק אחרי הבדיקה.</p></div>}
+      <Result show={Boolean(result)}>
+        {result === 'right' ? <Success>{step.right}</Success>
+          : <Hint onRetry={() => { flushSync(() => setResult(undefined)); bringBack(controls.current) }}><p>{result === 'wrongDial' ? step.wrongDial : result && step.still[result]}</p></Hint>}
+      </Result>
     </StepFrame>
   )
 }
@@ -161,6 +157,7 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
   const [picked, setPicked] = useState<number>()
   const [checked, setChecked] = useState(false)
   const [misses, setMisses] = useState(0)
+  const answers = useRef<HTMLDivElement>(null)
   const ok = picked === step.answer
   const wrong = checked && !ok
   const check = () => { setChecked(true); if (ok) onSolved(); else { setMisses(misses + 1); if (misses) onSolved() } }
@@ -169,20 +166,20 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
       {step.recall && <Recall />}
       <h2 id={id} tabIndex={-1} data-step-title>{step.question}</h2>
       {step.visual && <div className={s.visual}><QuestionVisual visual={step.visual} /></div>}
-      <Options name={id} labelledBy={id} options={step.options.map((o) => o.text)} pictures={step.options.map((o) => o.picture)} value={picked} onChange={setPicked} disabled={checked}
-        marks={checked ? step.options.map((_, i) => (i === picked ? (ok ? 'ok' : 'miss') : undefined)) : undefined} />
+      <div ref={answers}><Options name={id} labelledBy={id} options={step.options.map((o) => o.text)} pictures={step.options.map((o) => o.picture)} value={picked} onChange={setPicked} disabled={checked}
+        marks={checked ? step.options.map((_, i) => (i === picked ? (ok ? 'ok' : 'miss') : undefined)) : undefined} /></div>
       {!checked && <div className={s.act}><Button wide onClick={check} disabled={picked === undefined}>לבדוק את התשובה</Button></div>}
-      <div aria-live="polite">
-        {checked && ok && <Verdict ok>{step.right}</Verdict>}
-        {wrong && (
-          <div className={s.help}>
-            <Verdict ok={false}>{GENTLE[(step.question.length + misses) % GENTLE.length]} {step.options[picked!].why}</Verdict>
-            {step.help && <><p>{step.help.text}</p><div className={s.visual}><QuestionVisual visual={step.help.visual} /></div></>}
-            {misses > 1 && <p><b>התשובה היא: {step.options[step.answer].text}.</b> {step.right.replace(/^[^!]*! /, '')}</p>}
-          </div>
+      <Result show={checked}>
+        {ok ? <Success>{step.right}</Success> : (
+          <>
+            <Hint onRetry={() => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(answers.current) }}>
+              <p>{GENTLE[(step.question.length + misses) % GENTLE.length]} {wrong && step.options[picked!].why}</p>
+              {misses > 1 && <p><b>התשובה היא: {step.options[step.answer].text}.</b> {step.right.replace(/^[^!]*! /, '')}</p>}
+            </Hint>
+            {step.help && <div className={s.help}><p>{step.help.text}</p><div className={s.visual}><QuestionVisual visual={step.help.visual} /></div></div>}
+          </>
         )}
-      </div>
-      {wrong && <div className={s.act}><Button wide onClick={() => { setChecked(false); setPicked(undefined) }}>לנסות שוב</Button></div>}
+      </Result>
     </div>
   )
 }
@@ -190,27 +187,35 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
 export function MatchStep({ step, onSolved }: Props<'match'>) {
   const [picks, setPicks] = useState<number[]>(step.items.map(() => -1))
   const [checked, setChecked] = useState(false)
+  const list = useRef<HTMLUListElement>(null)
   const right = step.items.map((x, i) => picks[i] === x.answer)
   const all = right.every(Boolean)
+  const [kept, setKept] = useState<number[]>([])
+  const retry = () => {
+    const wrong = right.indexOf(false)
+    flushSync(() => { setChecked(false); setKept(right.flatMap((x, i) => (x ? [i] : []))); setPicks(picks.map((p, i) => (right[i] ? p : -1))) })
+    bringBack(list.current!.children[wrong] as HTMLElement)
+  }
   return (
     <div className={s.question}>
       {step.recall && <Recall />}
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
       <p className={s.action}>{step.action}</p>
-      <ul className={cx(s.items, step.items.some((x) => x.picture) && s.pictures)}>
+      <ul ref={list} className={cx(s.items, step.items.some((x) => x.picture) && s.pictures)}>
         {step.items.map((x, i) => (
           <li key={i} data-mark={checked ? (right[i] ? 'ok' : 'miss') : undefined}>
             {x.picture && <QuestionVisual visual={x.picture} />}
             {x.text && <p>{x.text}</p>}
-            <fieldset disabled={checked}><Segmented label={x.text ?? `המחשה ${i + 1}`} hideLabel value={picks[i]} onChange={(v) => setPicks(picks.map((p, n) => (n === i ? v : p)))} options={step.choices.map((label, value) => ({ value, label }))} /></fieldset>
-            {checked && <Verdict ok={right[i]}>{x.why}</Verdict>}
+            <fieldset disabled={checked || (picks[i] >= 0 && kept.includes(i))}><Segmented label={x.text ?? `המחשה ${i + 1}`} hideLabel value={picks[i]} onChange={(v) => setPicks(picks.map((p, n) => (n === i ? v : p)))} options={step.choices.map((label, value) => ({ value, label }))} /></fieldset>
+            {checked && <Note ok={right[i]}>{x.why}</Note>}
           </li>
         ))}
       </ul>
-      <div aria-live="polite">{checked && <Verdict ok={all}>{all ? step.right : 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.'}</Verdict>}</div>
+      <Result show={checked}>
+        {all ? <Success>{step.right}</Success> : <Hint onRetry={retry}><p>{right.some(Boolean) ? 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.' : 'עוד לא, ובשביל זה מנסים. מציצים בהסבר, וננסה שוב.'}</p></Hint>}
+      </Result>
       <div className={s.act}>
         {!checked && <Button wide disabled={picks.includes(-1)} onClick={() => { setChecked(true); if (all) onSolved() }}>לבדוק את התשובה</Button>}
-        {checked && !all && <Button wide onClick={() => { setChecked(false); setPicks(picks.map((p, i) => (right[i] ? p : -1))) }}>לנסות שוב</Button>}
       </div>
     </div>
   )
@@ -219,21 +224,24 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
 export function OrderStep({ step, onSolved }: Props<'order'>) {
   const [order, setOrder] = useState<number[]>([])
   const [result, setResult] = useState<boolean>()
+  const list = useRef<HTMLDivElement>(null)
   const full = order.length === step.items.length
   return (
     <div className={s.question}>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
       <p className={s.action}>{step.action}</p>
-      <div className={s.order}>
+      <div ref={list} className={s.order}>
         {step.items.map((item, i) => {
           const place = order.indexOf(i)
           return <button key={item} type="button" aria-pressed={place >= 0} disabled={result !== undefined} onClick={() => setOrder(place >= 0 ? order.filter((x) => x !== i) : [...order, i])}><b>{place >= 0 && place + 1}</b>{item}{place >= 0 && <span className="sr-only">, במקום {place + 1}</span>}</button>
         })}
       </div>
-      <div aria-live="polite">{result !== undefined && <Verdict ok={result}>{result ? step.right : step.wrong}</Verdict>}{result === false && <div className={s.visual}><Journey part={0} /></div>}</div>
+      <Result show={result !== undefined}>
+        {result ? <Success>{step.right}</Success>
+          : <><Hint onRetry={() => { flushSync(() => { setOrder([]); setResult(undefined) }); bringBack(list.current) }}><p>{step.wrong}</p></Hint><div className={s.visual}><Journey part={0} /></div></>}
+      </Result>
       <div className={s.act}>
         {result === undefined && <Button wide disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); setResult(ok); if (ok) onSolved() }}>לבדוק את התשובה</Button>}
-        {result === false && <Button wide onClick={() => { setOrder([]); setResult(undefined) }}>לנסות שוב</Button>}
       </div>
     </div>
   )

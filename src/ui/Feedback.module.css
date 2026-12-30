@@ -1,0 +1,39 @@
+.success {
+  --edge: linear-gradient(to left, transparent, rgb(134 199 150 / 0.55), transparent);
+  display: grid; justify-items: center; align-content: center; gap: var(--s-3); padding: var(--s-5) var(--s-4); text-align: center; text-wrap: balance;
+  font-size: 1.1875rem; line-height: 1.55; cursor: default;
+  background: var(--edge) top / 100% 1px no-repeat, var(--edge) bottom / 100% 1px no-repeat, radial-gradient(ellipse at 50% 0, rgb(134 199 150 / 0.2), rgb(134 199 150 / 0.05) 75%);
+  animation: settle var(--slow) var(--ease);
+}
+.tick { width: 2.75rem; height: 2.75rem; flex: none; fill: none; stroke: var(--focus-ok); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tick circle { fill: rgb(134 199 150 / 0.14); stroke-width: 1.5; transform-origin: center; animation: pop var(--slow) var(--ease); }
+.tick path { stroke-width: 3; stroke-dasharray: 1; animation: draw 480ms 160ms var(--ease) backwards; }
+@keyframes settle { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes pop { from { transform: scale(0.6); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.compact { display: flex; align-items: center; justify-content: center; padding: var(--s-3) var(--s-4); font-size: var(--t-m); }
+.compact .tick { width: 1.75rem; height: 1.75rem; }
+
+.hint { display: grid; gap: var(--s-2); padding: var(--s-4); padding-inline-start: var(--s-5); border-inline-start: 2px solid var(--copper); background: linear-gradient(to left, var(--charcoal), transparent); font-size: 1.1875rem; line-height: 1.55; }
+.words { display: grid; gap: var(--s-3); }
+.words b { font-weight: 500; }
+.retry {
+  display: inline-flex; align-items: center; justify-content: center; justify-self: start; gap: var(--s-2); min-height: var(--tap); padding: 0 var(--s-5) 0 var(--s-5);
+  border: 1px solid var(--copper); border-radius: 2rem; color: var(--copper-strong); font-size: var(--t-m); font-weight: 500; line-height: 1.2; transition: background var(--fast), transform var(--fast);
+}
+.retry svg { animation: turn 900ms 500ms var(--ease) backwards; }
+.retry:active { transform: scale(0.97); }
+.retry:focus-visible { border-radius: 2rem; }
+@media (hover: hover) { .retry:hover { background: rgb(219 162 116 / 0.12); } .retry:hover svg { rotate: -40deg; } }
+.retry svg { transition: rotate var(--mid) var(--ease); }
+@keyframes turn { from { transform: rotate(360deg); } }
+
+.note { display: flex; gap: var(--s-2); line-height: 1.55; }
+.note svg { margin-top: 0.2rem; color: var(--copper-strong); }
+.ok svg { color: var(--focus-ok); }
+
+.result { scroll-margin-bottom: 6rem; }
+.result:focus { outline: none; }
+.mark { display: grid; gap: var(--s-1); justify-items: center; }
+.mark > div:not(:empty) { width: 100%; }
+@media (min-width: 40rem) { .mark { justify-items: start; } .mark > div:not(:empty) { width: auto; min-width: 20rem; } }

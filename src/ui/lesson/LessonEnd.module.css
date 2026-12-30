@@ -1,0 +1,14 @@
+.end { display: grid; gap: var(--s-5); max-width: var(--measure); margin-inline: auto; animation: arrive var(--slow) var(--ease); }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.75rem); } }
+.end h2 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.15; }
+.end h2:focus { outline: none; }
+.end h2 + p { margin-top: var(--s-2); color: var(--ink-2); }
+.progress { display: flex; align-items: center; justify-content: center; gap: var(--s-4); }
+.progress p { min-width: 0; color: var(--ink-2); }
+.progress b { display: block; color: var(--ink); font-size: var(--t-l); font-weight: 500; }
+.next { text-align: center; font-size: var(--t-l); line-height: 1.35; }
+.next small { display: block; color: var(--ink-2); font-size: var(--t-s); }
+.go { display: grid; gap: var(--s-3); }
+.go > * { min-height: 3.5rem; }
+/* A short phone: both ways out stay in view */
+@media (max-height: 42rem) { .end { gap: var(--s-3); } .end h2 { font-size: var(--t-xl); } .go { gap: var(--s-2); } .go > * { min-height: var(--tap); } }

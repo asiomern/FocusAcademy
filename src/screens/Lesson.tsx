@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router'
-import { allLessons, chapterPath, findLesson } from '../lib/course'
+import { allLessons, chapterPath, findLesson, isWritten } from '../lib/course'
 import { settle } from '../lib/guide'
 import { actions, useStore } from '../lib/store'
 import { Button } from '../ui/Button'
+import { DoneMark } from '../ui/Feedback'
 import { PageTitle, Screen } from '../ui/Layout'
 import { LessonBlocks } from '../ui/LessonBlocks'
 import { Pager } from '../ui/Pager'
@@ -24,7 +25,8 @@ export function Lesson() {
   if (!ref) return <NotFound />
 
   const at = allLessons.indexOf(ref)
-  const previous = allLessons[at - 1], next = allLessons[at + 1]
+  // Only lessons that were written get a button. A planned one would lead to an empty screen.
+  const [previous, next] = [allLessons[at - 1], allLessons[at + 1]].map((r) => (isWritten(r) ? r : undefined))
   const done = completedLessons.includes(ref.key)
 
   if (ref.lesson.steps) return <LessonPlayer key={ref.key} lessonRef={ref} steps={ref.lesson.steps} />
@@ -41,7 +43,7 @@ export function Lesson() {
           <>
             <LessonBlocks blocks={ref.lesson.blocks} />
             <div className={s.done}>
-              <Button variant="quiet" icon="check" pressed={done} onClick={() => actions.toggleLesson(ref.key)}>{done ? 'השיעור הושלם' : 'סימון כהושלם'}</Button>
+              <DoneMark done={done} mark="סימון כהושלם" text="השיעור הושלם" onToggle={() => actions.toggleLesson(ref.key)} />
             </div>
           </>
         ) : (
@@ -52,7 +54,8 @@ export function Lesson() {
           </div>
         )}
         <Pager label="מעבר בין שיעורים" back={previous && <Button variant="quiet" to={previous.path}>לשיעור הקודם</Button>}
-          forward={next && <Button to={next.path}>לשיעור הבא<span className="sr-only">: {next.lesson.title}</span></Button>} />
+          forward={next ? <Button to={next.path}>לשיעור הבא<span className="sr-only">: {next.lesson.title}</span></Button> : <Button to="/course">חזרה למסלול הלימוד</Button>}
+          skip={next && <Button variant="text" to="/course">חזרה למסלול הלימוד</Button>} />
       </article>
     </Screen>
   )

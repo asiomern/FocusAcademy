@@ -6,11 +6,7 @@
 .outcomes li { padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--copper); }
 .stop { display: inline-block; margin-left: var(--s-3); color: var(--copper-strong); font-size: var(--t-l); font-weight: 500; }
 
-.goals { display: grid; gap: var(--s-2); }
-.goals li { display: flex; align-items: center; gap: var(--s-3); color: var(--ink-2); }
-.goals i, .checks i { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--control-line); border-radius: 50%; transition: background var(--fast); }
-.goals li[data-done='true'] { color: var(--ink); }
-.goals li[data-done='true'] i { border-color: var(--focus-ok); background: var(--focus-ok); color: #0f2114; }
+.checks i { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--control-line); border-radius: 50%; transition: background var(--fast); }
 
 .readout { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s-3); padding: var(--s-3) 0; border-block: 1px solid var(--line); }
 .readout dt { color: var(--ink-2); font-size: var(--t-xs); }
