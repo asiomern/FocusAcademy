@@ -21,7 +21,7 @@ SRC, OUT, META = ROOT / 'mascot-animations/webp', ROOT / 'public/mascot', ROOT /
 SIZE, COLS, SEAM = 312, 8, 3
 LOOPS = {'idle'}                      # keep the seam: it is what makes the loop smooth
 POSE = {'welcome': 0, 'correct': 22, 'achievement': 40, 'course_finish': 28, 'exit': 14, 'incorrect': 28, 'lesson_finish': 42, 'lesson_start': 34,
-        'loading': 28, 'outstanding': 56, 'practice': 27, 'return': 30, 'review': 28, 'streak': 28, 'struggle': 30, 'thinking': 30, 'tip': 30, 'yawn': 40}
+        'loading': 28, 'outstanding': 56, 'practice': 27, 'return': 30, 'review': 28, 'smile': 30, 'streak': 28, 'struggle': 30, 'thinking': 30, 'tip': 30, 'yawn': 40}
 
 def frames(path):
     out = []
