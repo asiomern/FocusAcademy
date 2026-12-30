@@ -5,3 +5,7 @@ dist
 
 # Manufacturer manuals: local reference only, never published
 *.pdf
+
+# Originals of the character. The app uses the prepared copies in public/images/focus
+/*.gif
+/*.png

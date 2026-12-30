@@ -1,0 +1,10 @@
+/* The width is set by the screen that hosts it */
+.buddy { position: relative; flex: none; isolation: isolate; pointer-events: none; user-select: none; }
+/* Warm light behind a dark character, and a shadow where it stands */
+.buddy::before { content: ''; position: absolute; z-index: -1; inset: -8% -10% 2%; background: radial-gradient(closest-side, rgb(219 162 116 / 0.2), transparent); }
+.buddy::after { content: ''; position: absolute; z-index: -1; inset: auto 12% -2%; height: 7%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent); }
+.frame { position: relative; overflow: hidden; aspect-ratio: 303 / 316; }
+.still { width: 100%; height: 100%; }
+.strip { position: absolute; top: 0; left: 0; max-width: none; height: 100%; visibility: hidden; }
+.buddy[data-phase='moving'] .strip { visibility: visible; }
+.buddy[data-phase='moving'] .still { visibility: hidden; }

@@ -7,7 +7,7 @@ import type { Opening } from './types'
  */
 export const openings = {
   howAPhotoForms: {
-    image: 'photographer', film: 'light-path',
+    image: 'photographer', film: 'light-path', buddy: 'wave',
     hook: 'פעם עצרת לחשוב איך נוצר הרגע הזה?',
     lines: ['לוחצים על כפתור קטן, ובתוך שבריר שנייה נשמר רגע שלם מהחיים.', 'אבל מה קורה בתוך המצלמה בזמן הזה? היום נגלה את זה יחד.'],
     go: 'בואו נגלה',

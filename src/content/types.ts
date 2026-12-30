@@ -95,6 +95,8 @@ export interface Opening {
   go: string
   /** A short film before the photo. See ui/film. */
   film?: 'light-path'
+  /** The character invites the learner in. */
+  buddy?: 'wave'
 }
 
 export interface Lesson {

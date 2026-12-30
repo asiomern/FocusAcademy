@@ -12,8 +12,13 @@
 
 .next { padding-top: var(--s-6); }
 .next h2 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.12; }
-.next > p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-m); }
-.lesson { display: grid; margin-top: var(--s-5); overflow: hidden; border-radius: var(--r-photo); background: var(--charcoal); }
+.hello p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-m); }
+/* The character stands on the edge of the card, next to the greeting */
+/* With large text on a small phone there is no room beside the words, so it stands below them. */
+.hello { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3); }
+.hello > :first-child { flex: 1 1 9rem; min-width: 0; padding-bottom: var(--s-5); overflow-wrap: anywhere; }
+.buddy { margin-inline-start: auto; width: clamp(6.5rem, 36vw, 11rem); }
+.lesson { display: grid; overflow: hidden; border-radius: var(--r-photo); background: var(--charcoal); }
 .lesson > img { height: auto; aspect-ratio: 16 / 9; }
 .lesson > div { display: grid; gap: var(--s-3); align-content: center; padding: var(--s-5); }
 .lesson p { color: var(--ink-2); font-size: var(--t-s); }

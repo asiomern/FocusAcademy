@@ -5,6 +5,7 @@ import { chapterPath, useCourseProgress, useGear } from '../lib/course'
 import { greeting, invitation, useName, useReturning } from '../lib/guide'
 import { prefersReducedMotion } from '../lib/store'
 import { ApertureRing } from '../ui/ApertureRing'
+import { Buddy } from '../ui/Buddy'
 import { Button } from '../ui/Button'
 import { DepthScene } from '../ui/DepthScene'
 import { FilmStrip } from '../ui/FilmStrip'
@@ -65,8 +66,13 @@ export function Home() {
 
       <div className={s.body}>
         <section className={s.next} aria-labelledby="hello">
-          <h2 id="hello">{greeting(name, returning && (resuming || done > 0))}</h2>
-          <p>{invitation({ caughtUp, resuming, started: done > 0 })}</p>
+          <div className={s.hello}>
+            <div>
+              <h2 id="hello">{greeting(name, returning && (resuming || done > 0))}</h2>
+              <p>{invitation({ caughtUp, resuming, started: done > 0 })}</p>
+            </div>
+            <Buddy move="wave" place="home" className={s.buddy} />
+          </div>
           <div className={s.lesson}>
             <Photo image={next.lesson.opening?.image ?? next.chapter.image} sizes="(min-width: 56rem) 48rem, 100vw" eager />
             <div>
