@@ -15,9 +15,9 @@
 .hello p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-m); }
 /* The character stands on the edge of the card, next to the greeting */
 /* With large text on a small phone there is no room beside the words, so it stands below them. */
-.hello { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3); }
+.hello { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 var(--s-3); }
 .hello > :first-child { flex: 1 1 9rem; min-width: 0; padding-bottom: var(--s-5); overflow-wrap: anywhere; }
-.buddy { margin-inline-start: auto; width: clamp(6.5rem, 36vw, 11rem); }
+.focus { margin-inline-start: auto; }
 .lesson { display: grid; overflow: hidden; border-radius: var(--r-photo); background: var(--charcoal); }
 .lesson > img { height: auto; aspect-ratio: 16 / 9; }
 .lesson > div { display: grid; gap: var(--s-3); align-content: center; padding: var(--s-5); }
@@ -54,5 +54,6 @@
   .rail { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 4px; overflow: visible; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); }
 }
+@media (max-width: 23rem) { .next h2 { font-size: var(--t-xl); } }
 @media (hover: hover) { .rail a:hover img { filter: brightness(1.12); } }
 @media (max-height: 34rem) { .heroText { padding-top: 5rem; } }

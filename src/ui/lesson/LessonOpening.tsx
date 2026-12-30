@@ -3,7 +3,7 @@ import type { Opening } from '../../content/types'
 import { chapterPath, type LessonRef } from '../../lib/course'
 import { saveData, usePreload } from '../../lib/preload'
 import { actions, prefersReducedMotion, useStore } from '../../lib/store'
-import { Buddy } from '../Buddy'
+import { Focus } from '../../mascot/Focus'
 import { Button } from '../Button'
 import { Film, type FilmScript } from '../film/Film'
 import { lightPath } from '../film/lightPath'
@@ -35,7 +35,7 @@ export function LessonOpening({ lessonRef, opening, first, onStart }: { lessonRe
           <p className={s.hook}>{opening.hook}</p>
           <div className={s.invite}>
             <div>{opening.lines.map((line) => <p key={line}>{line}</p>)}</div>
-            {opening.buddy && !playing && <Buddy move={opening.buddy} place={key} className={s.buddy} />}
+            {!playing && <Focus place="opening" cue="opening" className={s.focus} />}
           </div>
           <div className={s.go}>
             <Button wide onClick={onStart}>{opening.go}</Button>

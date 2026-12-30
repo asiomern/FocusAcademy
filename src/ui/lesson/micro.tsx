@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import type { Dial, Step, Tone } from '../../content/types'
 import { DIAL_MAX, levelOf, toneName, toneOf, type Dials } from '../../lib/exposure'
 import { bringBack } from '../../lib/scroll'
+import { answered } from '../../mascot/director'
 import { Button } from '../Button'
 import { Segmented, Slide } from '../Controls'
 import { cx } from '../cx'
@@ -125,13 +126,16 @@ export function HoldStep({ step, onSolved }: Props<'hold'>) {
 export function FixStep({ step, onSolved }: Props<'fix'>) {
   const [result, setResult] = useState<'right' | 'dark' | 'bright' | 'wrongDial'>()
   const [taken, setTaken] = useState(step.start)
+  const [misses, setMisses] = useState(0)
+  const judge = (ok: boolean) => { answered(ok, misses); if (!ok) setMisses(misses + 1) }
   const controls = useRef<HTMLFieldSetElement>(null)
   const dials = useDials(step.dials, step.start, () => setResult(undefined))
   const moved = step.dials.some((d) => dials.values[d] !== taken[d])
   const check = () => {
     const other = step.dials.find((d) => d !== step.use && dials.values[d] !== step.start[d])
-    if (other) { setResult('wrongDial'); dials.setValues({ ...dials.values, [other]: step.start[other] }); return }
+    if (other) { judge(false); setResult('wrongDial'); dials.setValues({ ...dials.values, [other]: step.start[other] }); return }
     setTaken(dials.values)
+    judge(dials.tone === 'right')
     setResult(dials.tone)
     if (dials.tone === 'right') onSolved()
   }
@@ -140,16 +144,16 @@ export function FixStep({ step, onSolved }: Props<'fix'>) {
       controls={<fieldset ref={controls} className={s.plain} disabled={result === 'right'}>{dials.controls}</fieldset>}>
       {!result && <div className={s.decide}><Button wide disabled={!moved} onClick={check}>לבדוק את התשובה</Button><p>קודם מחליטים, ואז בודקים. התמונה תשתנה רק אחרי הבדיקה.</p></div>}
       <Result show={Boolean(result)}>
-        {result === 'right' ? <Success>{step.right}</Success>
-          : <Hint onRetry={() => { flushSync(() => setResult(undefined)); bringBack(controls.current) }}><p>{result === 'wrongDial' ? step.wrongDial : result && step.still[result]}</p></Hint>}
+        {result === 'right' ? <Success cue="right">{step.right}</Success>
+          : <Hint cue="wrong" facts={{ misses }} onRetry={() => { flushSync(() => setResult(undefined)); bringBack(controls.current) }}><p>{result === 'wrongDial' ? step.wrongDial : result && step.still[result]}</p></Hint>}
       </Result>
     </StepFrame>
   )
 }
 
-/** Openers for a wrong answer. The step picks one, so the same line does not come back every time. */
+/** Openers for a first miss. From the second one the panel opens with its own encouragement. The step picks one, so the same line does not come back every time. */
 const GENTLE = ['לא בדיוק, וזה בסדר.', 'רגע, ננסה להסתכל על זה אחרת.', 'עוד לא, ובשביל זה מנסים.']
-const Recall = () => <p className={s.recall}>רגע לפני שממשיכים: מה נשאר איתנו מהשיעור הקודם?</p>
+const Recall = () => <p className={s.recall} data-beside>רגע לפני שממשיכים: מה נשאר איתנו מהשיעור הקודם?</p>
 
 /** A wrong answer gets a reason, another picture and another try. The answer itself is told after the second miss. */
 export function CheckStep({ step, onSolved }: Props<'check'>) {
@@ -160,7 +164,7 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
   const answers = useRef<HTMLDivElement>(null)
   const ok = picked === step.answer
   const wrong = checked && !ok
-  const check = () => { setChecked(true); if (ok) onSolved(); else { setMisses(misses + 1); if (misses) onSolved() } }
+  const check = () => { answered(ok, misses); setChecked(true); if (ok) onSolved(); else { setMisses(misses + 1); if (misses) onSolved() } }
   return (
     <div className={s.question}>
       {step.recall && <Recall />}
@@ -170,10 +174,10 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
         marks={checked ? step.options.map((_, i) => (i === picked ? (ok ? 'ok' : 'miss') : undefined)) : undefined} /></div>
       {!checked && <div className={s.act}><Button wide onClick={check} disabled={picked === undefined}>לבדוק את התשובה</Button></div>}
       <Result show={checked}>
-        {ok ? <Success>{step.right}</Success> : (
+        {ok ? <Success cue="right">{step.right}</Success> : (
           <>
-            <Hint onRetry={() => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(answers.current) }}>
-              <p>{GENTLE[(step.question.length + misses) % GENTLE.length]} {wrong && step.options[picked!].why}</p>
+            <Hint cue="wrong" facts={{ misses }} onRetry={() => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(answers.current) }}>
+              <p>{misses < 2 && GENTLE[(step.question.length + misses) % GENTLE.length]} {wrong && step.options[picked!].why}</p>
               {misses > 1 && <p><b>התשובה היא: {step.options[step.answer].text}.</b> {step.right.replace(/^[^!]*! /, '')}</p>}
             </Hint>
             {step.help && <div className={s.help}><p>{step.help.text}</p><div className={s.visual}><QuestionVisual visual={step.help.visual} /></div></div>}
@@ -191,6 +195,7 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
   const right = step.items.map((x, i) => picks[i] === x.answer)
   const all = right.every(Boolean)
   const [kept, setKept] = useState<number[]>([])
+  const [misses, setMisses] = useState(0)
   const retry = () => {
     const wrong = right.indexOf(false)
     flushSync(() => { setChecked(false); setKept(right.flatMap((x, i) => (x ? [i] : []))); setPicks(picks.map((p, i) => (right[i] ? p : -1))) })
@@ -212,10 +217,10 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
         ))}
       </ul>
       <Result show={checked}>
-        {all ? <Success>{step.right}</Success> : <Hint onRetry={retry}><p>{right.some(Boolean) ? 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.' : 'עוד לא, ובשביל זה מנסים. מציצים בהסבר, וננסה שוב.'}</p></Hint>}
+        {all ? <Success cue="right">{step.right}</Success> : <Hint cue="wrong" facts={{ misses }} onRetry={retry}><p>{right.some(Boolean) ? 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.' : 'עוד לא, ובשביל זה מנסים. מציצים בהסבר, וננסה שוב.'}</p></Hint>}
       </Result>
       <div className={s.act}>
-        {!checked && <Button wide disabled={picks.includes(-1)} onClick={() => { setChecked(true); if (all) onSolved() }}>לבדוק את התשובה</Button>}
+        {!checked && <Button wide disabled={picks.includes(-1)} onClick={() => { answered(all, misses); setChecked(true); if (all) onSolved(); else setMisses(misses + 1) }}>לבדוק את התשובה</Button>}
       </div>
     </div>
   )
@@ -224,6 +229,7 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
 export function OrderStep({ step, onSolved }: Props<'order'>) {
   const [order, setOrder] = useState<number[]>([])
   const [result, setResult] = useState<boolean>()
+  const [misses, setMisses] = useState(0)
   const list = useRef<HTMLDivElement>(null)
   const full = order.length === step.items.length
   return (
@@ -237,11 +243,11 @@ export function OrderStep({ step, onSolved }: Props<'order'>) {
         })}
       </div>
       <Result show={result !== undefined}>
-        {result ? <Success>{step.right}</Success>
-          : <><Hint onRetry={() => { flushSync(() => { setOrder([]); setResult(undefined) }); bringBack(list.current) }}><p>{step.wrong}</p></Hint><div className={s.visual}><Journey part={0} /></div></>}
+        {result ? <Success cue="right">{step.right}</Success>
+          : <><Hint cue="wrong" facts={{ misses }} onRetry={() => { flushSync(() => { setOrder([]); setResult(undefined) }); bringBack(list.current) }}><p>{step.wrong}</p></Hint><div className={s.visual}><Journey part={0} /></div></>}
       </Result>
       <div className={s.act}>
-        {result === undefined && <Button wide disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); setResult(ok); if (ok) onSolved() }}>לבדוק את התשובה</Button>}
+        {result === undefined && <Button wide disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); answered(ok, misses); setResult(ok); if (ok) onSolved(); else setMisses(misses + 1) }}>לבדוק את התשובה</Button>}
       </div>
     </div>
   )

@@ -5,11 +5,11 @@ import { chapterPath, useCourseProgress, useGear } from '../lib/course'
 import { greeting, invitation, useName, useReturning } from '../lib/guide'
 import { prefersReducedMotion } from '../lib/store'
 import { ApertureRing } from '../ui/ApertureRing'
-import { Buddy } from '../ui/Buddy'
 import { Button } from '../ui/Button'
 import { DepthScene } from '../ui/DepthScene'
 import { FilmStrip } from '../ui/FilmStrip'
 import { Iris } from '../ui/Iris'
+import { Focus } from '../mascot/Focus'
 import { Screen, Section } from '../ui/Layout'
 import { Photo } from '../ui/Photo'
 import { Row, Rows } from '../ui/Row'
@@ -45,6 +45,7 @@ export function Home() {
   const { done, total, ratio, next, resuming, caughtUp, state } = useCourseProgress()
   const name = useName()
   const returning = useReturning()
+  const back = returning && (resuming || done > 0)
   const ring = useRingIntro(lens.stops.length - 1)
   const at = course.indexOf(next.chapter)
   const reached = next.lesson.steps ? state.lessonSteps[next.key] ?? 0 : 0
@@ -68,10 +69,10 @@ export function Home() {
         <section className={s.next} aria-labelledby="hello">
           <div className={s.hello}>
             <div>
-              <h2 id="hello">{greeting(name, returning && (resuming || done > 0))}</h2>
+              <h2 id="hello">{greeting(name, back)}</h2>
               <p>{invitation({ caughtUp, resuming, started: done > 0 })}</p>
             </div>
-            <Buddy move="wave" place="home" className={s.buddy} />
+            <Focus place="home" cue="home" facts={{ returning: back }} className={s.focus} />
           </div>
           <div className={s.lesson}>
             <Photo image={next.lesson.opening?.image ?? next.chapter.image} sizes="(min-width: 56rem) 48rem, 100vw" eager />

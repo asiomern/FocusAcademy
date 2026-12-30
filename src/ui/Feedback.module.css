@@ -15,6 +15,7 @@
 .compact .tick { width: 1.75rem; height: 1.75rem; }
 
 .hint { display: grid; gap: var(--s-2); padding: var(--s-4); padding-inline-start: var(--s-5); border-inline-start: 2px solid var(--copper); background: linear-gradient(to left, var(--charcoal), transparent); font-size: 1.1875rem; line-height: 1.55; }
+.said { display: grid; gap: var(--s-3); }
 .words { display: grid; gap: var(--s-3); }
 .words b { font-weight: 500; }
 .retry {
@@ -27,6 +28,14 @@
 @media (hover: hover) { .retry:hover { background: rgb(219 162 116 / 0.12); } .retry:hover svg { rotate: -40deg; } }
 .retry svg { transition: rotate var(--mid) var(--ease); }
 @keyframes turn { from { transform: rotate(360deg); } }
+
+/* Focus stands at the left edge of the panel and the words keep the rest. With no room beside them he stands below. */
+.told { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); padding-inline-end: var(--s-2); }
+.told > .said, .success.told > div:not(.focus) { flex: 1 1 9rem; min-width: 0; }
+.focus { align-self: flex-end; margin-inline-start: auto; }
+.success.told { position: relative; padding-top: calc(var(--s-4) + 2.75rem + var(--s-2)); }
+.success.told .tick { position: absolute; top: var(--s-4); right: calc(50% - 1.375rem); }
+.lead { margin-bottom: var(--s-1); color: var(--copper-strong); font-size: var(--t-m); font-weight: 500; }
 
 .note { display: flex; gap: var(--s-2); line-height: 1.55; }
 .note svg { margin-top: 0.2rem; color: var(--copper-strong); }

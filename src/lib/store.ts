@@ -17,7 +17,8 @@ export interface AppState {
   lastLesson: { chapterId: string; lessonId: string } | null
   quizResults: QuizResult[]
   completedMissions: string[]
-  settings: { textScale: number; reduceMotion: boolean }
+  /** `mascot`: how much of Focus the learner wants to see. `less` keeps only the big moments. */
+  settings: { textScale: number; reduceMotion: boolean; mascot: 'full' | 'less' | 'off' }
 }
 
 const VERSION = 1
@@ -34,7 +35,7 @@ const initial: AppState = {
   lastLesson: null,
   quizResults: [],
   completedMissions: [],
-  settings: { textScale: 1, reduceMotion: false },
+  settings: { textScale: 1, reduceMotion: false, mascot: 'full' },
 }
 
 function load(): AppState {
@@ -85,6 +86,7 @@ export const actions = {
 }
 
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+export const getState = () => state
 export const useStore = () => useSyncExternalStore(subscribe, () => state)
 
 export const prefersReducedMotion = () =>

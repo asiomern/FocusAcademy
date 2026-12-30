@@ -1,27 +1,53 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { bring } from '../lib/scroll'
+import type { EventId, Facts, PlaceId } from '../mascot/config'
+import { choose, lineFor, shows } from '../mascot/director'
+import { Focus } from '../mascot/Focus'
 import { Button } from './Button'
 import { cx } from './cx'
 import { Icon } from './Icon'
 import s from './Feedback.module.css'
 
-/** Something was done or understood. Never looks like a button: no box, no fill to press, a drawn check mark and centred words. */
-export const Success = ({ children, compact }: { children: ReactNode; compact?: boolean }) => (
-  <div className={cx(s.success, compact && s.compact)}>
-    <svg className={s.tick} viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="18" /><path d="M12 20.5l5.5 5.5L28.5 14.5" pathLength="1" /></svg>
-    <div>{children}</div>
-  </div>
-)
+/** What Focus says about it. He stands inside the panel, and the panel is his bubble. */
+interface Cue { cue?: EventId; facts?: Facts; place?: PlaceId }
+function useFocus({ cue, facts, place = 'feedback' }: Cue) {
+  const [act] = useState(() => (cue ? choose(cue, facts) : undefined))
+  const [line] = useState(() => (act && place === 'feedback' ? lineFor(act) : undefined))
+  const here = Boolean(cue) && shows(place, act)
+  return { here, line, focus: here && cue && <Focus place={place} cue={cue} facts={facts} className={s.focus} /> }
+}
 
-/** A small answer: the arrow turns once to catch the eye, and stays right under the explanation. */
+/** Something was done or understood. Never looks like a button: no box, no fill to press, a drawn check mark and centred words. */
+export function Success({ children, compact, ...cue }: { children: ReactNode; compact?: boolean } & Cue) {
+  const { here, line, focus } = useFocus(cue)
+  return (
+    <div className={cx(s.success, compact && s.compact, here && s.told)}>
+      <svg className={s.tick} viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="18" /><path d="M12 20.5l5.5 5.5L28.5 14.5" pathLength="1" /></svg>
+      <div>{here && line && <p className={s.lead}>{line}</p>}{children}</div>
+      {focus}
+    </div>
+  )
+}
+
+/** A small answer: the arrow turns once to catch the eye, and stays right under the explanation. The second half of a double tap on the check button does not count. */
 export const Retry = ({ onClick }: { onClick: () => void }) => (
-  <button type="button" className={s.retry} onClick={onClick}><Icon name="reset" size={20} /><span>ניסיון נוסף</span></button>
+  <button type="button" className={s.retry} onClick={(e) => { if (e.detail < 2) onClick() }}><Icon name="reset" size={20} /><span>ניסיון נוסף</span></button>
 )
 
 /** What went differently, and right next to it another try. */
-export const Hint = ({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) => (
-  <div className={s.hint}><div className={s.words}>{children}</div>{onRetry && <Retry onClick={onRetry} />}</div>
-)
+export function Hint({ children, onRetry, ...cue }: { children: ReactNode; onRetry?: () => void } & Cue) {
+  const { here, line, focus } = useFocus(cue)
+  return (
+    <div className={cx(s.hint, here && s.told)}>
+      <div className={s.said}>
+        {/* The encouragement belongs to the explanation, with or without him. */}
+        <div className={s.words}>{line && <p>{line}</p>}{children}</div>
+        {onRetry && <Retry onClick={onRetry} />}
+      </div>
+      {focus}
+    </div>
+  )
+}
 
 /** One line about one item in a list. */
 export const Note = ({ ok, children }: { ok: boolean; children: ReactNode }) => (

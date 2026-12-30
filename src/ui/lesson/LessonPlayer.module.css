@@ -12,6 +12,13 @@
 .title { margin: 0 0 var(--s-3); font-size: var(--t-2xl); font-weight: 300; line-height: 1.1; }
 .kind { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); color: var(--ink-2); font-size: var(--t-s); line-height: 1.3; }
 .kind[data-kind='check'] { color: var(--copper-strong); }
+/* Focus stands beside the label and the title. They keep clear of him, and his words take the label's place for a moment. */
+.body { position: relative; }
+.body > .focus { position: absolute; z-index: 1; top: -0.35rem; inset-inline-end: 0; }
+.body > .narrow { inset-inline-end: auto; inset-inline-start: calc(min(100%, var(--measure)) - 4.25rem); }
+.body[data-guided='true'] :is([data-step-title], [data-beside]) { padding-inline-end: 4.75rem; }
+.kind { transition: opacity var(--mid); }
+.body:has([data-focus='step'][data-speaking='true']) .kind { opacity: 0; }
 /* Whatever is scrolled into view stays clear of the bars. A scrollbar that comes and goes must not shift the strip. */
 html:has(.top) { scroll-padding: calc(var(--lesson-bar) + var(--safe-t) + var(--s-4)) 0 calc(var(--tabbar) + var(--safe-b) + var(--s-3)); scrollbar-gutter: stable; }
 @media (min-width: 56rem) {

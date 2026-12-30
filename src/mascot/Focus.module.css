@@ -1,0 +1,33 @@
+/* He never takes a touch, and never lies over anything that can be read or pressed */
+.focus { --fit: 1; --room: 2.9rem; position: relative; flex: none; width: calc(var(--size) * var(--fit)); isolation: isolate; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.focus[data-bubble='above'] { padding-top: var(--room); }
+.box { position: relative; aspect-ratio: 1; opacity: 0; transition: opacity var(--mid); }
+.focus[data-here='true'] .box { opacity: 1; }
+/* Warm light behind a dark character, and a shadow where he stands */
+.box::before { content: ''; position: absolute; z-index: -1; inset: -4% -6% 2%; background: radial-gradient(closest-side, rgb(219 162 116 / 0.2), transparent); }
+.box::after { content: ''; position: absolute; z-index: -1; inset: auto 14% 0; height: 7%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent); }
+.box > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.host { position: absolute; inset: 0; }
+/* The canvas is 8 of 312 wider on every side, for moves that lean out */
+.host canvas { position: absolute; top: -2.564%; left: -2.564%; width: 105.128%; height: 105.128%; }
+
+.bubble {
+  position: absolute; z-index: 1; inset-inline-end: 0; bottom: calc(100% - var(--room) + 0.35rem); width: max-content; max-width: min(17rem, 82vw); margin: 0; padding: 0.35rem 0.85rem;
+  border: 1px solid rgb(219 162 116 / 0.55); border-radius: 1.1rem; background: var(--graphite); color: var(--ink); font-size: var(--t-s); font-weight: 400; line-height: 1.35; text-shadow: none; white-space: nowrap;
+  opacity: 0; transform: scale(0.86) translateY(0.4rem); transform-origin: 2.6rem 100%; transition: opacity var(--mid), transform var(--mid) var(--ease);
+}
+.focus[data-speaking='true'] .bubble { opacity: 1; transform: none; }
+.bubble::after { content: ''; position: absolute; left: 2.2rem; bottom: -0.36rem; width: 0.65rem; height: 0.65rem; border: inherit; border-width: 0 1px 1px 0; border-radius: 0 0 2px; background: inherit; transform: rotate(45deg); }
+.focus[data-bubble='side'] .bubble { inset-inline-end: calc(100% + 0.35rem); bottom: auto; top: 0; transform-origin: 0 50%; transform: scale(0.86) translateX(-0.4rem); }
+.focus[data-bubble='side'][data-speaking='true'] .bubble { transform: none; }
+.focus[data-bubble='side'] .bubble::after { left: -0.36rem; bottom: calc(50% - 0.33rem); transform: rotate(135deg); }
+
+/* A narrow phone, or large text on one: less of him, the words keep their room */
+@media (max-width: 23rem) {
+  .focus { --fit: 0.82; }
+  /* The closing panel already says it, and both buttons must stay in view */
+  .focus[data-focus='end'] { padding-top: 0; }
+  .focus[data-focus='end'] .bubble { display: none; }
+}
+@media (max-height: 42rem) { .focus:not([data-focus='step'], [data-focus='feedback']) { --fit: 0.75; } }
+@media (min-width: 56rem) { .focus:not([data-focus='step'], [data-focus='feedback']) { --fit: 1.2; } }

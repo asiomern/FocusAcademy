@@ -7,6 +7,7 @@ import { Button } from '../ui/Button'
 import { Field } from '../ui/Controls'
 import { DepthScene } from '../ui/DepthScene'
 import { Icon, type IconName } from '../ui/Icon'
+import { Focus } from '../mascot/Focus'
 import { Screen } from '../ui/Layout'
 import s from './Welcome.module.css'
 
@@ -96,6 +97,7 @@ export function Welcome() {
           <p dir="ltr">Focus Academy</p>
           <button type="button" aria-label="לדלג על ההיכרות" onClick={leave}>לדלג</button>
         </header>
+        <div className={s.guide}><Focus place="meet" cue="meet" /></div>
         <div key={step} className={s.talk}>
           {step === 0 && (
             <form onSubmit={(e) => { e.preventDefault(); setStep(1) }}>

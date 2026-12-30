@@ -3,6 +3,13 @@
 @keyframes enter { from { opacity: 0; transform: translateX(-1.5rem); } }
 .question h2 { font-size: var(--t-xl); }
 .question h2:focus, .score h2:focus { outline: none; }
+/* Beside the iris on a phone, with the words below them both */
+.score > .focus { margin-inline-start: auto; }
+@media (max-width: 39.99rem) { .score > .focus { order: 1; } .score > div:not(.focus) { flex: 1 1 100%; order: 2; } .score > :first-child { order: 0 !important; flex: none !important; } }
+@media (min-width: 40rem) { .score > div:not(.focus) { flex: 1 1 0; min-width: 0; } }
+/* No room for both: the result comes first */
+.top { container-type: inline-size; }
+@container (max-width: 17.9rem) { .score > .focus { order: 3; } }
 .score { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-5); }
 .score h2 { font-size: var(--t-xl); }
 .score p { margin-top: var(--s-2); color: var(--ink-2); }

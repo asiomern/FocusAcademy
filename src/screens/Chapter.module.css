@@ -7,4 +7,6 @@
 .title p { margin-top: var(--s-2); max-width: 32rem; font-size: var(--t-m); }
 .body { max-width: calc(var(--measure) + 14rem + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .body section { margin-top: var(--s-6); }
+.progress { display: flex; align-items: flex-end; gap: var(--s-4); }
+.progress > :first-child { flex: 1; min-width: 0; }
 .count { margin: var(--s-3) 0 var(--s-2); color: var(--ink-2); }

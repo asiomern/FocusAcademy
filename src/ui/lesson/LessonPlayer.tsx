@@ -5,7 +5,10 @@ import { chapterPath, type LessonRef } from '../../lib/course'
 import { personal, useName } from '../../lib/guide'
 import { usePreload } from '../../lib/preload'
 import { actions, useStore } from '../../lib/store'
+import { Focus } from '../../mascot/Focus'
+import { leaveLesson, useExpect } from '../../mascot/director'
 import { Button } from '../Button'
+import { cx } from '../cx'
 import { Icon } from '../Icon'
 import { Screen } from '../Layout'
 import { FilmStrip } from '../FilmStrip'
@@ -46,6 +49,10 @@ const ACTIVE = new Set<Step['type']>(['cap', 'journey', 'expose', 'hold', 'fix',
 /** Questions. Everything else that can be touched is there to play with. */
 const CHECKS = new Set<Step['type']>(['order', 'fix', 'check', 'match', 'choose', 'quiz'])
 const PLAY = new Set<Step['type']>(['intro', 'cap', 'journey', 'expose', 'hold', 'explore', 'mechanism', 'depth', 'shutter', 'light'])
+const CAMERA = new Set<Step['type']>(['guide', 'mission'])
+const kinds = { check: { icon: 'quiz', text: 'בודקים מה הבנו' }, play: { icon: 'settings', text: 'מתנסים בחופשיות' }, camera: { icon: 'camera', text: 'עכשיו עם המצלמה' } } as const
+/** Steps written in a narrow column. Focus stands at its edge and not at the edge of the page. */
+const NARROW = new Set<Step['type']>(['order', 'check', 'match'])
 
 /** One idea per screen. The step is part of the address, so the phone's back button goes one step back. */
 export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonRef; steps: Step[] }) {
@@ -82,22 +89,27 @@ export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonR
   const go = (index: number) => setParams({ step: String(index + 1) })
   const finish = () => { actions.completeLesson(key); setParams({ step: 'end' }) }
 
-  if (opening) return <LessonOpening lessonRef={lessonRef} opening={opening} first={steps[0]} onStart={() => go(0)} />
-
   const step = ended ? undefined : steps[at]
   const last = at === steps.length - 1
-  const kind = step && (CHECKS.has(step.type) ? 'check' : PLAY.has(step.type) ? 'play' : undefined)
+  const kind = step && (CHECKS.has(step.type) ? 'check' : PLAY.has(step.type) ? 'play' : CAMERA.has(step.type) ? 'camera' : undefined)
+  // A quiz keeps him away until the results.
+  const guided = Boolean(kind) && step?.type !== 'quiz'
+  useExpect(...(opening || !step ? [] : last ? (['lesson-done'] as const) : kind === 'check' ? (['right', 'wrong'] as const) : kind === 'play' ? (['goals'] as const) : []))
+
+  if (opening) return <LessonOpening lessonRef={lessonRef} opening={opening} first={steps[0]} onStart={() => go(0)} />
+
   return (
     <Screen title={lesson.title}>
       {/* Outside the part that changes with every step, so the strip is never built again during a lesson. */}
       <div className={s.top}>
-        <Link className={s.exit} to={chapterPath(chapter.id)} viewTransition><Icon name="close" size={20} />יציאה<span className="sr-only"> מהשיעור, אל הפרק {chapter.title}</span></Link>
+        <Link className={s.exit} to={chapterPath(chapter.id)} viewTransition onClick={() => leaveLesson(ended)}><Icon name="close" size={20} />יציאה<span className="sr-only"> מהשיעור, אל הפרק {chapter.title}</span></Link>
         <FilmStrip at={at} total={steps.length} label="התקדמות בשיעור" />
         <span className={s.count} aria-hidden>{Math.min(at + 1, steps.length)} מתוך {steps.length}</span>
       </div>
       <h1 className={at ? 'sr-only' : s.title}>{lesson.title}</h1>
-      <div ref={body} key={at}>
-        {kind && <p className={s.kind} data-kind={kind}><Icon name={kind === 'check' ? 'quiz' : 'settings'} size={18} />{kind === 'check' ? 'בודקים מה הבנו' : 'מתנסים בחופשיות'}</p>}
+      <div ref={body} key={at} className={s.body} data-guided={guided}>
+        {guided && <Focus place="step" cue={step!.type === 'mission' ? 'shoot' : undefined} calm={kind === 'check'} className={cx(s.focus, NARROW.has(step!.type) && s.narrow)} />}
+        {kind && <p className={s.kind} data-kind={kind}><Icon name={kinds[kind].icon} size={18} />{kinds[kind].text}</p>}
         {step ? <StepView step={step} onDone={finish} onSolved={() => setSolved((all) => (all.includes(at) ? all : [...all, at]))} /> : <LessonEnd lessonRef={lessonRef} />}
       </div>
       {step && (

@@ -1,4 +1,4 @@
-import { chapterProgress, nextInChapter, nextOnPath, type LessonRef } from '../../lib/course'
+import { allLessons, chapterProgress, nextInChapter, nextOnPath, type LessonRef } from '../../lib/course'
 import { useStore } from '../../lib/store'
 import { Button } from '../Button'
 import { Success } from '../Feedback'
@@ -8,12 +8,14 @@ import s from './LessonEnd.module.css'
 /** After the last step: what was achieved, and where to go. Only a written lesson gets a button. */
 export function LessonEnd({ lessonRef }: { lessonRef: LessonRef }) {
   const { chapter, lesson } = lessonRef
-  const { done, total } = chapterProgress(chapter, useStore())
+  const state = useStore()
+  const { done, total } = chapterProgress(chapter, state)
+  const course = allLessons.every((r) => state.completedLessons.includes(r.key))
   const following = nextInChapter(lessonRef)
   const planned = following ? undefined : nextOnPath(lessonRef)
   return (
     <div className={s.end}>
-      <Success>
+      <Success place="end" cue="lesson-done" facts={{ course }}>
         <h2 tabIndex={-1} data-step-title>{done === total ? 'הפרק כולו מאחוריך.' : 'עוד שיעור מאחוריך.'}</h2>
         <p>השלמת את „{lesson.title}”.</p>
       </Success>

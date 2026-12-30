@@ -9,6 +9,8 @@
 .top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + var(--s-3)) var(--gutter) 0; text-shadow: var(--shadow-text); white-space: nowrap; }
 .top p { font-size: var(--t-l); font-weight: 500; }
 .top button { min-height: var(--tap); padding-inline: var(--s-2); margin-inline-end: calc(-1 * var(--s-2)); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: currentColor; }
+/* Stands on the first line of the words, over the quiet part of the photo */
+.guide { grid-row: 1; align-self: end; justify-self: end; padding: 0 var(--gutter) var(--s-3); }
 .talk { grid-row: 2; max-width: 34rem; padding: 0 var(--gutter) calc(var(--safe-b) + var(--s-6)); animation: arrive var(--slow) var(--ease); }
 .talk, .talk form { display: grid; gap: var(--s-4); justify-items: start; }
 .talk form { width: 100%; }
@@ -27,5 +29,7 @@
   .welcome { grid-template: 1fr / 1fr 1fr; align-items: center; }
   .view { inset: 0 auto 0 0; width: 55%; height: auto; }
   .view::after { background: linear-gradient(rgb(18 19 20 / 0.6), transparent 16%), linear-gradient(to left, var(--night), transparent 30%); }
-  .talk { grid-row: 1; grid-column: 1; padding-block: 6rem; }
+  .welcome { grid-template-rows: 1fr auto auto 1fr; }
+  .guide { grid-row: 2; grid-column: 1; justify-self: start; margin-inline-start: 16rem; }
+  .talk { grid-row: 3; grid-column: 1; padding-block: var(--s-4) 6rem; }
 }

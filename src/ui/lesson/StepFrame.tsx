@@ -32,7 +32,7 @@ export function StepFrame({ title, action, task, stage, controls, note, principl
       <div className={s.side}>
         {note && <div className={s.note} aria-live="polite">{note}</div>}
         {children}
-        {principle && <div role="status">{revealed && <Success>{principle}</Success>}</div>}
+        {principle && <div role="status">{revealed && <Success cue="goals">{principle}</Success>}</div>}
       </div>
       {caption && <div className={s.caption}>{caption}</div>}
     </div>

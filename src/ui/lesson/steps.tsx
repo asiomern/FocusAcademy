@@ -7,6 +7,7 @@ import { useGear } from '../../lib/course'
 import { depthOfField, shutterFor } from '../../lib/optics'
 import { usePreload } from '../../lib/preload'
 import { bringBack } from '../../lib/scroll'
+import { answered } from '../../mascot/director'
 import { actions } from '../../lib/store'
 import { ApertureRing } from '../ApertureRing'
 import { Button } from '../Button'
@@ -171,7 +172,7 @@ function SituationDemo({ situation, start }: { situation: Situation; start: numb
   )
 }
 
-function SituationCard({ situation }: { situation: Situation }) {
+function SituationCard({ situation, shown }: { situation: Situation; /** All cards stay in the page. Focus joins only the one on screen. */ shown: boolean }) {
   const { lens } = useGear()
   const [picked, setPicked] = useState<number>()
   const [checked, setChecked] = useState(false)
@@ -196,11 +197,11 @@ function SituationCard({ situation }: { situation: Situation }) {
             </label>
           ))}
         </div>
-        {!checked && <Button wide disabled={picked === undefined} onClick={() => { setChecked(true); if (!right) setMisses(misses + 1) }}>בדקו תשובה</Button>}
+        {!checked && <Button wide disabled={picked === undefined} onClick={() => { answered(right, misses); setChecked(true); if (!right) setMisses(misses + 1) }}>בדקו תשובה</Button>}
         <Result show={checked}>
           <div className={s.answer}>
-            {right ? <Success>נכון, {best} הוא נקודת התחלה טובה.</Success> : (
-              <Hint onRetry={told ? undefined : () => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(picks.current) }}>
+            {right ? <Success cue={shown ? 'right' : undefined}>נכון, {best} הוא נקודת התחלה טובה.</Success> : (
+              <Hint cue={shown ? 'wrong' : undefined} facts={{ misses }} onRetry={told ? undefined : () => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(picks.current) }}>
                 <p><b>מה יקרה ב‑<bdi>f/{picked}</bdi>:</b> {option?.result}</p>
                 {told && <p><b>כאן עדיף להתחיל מ‑{best}.</b></p>}
               </Hint>
@@ -229,7 +230,7 @@ export function ChooseStep({ step }: { step: Of<'choose'> }) {
       <header><h2 tabIndex={-1} data-step-title>{step.title}</h2><p>{step.action}</p></header>
       <p ref={top} tabIndex={-1} className={s.count}>תמונה {at + 1} מתוך {step.situations.length}</p>
       {/* All stay mounted, so going back keeps the answers. */}
-      {step.situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} /></div>)}
+      {step.situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} shown={i === at} /></div>)}
       <Pager plain label="מעבר בין התמונות" back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
         forward={at < step.situations.length - 1 && <Button variant="quiet" onClick={() => go(at + 1)}>לתמונה הבאה</Button>} />
       <p className={s.caption}>{step.caption}</p>

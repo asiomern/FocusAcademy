@@ -56,6 +56,9 @@ export function Me() {
             <Segmented label="גודל הטקסט" value={state.settings.textScale} onChange={(textScale) => actions.setSettings({ textScale })}
               options={[{ value: 1, label: 'רגיל' }, { value: 1.15, label: 'גדול' }, { value: 1.3, label: 'גדול מאוד' }]} />
             <Switch label="פחות תנועה" detail="מעברים בלי הנפשה" checked={state.settings.reduceMotion} onChange={(reduceMotion) => actions.setSettings({ reduceMotion })} />
+            <Segmented label="פוקוס, המדריך המונפש" value={state.settings.mascot} onChange={(mascot) => actions.setSettings({ mascot })}
+              options={[{ value: 'full', label: 'חוויה מלאה' }, { value: 'less', label: 'הופעה מופחתת' }, { value: 'off', label: 'ללא דמות' }]} />
+            <p className={s.about}>{{ full: 'פוקוס מלווה את השיעורים ומגיב למה שקורה.', less: 'פוקוס מופיע רק ברגעים המשמעותיים, כמו סיום שיעור.', off: 'הלמידה נשארת מלאה, בלי הדמות.' }[state.settings.mascot]}</p>
             <Rows><Row title="קרדיטים לתמונות" detail="צלמים, מקורות ורישיונות" to="/me/credits" /></Rows>
             <div className={s.reset}><Button variant="quiet" icon="reset" onClick={() => dialog.current?.showModal()}>איפוס ההתקדמות</Button></div>
           </Section>

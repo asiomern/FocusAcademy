@@ -3,6 +3,7 @@ import { missions, quizzes, simulators } from '../content/practice'
 import { useStore } from '../lib/store'
 import { DepthScene } from '../ui/DepthScene'
 import { Icon } from '../ui/Icon'
+import { Focus } from '../mascot/Focus'
 import { PageTitle, Screen } from '../ui/Layout'
 import { MissionDone } from '../ui/MissionDone'
 import { Photo } from '../ui/Photo'
@@ -46,7 +47,10 @@ export function Quizzes() {
 
 export const Missions = () => (
   <Screen title="משימות צילום">
-    <PageTitle title="משימות צילום" back={back}>בוחרים משימה, יוצאים עם המצלמה, ומסמנים כשסיימתם.</PageTitle>
+    <div className={s.top}>
+      <PageTitle title="משימות צילום" back={back}>בוחרים משימה, יוצאים עם המצלמה, ומסמנים כשסיימתם.</PageTitle>
+      <Focus place="missions" cue="shoot" className={s.focus} />
+    </div>
     <ul className={s.missions}>
       {missions.map((m) => (
         <li key={m.id}>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tell } from '../../mascot/director'
 import { Icon } from '../Icon'
 import s from './Task.module.css'
 
@@ -13,7 +14,7 @@ export function useGoals(count: number, onSolved?: () => void) {
   const attempt = (hit: (goal: number) => boolean, rest = 0) => {
     clearTimeout(timer.current)
     if (done === count || !hit(done)) return
-    timer.current = window.setTimeout(() => { setDone(done + 1); if (done + 1 === count) onSolved?.() }, rest)
+    timer.current = window.setTimeout(() => { setDone(done + 1); if (done + 1 === count) onSolved?.(); else tell('step', 'goal') }, rest)
   }
   return { done, attempt, all: done === count }
 }
