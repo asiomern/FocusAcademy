@@ -1,5 +1,6 @@
 import { apertureLesson } from './lessons/aperture'
 import { howAPhotoForms, opening, openingOrTime, time } from './lessons/basics'
+import { openings } from './openings'
 import type { Chapter, Lesson, Level } from './types'
 
 const planned = (id: string, title: string): Lesson => ({ id, title })
@@ -18,10 +19,10 @@ export const course: Chapter[] = [
     summary: 'איך נוצרת תמונה, ושתי הדרכים הראשונות לשלוט באור.',
     topics: [
       { title: 'מתחילים כאן', lessons: [
-        { id: 'how-a-photo-forms', title: 'איך נוצרת תמונה?', kind: 'micro', steps: howAPhotoForms },
-        { id: 'opening', title: 'פתח גדול ופתח קטן', kind: 'micro', steps: opening },
-        { id: 'time', title: 'זמן קצר וזמן ארוך', kind: 'micro', steps: time },
-        { id: 'opening-or-time', title: 'צמצם או מהירות תריס?', kind: 'micro', steps: openingOrTime },
+        { id: 'how-a-photo-forms', title: 'איך נוצרת תמונה?', kind: 'micro', opening: openings.howAPhotoForms, steps: howAPhotoForms },
+        { id: 'opening', title: 'פתח גדול ופתח קטן', kind: 'micro', opening: openings.opening, steps: opening },
+        { id: 'time', title: 'זמן קצר וזמן ארוך', kind: 'micro', opening: openings.time, steps: time },
+        { id: 'opening-or-time', title: 'צמצם או מהירות תריס?', kind: 'micro', opening: openings.openingOrTime, steps: openingOrTime },
       ] },
     ],
   },
@@ -31,7 +32,7 @@ export const course: Chapter[] = [
     topics: [
       { title: 'המספרים של הצמצם', lessons: [planned('f-numbers', 'מה אומר המספר שעל העדשה?'), planned('f-compare', 'מספר קטן מול מספר גדול')] },
       { title: 'מה חד ומה מטושטש', lessons: [planned('depth', 'אזור החדות'), planned('distance', 'המרחק מהמצולם'), planned('depth-aperture', 'הצמצם והרקע')] },
-      { title: 'העמקה', lessons: [{ id: 'what-is-aperture', title: 'צמצם ועומק שדה', kind: 'deep', steps: apertureLesson }] },
+      { title: 'העמקה', lessons: [{ id: 'what-is-aperture', title: 'צמצם ועומק שדה', kind: 'deep', opening: openings.aperture, steps: apertureLesson }] },
     ],
   },
   {
@@ -54,7 +55,7 @@ export const course: Chapter[] = [
       { title: 'לפני שמחברים', lessons: [planned('three-checks', 'בודקים כל מושג בנפרד')] },
       { title: 'מחברים', lessons: [
         planned('triangle', 'משולש החשיפה'),
-        { id: 'light', key: 'basics/light', title: 'אור הופך לתמונה', blocks: [
+        { id: 'light', key: 'basics/light', title: 'אור הופך לתמונה', opening: openings.light, blocks: [
           { type: 'text', body: 'המצלמה אוספת אור. מעט מדי אור, והתמונה כהה. יותר מדי, והפרטים הבהירים נעלמים. לכמות האור שנאספה קוראים חשיפה.' },
           { type: 'compare', image: 'lights', caption: 'גררו את הקו כדי להשוות. ההבדל בבהירות הוא הדמיה על תמונה אחת.',
             before: { label: 'מעט אור', filter: 'brightness(0.38)' }, after: { label: 'חשיפה מאוזנת' } },

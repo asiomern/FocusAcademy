@@ -1,0 +1,30 @@
+.opening { position: relative; display: grid; align-items: end; min-height: calc(100svh - var(--tabbar) - var(--safe-b)); isolation: isolate; overflow: hidden; }
+.photo { position: absolute; inset: 0 0 auto; height: 78%; z-index: -2; animation: drift 9s var(--ease) both; }
+@keyframes drift { from { transform: scale(1.07); } }
+.opening::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(18 19 20 / 0.6), transparent 20%, transparent 60%, var(--night) 78%); }
+.back { position: absolute; top: calc(var(--safe-t) + var(--s-3)); right: var(--gutter); text-shadow: var(--shadow-text); }
+.back a { color: var(--ink); }
+.words { width: 100%; max-width: calc(var(--page)); margin-inline: auto; padding: 9rem var(--gutter) var(--s-6); text-shadow: var(--shadow-text); background: linear-gradient(transparent, rgb(18 19 20 / 0.78) 9.5rem, var(--night) 80%); }
+.words[data-waiting='false'] > * { animation: rise var(--slow) var(--ease) both; }
+.words[data-waiting='false'] > :nth-child(2) { animation-delay: 90ms; }
+.words[data-waiting='false'] > :nth-child(3) { animation-delay: 240ms; }
+.words[data-waiting='false'] > :nth-child(4) { animation-delay: 390ms; }
+.words[data-waiting='false'] > :last-child { animation-delay: 520ms; }
+.words[data-waiting='true'] { visibility: hidden; }
+@keyframes rise { from { opacity: 0; transform: translateY(1rem); } }
+.words h1 { color: var(--copper-strong); font-size: var(--t-m); }
+.words h1:focus { outline: none; }
+.words p { max-width: 32rem; margin-top: var(--s-3); font-size: 1.1875rem; line-height: 1.55; }
+.words .hook { max-width: 40rem; margin-top: var(--s-1); font-size: var(--t-2xl); font-weight: 300; line-height: 1.12; text-wrap: balance; }
+.go { display: grid; gap: var(--s-2); justify-items: center; margin-top: var(--s-5); text-shadow: none; }
+@media (min-width: 40rem) { .go { justify-items: start; } }
+@media (min-width: 56rem) {
+  .opening { min-height: 100svh; }
+  .photo { height: 100%; }
+  .back { top: calc(var(--topbar) + var(--s-3)); right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
+  .opening::before { background: linear-gradient(rgb(18 19 20 / 0.6), transparent 20%, transparent 32%, rgb(18 19 20 / 0.82) 66%, var(--night)); }
+  .words { padding-bottom: var(--s-7); background: none; }
+}
+@media (max-height: 34rem) { .words { padding-top: 5rem; } }
+:root[data-motion='reduced'] .words > * { animation-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .words > * { animation-delay: 0s !important; } }

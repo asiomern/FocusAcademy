@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { course } from '../content/course'
 import { chapterPath, useCourseProgress, useGear } from '../lib/course'
-import { greeting, useName, useReturning } from '../lib/guide'
+import { greeting, invitation, useName, useReturning } from '../lib/guide'
 import { prefersReducedMotion } from '../lib/store'
 import { ApertureRing } from '../ui/ApertureRing'
 import { Button } from '../ui/Button'
 import { DepthScene } from '../ui/DepthScene'
+import { FilmStrip } from '../ui/FilmStrip'
 import { Iris } from '../ui/Iris'
 import { Screen, Section } from '../ui/Layout'
 import { Photo } from '../ui/Photo'
@@ -40,22 +41,21 @@ function useRingIntro(max: number) {
 
 export function Home() {
   const { camera, lens } = useGear()
-  const { done, total, ratio, next, resuming, caughtUp } = useCourseProgress()
+  const { done, total, ratio, next, resuming, caughtUp, state } = useCourseProgress()
   const name = useName()
   const returning = useReturning()
   const ring = useRingIntro(lens.stops.length - 1)
   const at = course.indexOf(next.chapter)
+  const reached = next.lesson.steps ? state.lessonSteps[next.key] ?? 0 : 0
   const upcoming = [...course.slice(at), ...course.slice(0, at)].slice(0, 4)
 
   return (
     <Screen title="Focus Academy" bleed>
       <section className={s.hero}>
         <DepthScene value={ring.value} animate={!ring.running} className={s.scene} onReady={ring.photoReady} />
-        <p className={s.brand} dir="ltr">Focus Academy</p>
         <div className={s.heroText}>
-          <p>{greeting({ name, returning: returning && (resuming || done > 0), caughtUp, resuming, started: done > 0 })}</p>
-          <h1>{next.lesson.title}</h1>
-          <Button to={next.path}>{caughtUp ? 'לחזור על השיעור' : resuming || done ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</Button>
+          <h1 dir="ltr">Focus <span>Academy</span></h1>
+          <p>ללמוד לראות את העולם אחרת</p>
         </div>
         <div className={s.ring}>
           <p id="ring-hint">מה יקרה לרקע אם נסובב את הטבעת?</p>
@@ -64,6 +64,20 @@ export function Home() {
       </section>
 
       <div className={s.body}>
+        <section className={s.next} aria-labelledby="hello">
+          <h2 id="hello">{greeting(name, returning && (resuming || done > 0))}</h2>
+          <p>{invitation({ caughtUp, resuming, started: done > 0 })}</p>
+          <div className={s.lesson}>
+            <Photo image={next.lesson.opening?.image ?? next.chapter.image} sizes="(min-width: 56rem) 48rem, 100vw" eager />
+            <div>
+              <p>{next.chapter.title}</p>
+              <h3>{next.lesson.title}</h3>
+              {reached > 0 && <FilmStrip at={reached} total={next.lesson.steps!.length} label="התקדמות בשיעור" />}
+              <Button wide to={next.path}>{caughtUp ? 'לחזור על השיעור' : resuming || done ? 'להמשיך ללמוד' : 'להתחיל ללמוד'}</Button>
+            </div>
+          </div>
+        </section>
+
         <Section title="מסלול הלימוד" aside={<Link to="/course" viewTransition>לכל הפרקים</Link>}>
           <div className={s.course}>
             <div className={s.progress}>

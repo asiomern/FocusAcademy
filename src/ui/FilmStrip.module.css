@@ -1,0 +1,17 @@
+.strip {
+  --holes: repeating-linear-gradient(to left, var(--line) 0 3px, transparent 3px 9px);
+  display: flex; gap: 6px; padding: 9px 3px; background: var(--holes) top / 100% 3px no-repeat, var(--holes) bottom / 100% 3px no-repeat;
+}
+.strip i { position: relative; flex: 1; min-width: 0; height: 1.125rem; border-radius: 2px; transition: background var(--mid); }
+.strip [data-state='done'] { background: linear-gradient(to left, var(--copper), var(--copper-deep)); }
+.strip [data-state='ahead'] { box-shadow: inset 0 0 0 1px var(--line); }
+/* The current frame carries the corners of a viewfinder and a focus point */
+.strip [data-state='now'] {
+  --c: linear-gradient(var(--ink) 0 0);
+  background:
+    var(--c) 0 0 / 6px 2px, var(--c) 0 0 / 2px 6px, var(--c) 100% 0 / 6px 2px, var(--c) 100% 0 / 2px 6px,
+    var(--c) 0 100% / 6px 2px, var(--c) 0 100% / 2px 6px, var(--c) 100% 100% / 6px 2px, var(--c) 100% 100% / 2px 6px,
+    radial-gradient(circle, var(--copper-strong) 0 2.5px, transparent 3.5px) center / 100% 100%;
+  background-repeat: no-repeat; animation: frame var(--mid) var(--ease);
+}
+@keyframes frame { from { opacity: 0; transform: scale(1.35); } }

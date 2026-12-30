@@ -3,10 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router'
 import type { Step } from '../../content/types'
 import { chapterPath, nextInChapter, type LessonRef } from '../../lib/course'
 import { personal, useName } from '../../lib/guide'
+import { usePreload } from '../../lib/preload'
 import { actions, useStore } from '../../lib/store'
 import { Button } from '../Button'
 import { BackLink, Screen } from '../Layout'
-import { Meter } from '../Meter'
+import { FilmStrip } from '../FilmStrip'
+import { Pager } from '../Pager'
+import { LessonOpening } from './LessonOpening'
 import { ChooseStep, DepthStep, ExploreStep, GuideStep, IntroStep, LightStep, MechanismStep, MissionStep, QuizStep, ShutterStep } from './steps'
 import { CapStep, CheckStep, ExposeStep, FixStep, HoldStep, JourneyStep, MatchStep, OrderStep, RememberStep } from './micro'
 import s from './LessonPlayer.module.css'
@@ -54,33 +57,40 @@ export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonR
   const [solved, setSolved] = useState<number[]>([])
   const waiting = ACTIVE.has(steps[at].type) && !solved.includes(at)
   const following = nextInChapter(lessonRef)
+  // The plain address of a lesson that was not begun shows its opening. Coming back in the middle goes straight to the step.
+  const opening = asked === null && saved === 0 ? lesson.opening : undefined
+  usePreload(opening ? undefined : steps[at + 1])
 
   useEffect(() => {
+    if (opening) return
     actions.reachStep(key, at)
     if (shown.current === at) return
     shown.current = at
     body.current?.querySelector<HTMLElement>('[data-step-title]')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [key, at])
+  }, [key, at, opening])
   // Keep the address in line with the step that was resumed.
-  useEffect(() => { if (asked === null) setParams({ step: String(at + 1) }, { replace: true }) }, [asked, at, setParams])
+  useEffect(() => { if (asked === null && !opening) setParams({ step: String(at + 1) }, { replace: true }) }, [asked, at, opening, setParams])
 
   const go = (index: number) => setParams({ step: String(index + 1) })
   const finish = () => { actions.completeLesson(key); void navigate(lesson.kind === 'micro' && following ? following.path : chapterPath(chapter.id), { viewTransition: true }) }
 
+  if (opening) return <LessonOpening lessonRef={lessonRef} opening={opening} first={steps[0]} onStart={() => go(0)} />
+
+  const last = at === steps.length - 1
   return (
     <Screen title={lesson.title}>
       <header className={s.top}>
         <div className={s.line}><BackLink to={chapterPath(chapter.id)} label={chapter.title} /><span>{at + 1} מתוך {steps.length}</span></div>
         <h1 className={at ? 'sr-only' : s.title}>{lesson.title}</h1>
-        <Meter done={at + 1} total={steps.length} label="התקדמות בשיעור" />
+        <FilmStrip at={at} total={steps.length} label="התקדמות בשיעור" />
       </header>
       <div ref={body} key={at}><StepView step={steps[at]} onDone={finish} onSolved={() => setSolved((all) => (all.includes(at) ? all : [...all, at]))} /></div>
-      <nav className={s.pager} aria-label="מעבר בין שלבי השיעור">
-        {at < steps.length - 1 && <Button variant={waiting ? 'quiet' : 'primary'} onClick={() => go(at + 1)}>{waiting ? 'לדלג בינתיים' : at || lesson.kind === 'micro' ? 'ממשיכים' : 'מתחילים'}</Button>}
-        {steps[at].type === 'remember' && at === steps.length - 1 && <Button onClick={finish}>{following ? `לשיעור הבא: ${following.lesson.title}` : 'סיום השיעור'}</Button>}
-        {at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לשלב הקודם</Button>}
-      </nav>
+      <Pager label="מעבר בין שלבי השיעור"
+        back={at > 0 ? <Button variant="quiet" onClick={() => go(at - 1)}>לשלב הקודם</Button> : lesson.opening && <Button variant="quiet" onClick={() => setParams({})}>לפתיחה</Button>}
+        forward={!last ? <Button disabled={waiting} onClick={() => go(at + 1)}>{at || lesson.kind === 'micro' ? 'ממשיכים' : 'מתחילים'}</Button>
+          : steps[at].type === 'remember' && <Button onClick={finish}>{following ? <>לשיעור הבא<span className="sr-only">: {following.lesson.title}</span></> : 'סיום השיעור'}</Button>}
+        skip={waiting && !last && <Button variant="text" onClick={() => go(at + 1)}>לדלג בינתיים</Button>} />
     </Screen>
   )
 }

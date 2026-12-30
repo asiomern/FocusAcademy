@@ -58,7 +58,6 @@
 .demo > * { min-width: 0; }
 .demo h4 { font-size: var(--t-l); font-weight: 400; }
 .adjust { padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--copper); }
-.moves { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 
 .guide { max-width: 44rem; }
 .guide > li { border-top: 1px solid var(--line); }

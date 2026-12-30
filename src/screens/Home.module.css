@@ -1,15 +1,23 @@
-.hero { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: min(calc(100svh - var(--tabbar) - var(--safe-b)), 56rem); isolation: isolate; }
+.hero { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: min(calc(88svh - var(--tabbar) - var(--safe-b)), 52rem); isolation: isolate; }
 .scene { position: absolute; inset: 0 0 24%; z-index: -1; }
-.brand { position: absolute; top: calc(var(--safe-t) + var(--s-4)); right: var(--gutter); font-size: var(--t-l); font-weight: 500; text-shadow: var(--shadow-text); }
 /* Darkens the lower part of the photo so the text on it stays readable */
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(18 19 20 / 0.5), transparent 16%, transparent 34%, rgb(18 19 20 / 0.78) 58%, var(--night) 75%); pointer-events: none; }
 .heroText { align-self: end; padding: 9rem var(--gutter) var(--s-5); text-shadow: var(--shadow-text); background: linear-gradient(transparent, rgb(18 19 20 / 0.62) 9rem); }
-.heroText p { font-size: var(--t-m); }
-.heroText h1 { margin: var(--s-1) 0 var(--s-5); font-size: var(--t-2xl); font-weight: 300; line-height: 1.08; }
-.heroText a { text-shadow: none; }
+.heroText h1 { font-size: min(clamp(2.75rem, 1.4rem + 6.6vw, 7rem), 12.2vw); font-weight: 300; line-height: 0.98; letter-spacing: -0.03em; text-align: right; text-wrap: nowrap; }
+.heroText h1 span { font-weight: 500; }
+.heroText p { margin-top: var(--s-3); font-size: var(--t-l); }
 .ring { padding: 0 var(--gutter) var(--s-4); }
 .ring p { margin-bottom: var(--s-2); color: var(--ink-2); font-size: var(--t-s); }
 .body { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+
+.next { padding-top: var(--s-6); }
+.next h2 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.12; }
+.next > p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-m); }
+.lesson { display: grid; margin-top: var(--s-5); overflow: hidden; border-radius: var(--r-photo); background: var(--charcoal); }
+.lesson > img { height: auto; aspect-ratio: 16 / 9; }
+.lesson > div { display: grid; gap: var(--s-3); align-content: center; padding: var(--s-5); }
+.lesson p { color: var(--ink-2); font-size: var(--t-s); }
+.lesson h3 { margin-top: calc(-1 * var(--s-2)); font-size: var(--t-xl); font-weight: 300; }
 
 .course { display: grid; gap: var(--s-5); }
 .course > * { min-width: 0; }
@@ -28,10 +36,14 @@
 @media (min-width: 56rem) {
   .hero { grid-template: 1fr / 1fr minmax(20rem, 26rem); align-items: end; min-height: min(100svh, 60rem); }
   .scene { inset: 0; }
-  .brand { display: none; }
   .hero::after { background: linear-gradient(transparent 45%, rgb(18 19 20 / 0.66) 78%, var(--night) 99%); }
   .heroText { padding-block: 9rem var(--s-7); background: none; }
   .ring { padding-block: 0 var(--s-7); }
+  .next { padding-top: var(--s-7); }
+  .lesson { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .lesson > img { aspect-ratio: 16 / 8; }
+  .lesson > div { justify-items: start; padding: var(--s-6) var(--s-7); }
+  .lesson [role='progressbar'] { width: 100%; }
   .course { grid-template-columns: 15rem 1fr; gap: var(--s-7); }
   .progress { flex-direction: column; align-items: flex-start; }
   .rail { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 4px; overflow: visible; }

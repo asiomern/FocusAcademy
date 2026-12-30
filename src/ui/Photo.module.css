@@ -1,1 +1,2 @@
-.photo { width: 100%; height: 100%; object-fit: cover; background: var(--charcoal); user-select: none; }
+.photo { width: 100%; height: 100%; object-fit: cover; background: var(--charcoal) center / cover no-repeat; user-select: none; }
+.failed { object-fit: none; }

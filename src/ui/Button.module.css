@@ -1,7 +1,7 @@
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   min-height: var(--tap); padding: var(--s-2) var(--s-5);
-  border-radius: var(--r-control); font-weight: 500; font-size: var(--t-m); line-height: 1.3;
+  border-radius: var(--r-control); font-weight: 500; font-size: var(--t-m); line-height: 1.3; text-align: center; text-wrap: balance;
   transition: background var(--fast), border-color var(--fast), transform var(--fast);
 }
 .button:active { transform: scale(0.98); }
@@ -9,8 +9,12 @@
 .primary { background: var(--copper); color: var(--on-copper); }
 .quiet { border: 1px solid var(--control-line); background: rgb(18 19 20 / 0.35); }
 .quiet[aria-pressed='true'] { border-color: var(--focus-ok); color: var(--focus-ok); }
+.text { padding-inline: var(--s-4); color: var(--ink-2); font-weight: 400; font-size: var(--t-s); text-decoration: underline; text-decoration-color: var(--control-line); text-underline-offset: 0.35em; }
+.wide { width: 100%; }
+@media (min-width: 40rem) { .wide { width: auto; min-width: 13rem; } }
 .danger { background: var(--miss); color: #23100b; }
 @media (hover: hover) {
   .primary:hover:not(:disabled) { background: var(--copper-strong); }
+  .text:hover:not(:disabled) { color: var(--ink); }
   .quiet:hover:not(:disabled) { background: var(--graphite); }
 }

@@ -1,0 +1,11 @@
+.film { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: var(--night); }
+.stage { position: absolute; inset: 0; container-type: size; transition: opacity var(--slow); }
+.film[data-playing='false'] .stage { opacity: 0; }
+.layer { position: absolute; inset: 0; will-change: transform, opacity; }
+.film::after { content: ''; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, rgb(12 13 14 / 0.88) 70%); pointer-events: none; }
+.caption { position: absolute; z-index: 1; inset: auto 0 6.5rem; min-height: 4.2rem; padding-inline: var(--gutter); display: grid; align-items: end; justify-items: center; font-size: var(--t-xl); font-weight: 300; line-height: 1.3; text-align: center; text-wrap: balance; text-shadow: var(--shadow-text); }
+.caption span { animation: line var(--slow) var(--ease); }
+@keyframes line { from { opacity: 0; transform: translateY(0.6rem); } }
+.bar { position: absolute; z-index: 2; inset: auto 0 var(--s-5); display: flex; align-items: center; justify-content: space-between; padding-inline: var(--gutter); }
+.bar span { color: var(--ink-2); font-size: var(--t-s); }
+.bar button span { color: var(--ink); font-size: var(--t-m); }

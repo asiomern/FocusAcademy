@@ -4,6 +4,7 @@ import { missions, quizzes } from '../../content/practice'
 import type { GuidePart, RingNote, Situation, Step } from '../../content/types'
 import { useGear } from '../../lib/course'
 import { depthOfField, shutterFor } from '../../lib/optics'
+import { usePreload } from '../../lib/preload'
 import { actions } from '../../lib/store'
 import { ApertureRing } from '../ApertureRing'
 import { Button } from '../Button'
@@ -12,6 +13,7 @@ import { Segmented } from '../Controls'
 import { cx } from '../cx'
 import { DepthScene } from '../DepthScene'
 import { Icon } from '../Icon'
+import { Pager } from '../Pager'
 import { MissionDone } from '../MissionDone'
 import { Photo } from '../Photo'
 import { QuizView } from '../QuizView'
@@ -193,7 +195,7 @@ function SituationCard({ situation }: { situation: Situation }) {
             </label>
           ))}
         </div>
-        {!checked && <Button disabled={picked === undefined} onClick={() => setChecked(true)}>בדקו תשובה</Button>}
+        {!checked && <Button wide disabled={picked === undefined} onClick={() => setChecked(true)}>בדקו תשובה</Button>}
         <div aria-live="polite">
           {checked && option && (
             <div className={s.answer}>
@@ -217,6 +219,7 @@ function SituationCard({ situation }: { situation: Situation }) {
 export function ChooseStep({ step }: { step: Of<'choose'> }) {
   const [at, setAt] = useState(0)
   const top = useRef<HTMLParagraphElement>(null)
+  usePreload(step.situations[at + 1])
   const go = (i: number) => { setAt(i); top.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }
   return (
     <div className={s.wide}>
@@ -224,10 +227,8 @@ export function ChooseStep({ step }: { step: Of<'choose'> }) {
       <p ref={top} tabIndex={-1} className={s.count}>תמונה {at + 1} מתוך {step.situations.length}</p>
       {/* All stay mounted, so going back keeps the answers. */}
       {step.situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} /></div>)}
-      <div className={s.moves}>
-        {at < step.situations.length - 1 && <Button variant="quiet" onClick={() => go(at + 1)}>לתמונה הבאה</Button>}
-        {at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
-      </div>
+      <Pager plain label="מעבר בין התמונות" back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
+        forward={at < step.situations.length - 1 && <Button variant="quiet" onClick={() => go(at + 1)}>לתמונה הבאה</Button>} />
       <p className={s.caption}>{step.caption}</p>
     </div>
   )

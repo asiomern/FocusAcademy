@@ -85,9 +85,22 @@ export type MicroStep =
   | { type: 'order'; title: string; action: string; items: string[]; answer: number[]; right: string; wrong: string }
   | { type: 'remember'; message: string; visual?: QuestionVisual; next: string }
 
+/** What greets the learner before a lesson: a photo and a few lines that raise a question. No two are built alike. */
+export interface Opening {
+  image: ImageId
+  /** The line that catches the eye. */
+  hook: string
+  /** Up to three short lines. */
+  lines: string[]
+  go: string
+  /** A short film before the photo. See ui/film. */
+  film?: 'light-path'
+}
+
 export interface Lesson {
   id: string
   title: string
+  opening?: Opening
   /** An interactive lesson. */
   steps?: Step[]
   /** micro: a short beginner lesson with one idea. deep: a long lesson that assumes the short ones. */

@@ -2,4 +2,3 @@
 .line { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
 .line > span { flex: none; color: var(--ink-2); font-size: var(--t-s); }
 .title { margin: var(--s-1) 0 var(--s-4); font-size: var(--t-2xl); font-weight: 300; line-height: 1.1; }
-.pager { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--line); }

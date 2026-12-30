@@ -12,6 +12,8 @@ export interface AppState {
   completedLessons: string[]
   /** The step reached in each full lesson. */
   lessonSteps: Record<string, number>
+  /** Opening films that were already watched or skipped. They play by themselves only once. */
+  seenFilms: string[]
   lastLesson: { chapterId: string; lessonId: string } | null
   quizResults: QuizResult[]
   completedMissions: string[]
@@ -28,6 +30,7 @@ const initial: AppState = {
   lensId: 'sony-fe-85-14-gm',
   completedLessons: [],
   lessonSteps: {},
+  seenFilms: [],
   lastLesson: null,
   quizResults: [],
   completedMissions: [],
@@ -72,6 +75,7 @@ export const actions = {
   setMet: (met: boolean) => update({ met }),
   visitLesson: (chapterId: string, lessonId: string) => update({ lastLesson: { chapterId, lessonId } }),
   reachStep: (key: string, step: number) => { if (state.lessonSteps[key] !== step) update({ lessonSteps: { ...state.lessonSteps, [key]: step } }) },
+  sawFilm: (key: string) => { if (!state.seenFilms.includes(key)) update({ seenFilms: [...state.seenFilms, key] }) },
   completeLesson: (key: string) => update({ completedLessons: [...new Set([...state.completedLessons, key])], lessonSteps: { ...state.lessonSteps, [key]: 0 } }),
   toggleLesson: (key: string) => update({ completedLessons: toggle(state.completedLessons, key) }),
   toggleMission: (id: string) => update({ completedMissions: toggle(state.completedMissions, id) }),

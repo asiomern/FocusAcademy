@@ -6,6 +6,7 @@ import { Button } from './Button'
 import { cx } from './cx'
 import { Icon } from './Icon'
 import { Iris } from './Iris'
+import { Pager } from './Pager'
 import { Meter } from './Meter'
 import { QuestionVisual } from './lesson/QuestionVisual'
 import { Options } from './Options'
@@ -68,10 +69,8 @@ export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (corr
             )
           })}
         </ol>
-        <div className={s.actions}>
-          {exit ?? <Button to="/practice/quizzes">חזרה למבחנים</Button>}
-          <Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>
-        </div>
+        <Pager label="סיום המבחן" plain forward={exit ?? <Button to="/practice/quizzes">חזרה למבחנים</Button>}
+          back={<Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>} />
       </div>
     )
   }
@@ -87,10 +86,8 @@ export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (corr
         <Options name={q.id} labelledBy="question" options={q.options} pictures={q.pictures} value={answers[step]}
           onChange={(i) => setAnswers((all) => { const copy = [...all]; copy[step] = i; return copy })} />
       </div>
-      <div className={s.actions}>
-        <Button onClick={next} disabled={answers[step] === undefined}>{step === questions.length - 1 ? 'לתוצאות' : 'לשאלה הבאה'}</Button>
-        {step > 0 && <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button>}
-      </div>
+      <Pager label="מעבר בין השאלות" plain forward={<Button onClick={next} disabled={answers[step] === undefined}>{step === questions.length - 1 ? 'לתוצאות' : 'לשאלה הבאה'}</Button>}
+        back={step > 0 && <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button>} />
     </div>
   )
 }

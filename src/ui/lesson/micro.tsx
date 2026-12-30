@@ -145,7 +145,7 @@ export function FixStep({ step, onSolved }: Props<'fix'>) {
   }
   return (
     <StepFrame title={step.title} action={step.action} stage={dials.stage} controls={dials.controls}>
-      <div>{result !== 'right' && <Button onClick={check}>לבדוק את התשובה</Button>}</div>
+      <div>{result !== 'right' && <Button wide onClick={check}>לבדוק את התשובה</Button>}</div>
       <div aria-live="polite">{result && <Verdict ok={result === 'right'}>{result === 'right' ? step.right : result === 'wrongDial' ? step.wrongDial : step.still[result]}</Verdict>}</div>
     </StepFrame>
   )
@@ -171,7 +171,7 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
       {step.visual && <div className={s.visual}><QuestionVisual visual={step.visual} /></div>}
       <Options name={id} labelledBy={id} options={step.options.map((o) => o.text)} pictures={step.options.map((o) => o.picture)} value={picked} onChange={setPicked} disabled={checked}
         marks={checked ? step.options.map((_, i) => (i === picked ? (ok ? 'ok' : 'miss') : undefined)) : undefined} />
-      {!checked && <div className={s.act}><Button onClick={check} disabled={picked === undefined}>לבדוק את התשובה</Button></div>}
+      {!checked && <div className={s.act}><Button wide onClick={check} disabled={picked === undefined}>לבדוק את התשובה</Button></div>}
       <div aria-live="polite">
         {checked && ok && <Verdict ok>{step.right}</Verdict>}
         {wrong && (
@@ -182,7 +182,7 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
           </div>
         )}
       </div>
-      {wrong && <div className={s.act}><Button onClick={() => { setChecked(false); setPicked(undefined) }}>לנסות שוב</Button></div>}
+      {wrong && <div className={s.act}><Button wide onClick={() => { setChecked(false); setPicked(undefined) }}>לנסות שוב</Button></div>}
     </div>
   )
 }
@@ -209,8 +209,8 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
       </ul>
       <div aria-live="polite">{checked && <Verdict ok={all}>{all ? step.right : 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.'}</Verdict>}</div>
       <div className={s.act}>
-        {!checked && <Button disabled={picks.includes(-1)} onClick={() => { setChecked(true); if (all) onSolved() }}>לבדוק את התשובה</Button>}
-        {checked && !all && <Button onClick={() => { setChecked(false); setPicks(picks.map((p, i) => (right[i] ? p : -1))) }}>לנסות שוב</Button>}
+        {!checked && <Button wide disabled={picks.includes(-1)} onClick={() => { setChecked(true); if (all) onSolved() }}>לבדוק את התשובה</Button>}
+        {checked && !all && <Button wide onClick={() => { setChecked(false); setPicks(picks.map((p, i) => (right[i] ? p : -1))) }}>לנסות שוב</Button>}
       </div>
     </div>
   )
@@ -232,8 +232,8 @@ export function OrderStep({ step, onSolved }: Props<'order'>) {
       </div>
       <div aria-live="polite">{result !== undefined && <Verdict ok={result}>{result ? step.right : step.wrong}</Verdict>}{result === false && <div className={s.visual}><Journey part={0} /></div>}</div>
       <div className={s.act}>
-        {result === undefined && <Button disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); setResult(ok); if (ok) onSolved() }}>לבדוק את התשובה</Button>}
-        {result === false && <Button onClick={() => { setOrder([]); setResult(undefined) }}>לנסות שוב</Button>}
+        {result === undefined && <Button wide disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); setResult(ok); if (ok) onSolved() }}>לבדוק את התשובה</Button>}
+        {result === false && <Button wide onClick={() => { setOrder([]); setResult(undefined) }}>לנסות שוב</Button>}
       </div>
     </div>
   )

@@ -50,7 +50,7 @@ export const images = {
   },
   closeup: {
     title: 'פורטרט עם פרח', alt: 'פורטרט של גבר שפרח אדום מכסה חלק מפניו', widths: stock, focus: '50% 42%', author: 'Henri Meilhac', ...cc0,
-    source: commons("Man's face with a flower (Unsplash).jpg"),
+    source: commons("Man's face with a flower (Unsplash).jpg"), changes: 'הגרעיניות רוככה מעט, כדי שהקובץ ייטען מהר.',
   },
   friends: {
     title: 'חברים ביער', alt: 'שני חברים נשענים על מעקה עץ, אחד קרוב יותר למצלמה', widths: stock, focus: '45% 55%', author: 'Elijah Henderson', ...cc0,

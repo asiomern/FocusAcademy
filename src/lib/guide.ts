@@ -12,13 +12,15 @@ const called = (name: string) => (name ? `, \u2068${name}\u2069` : '')
 export const personal = <T,>(content: T, name: string): T =>
   JSON.parse(JSON.stringify(content), (_, value: unknown) => (typeof value === 'string' ? value.replaceAll('{name}', () => called(name)) : value)) as T
 
-export function greeting({ name, returning, caughtUp, resuming, started }: { name: string; returning: boolean; caughtUp: boolean; resuming: boolean; started: boolean }) {
-  const hello = returning ? `כיף שחזרת${called(name)}! ` : ''
-  if (caughtUp) return `${hello}עברנו על כל מה שמוכן. אפשר לחזור על`
-  if (resuming) return returning ? `${hello}ממשיכים מאיפה שעצרנו?` : 'כאן עצרנו'
-  if (started) return `${hello}השיעור הבא שלנו`
-  return 'מתחילים מכאן'
+/** The greeting on the home screen, by the hour or after a break. */
+export function greeting(name: string, returning: boolean, hour = new Date().getHours()) {
+  if (returning) return `כיף שחזרת${called(name)}!`
+  return `${hour >= 5 && hour < 12 ? 'בוקר טוב' : hour >= 12 && hour < 17 ? 'צהריים טובים' : 'ערב טוב'}${called(name)}`
 }
+
+/** What comes before the lesson that waits. */
+export const invitation = ({ caughtUp, resuming, started }: { caughtUp: boolean; resuming: boolean; started: boolean }) =>
+  caughtUp ? 'עברנו על כל מה שמוכן. אפשר תמיד לחזור.' : resuming ? 'ממשיכים מאיפה שעצרנו?' : started ? 'השיעור הבא שלנו כבר מחכה.' : 'השיעור הראשון שלנו מתחיל כאן.'
 
 /** A break is six hours or more. Kept apart from the progress, so leaving one tab never overwrites what another tab saved. */
 const SEEN = 'focus-academy:seen'

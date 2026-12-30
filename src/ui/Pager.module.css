@@ -1,0 +1,13 @@
+.pager { margin-top: var(--s-6); }
+.line { padding-top: var(--s-5); border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.row > div { display: grid; grid-template-columns: minmax(0, 1fr); }
+.row > div > * { padding-inline: var(--s-3); }
+.back { grid-column: 1; }
+.forward { grid-column: 2; }
+.skip { display: grid; justify-items: center; margin-top: var(--s-2); }
+@media (min-width: 40rem) {
+  .row > div { grid-template-columns: minmax(13rem, max-content); }
+  .back { justify-content: start; }
+  .forward { justify-content: end; }
+}

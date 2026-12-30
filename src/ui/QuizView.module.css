@@ -3,7 +3,6 @@
 @keyframes enter { from { opacity: 0; transform: translateX(-1.5rem); } }
 .question h2 { font-size: var(--t-xl); }
 .question h2:focus, .score h2:focus { outline: none; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
 .score { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-5); }
 .score h2 { font-size: var(--t-xl); }
 .score p { margin-top: var(--s-2); color: var(--ink-2); }
