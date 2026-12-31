@@ -1,7 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 
+/* A step that slides in from the side must not make the page loose sideways meanwhile */
 html {
+  overflow-x: hidden;
   background: var(--night);
   color: var(--ink);
   font-family: var(--font);
@@ -14,6 +16,8 @@ html {
   scrollbar-color: var(--line) var(--night);
 }
 
+/* Everything fits, so nothing moves, not even an elastic pull. Swiping sideways and zooming stay. Set by lib/page.ts. */
+html[data-still='true'] { overscroll-behavior: none; touch-action: pan-x pinch-zoom; }
 body { min-height: 100svh; overflow-wrap: break-word; }
 img, svg { display: block; max-width: 100%; }
 button, input { font: inherit; color: inherit; }

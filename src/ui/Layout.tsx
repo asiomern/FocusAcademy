@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { followScreen } from '../lib/page'
 import { cx } from './cx'
@@ -9,7 +9,7 @@ import s from './Layout.module.css'
 export function Screen({ title, bleed, full, narrow, children }: { title: string; bleed?: boolean; full?: boolean; narrow?: boolean; children: ReactNode }) {
   useEffect(() => { document.title = title === 'Focus Academy' ? title : `${title} | Focus Academy` }, [title])
   const frame = useRef<HTMLDivElement>(null), tail = useRef<HTMLDivElement>(null)
-  useEffect(() => followScreen(frame.current!, tail.current), [full])
+  useLayoutEffect(() => followScreen(frame.current!, tail.current), [full])
   return <div ref={frame} className={cx(s.screen, !bleed && s.padded, narrow && s.narrow)}>{children}{!full && <div ref={tail} className={s.tail} />}</div>
 }
 

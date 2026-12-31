@@ -1,9 +1,9 @@
 .screen { width: 100%; }
-/* Empty room under the content. lib/page.ts shrinks it when the content itself fits. */
+/* Empty room under the content. lib/page.ts sets it, and closes gaps with --snug when only a few pixels are missing. */
 .tail { height: var(--s-8); }
 .padded { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); padding-top: calc(var(--safe-t) + var(--s-6)); }
 .narrow { max-width: calc(var(--measure) + 2 * var(--gutter)); }
-.pageTitle { margin-bottom: var(--s-6); max-width: var(--measure); }
+.pageTitle { margin-bottom: calc(var(--s-6) - min(var(--snug), 1.75rem)); max-width: var(--measure); }
 .pageTitle h1 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.1; }
 .pageTitle p { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-m); }
 .back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); color: var(--ink-2); margin-inline-start: -0.25rem; }

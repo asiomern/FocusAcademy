@@ -66,6 +66,8 @@
   --slow: 620ms;
   --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
 
+  /* What lib/page.ts takes out of the empty gaps, so a screen that misses by a few pixels fits. */
+  --snug: 0px;
   --tabbar: 4.25rem;
   /* The strip with the arrow that says there is more below */
   --cue: 2.25rem;

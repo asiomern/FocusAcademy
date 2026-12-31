@@ -1,4 +1,4 @@
-.welcome { position: relative; display: grid; grid-template-rows: minmax(14rem, 1fr) auto; min-height: 100svh; isolation: isolate; }
+.welcome { position: relative; display: grid; grid-template-rows: minmax(calc(14rem - clamp(0rem, var(--snug) - 1.5rem, 1.75rem)), 1fr) auto; min-height: 100svh; isolation: isolate; }
 .view { position: absolute; inset: 0 0 auto; height: min(62svh, 40rem); z-index: -1; overflow: hidden; }
 .scene { position: absolute; inset: 0; }
 .blades { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -11,7 +11,7 @@
 .top button { min-height: var(--tap); padding-inline: var(--s-2); margin-inline-end: calc(-1 * var(--s-2)); text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: currentColor; }
 /* Stands on the first line of the words, over the quiet part of the photo */
 .guide { grid-row: 1; align-self: end; justify-self: end; padding: 0 var(--gutter) var(--s-3); }
-.talk { grid-row: 2; max-width: 34rem; padding: 0 var(--gutter) calc(var(--safe-b) + var(--s-6)); animation: arrive var(--slow) var(--ease); }
+.talk { grid-row: 2; max-width: 34rem; padding: 0 var(--gutter) calc(var(--safe-b) + var(--s-6) - min(var(--snug), 1.5rem)); animation: arrive var(--slow) var(--ease); }
 .talk, .talk form { display: grid; gap: var(--s-4); justify-items: start; }
 .talk form { width: 100%; }
 .talk form > div { width: 100%; }

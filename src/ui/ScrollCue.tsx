@@ -1,17 +1,21 @@
-import { usePageView } from '../lib/page'
+import { useLayoutEffect } from 'react'
+import { useLocation } from 'react-router'
+import { newPlace, usePageView } from '../lib/page'
 import { prefersReducedMotion } from '../lib/store'
 import { Icon } from './Icon'
 import s from './ScrollCue.module.css'
 
 /**
- * A quiet arrow while something waits below, and a way back up after a long scroll. It never takes a touch meant for the page.
+ * A quiet arrow while something waits below, and a way back up after a real scroll. It never takes a touch meant for the page.
  * Going up only scrolls. The step, the answers and the controls stay as they were.
  */
 export function ScrollCue() {
   const { more, far } = usePageView()
+  const { pathname, search } = useLocation()
+  useLayoutEffect(newPlace, [pathname, search])
   const up = () => {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
     document.querySelector('main')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
   return (
     <div className={s.cue} data-more={more} data-far={far}>
