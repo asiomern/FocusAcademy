@@ -87,7 +87,7 @@ export function Welcome() {
   const begin = async () => { await navigate(next.path, { viewTransition: true }); leave() }
 
   return (
-    <Screen title="Focus Academy" bleed>
+    <Screen title="Focus Academy" bleed full>
       <div className={s.welcome}>
         <div className={s.view}>
           <DepthScene value={step === 2 ? 0 : 3} className={s.scene} />

@@ -27,7 +27,7 @@ export const lightPath: FilmScript = {
       { offset: 0, opacity: 0, transform: 'scale(1)' }, { offset: 0.05, opacity: 1 }, { offset: 0.2, opacity: 1 },
       { offset: 0.26, opacity: 0, transform: 'scale(1.09)' }, { offset: 1, opacity: 0, transform: 'scale(1.09)' },
     ] },
-    { id: 'photographer', className: s.push, content: <img src={imageUrl('photographer-1280.webp')} srcSet={srcSet('photographer')} sizes="max(108vw, 130vh)" alt="" />, frames: [
+    { id: 'photographer', className: s.push, content: <img src={imageUrl('photographer-768.webp')} srcSet={srcSet('photographer')} sizes="max(100vw, 150vh)" alt="" />, frames: [
       { offset: 0, opacity: 0, transform: 'scale(1)' }, { offset: 0.2, opacity: 0, transform: 'scale(1)' }, { offset: 0.26, opacity: 1 },
       { offset: 0.34, opacity: 1, transform: 'scale(1.12)', easing: 'cubic-bezier(.6,0,.9,.5)' },
       { offset: 0.43, opacity: 1 }, { offset: 0.48, opacity: 0, transform: 'scale(11)' }, { offset: 1, opacity: 0, transform: 'scale(11)' },
@@ -36,7 +36,7 @@ export const lightPath: FilmScript = {
       <svg viewBox="0 0 360 240">
         <defs><clipPath id="film-lion"><circle cx="300" cy="120" r="44" /></clipPath></defs>
         <path className={s.body} d="M36 62h30l12 -16h40l12 16h14v116H36z" /><path className={s.barrel} d="M144 74h38v92h-38z" />
-        <image href={imageUrl('hero-640.webp')} x="236" y="70" width="150" height="100" preserveAspectRatio="xMidYMid slice" clipPath="url(#film-lion)" /><circle className={s.ring} cx="300" cy="120" r="44" />
+        <image href={imageUrl('hero-640.webp')} x="220" y="70" width="156" height="104" preserveAspectRatio="xMidYMid slice" clipPath="url(#film-lion)" /><circle className={s.ring} cx="300" cy="120" r="44" />
         <ellipse className={s.glass} cx="150" cy="120" rx="10" ry="36" /><rect className={s.sensor} x="66" y="84" width="5" height="72" rx="1.5" />
       </svg>
     ), frames: [

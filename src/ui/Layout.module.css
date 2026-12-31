@@ -1,4 +1,6 @@
-.screen { width: 100%; padding-bottom: var(--s-8); }
+.screen { width: 100%; }
+/* Empty room under the content. lib/page.ts shrinks it when the content itself fits. */
+.tail { height: var(--s-8); }
 .padded { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); padding-top: calc(var(--safe-t) + var(--s-6)); }
 .narrow { max-width: calc(var(--measure) + 2 * var(--gutter)); }
 .pageTitle { margin-bottom: var(--s-6); max-width: var(--measure); }

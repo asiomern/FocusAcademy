@@ -10,6 +10,7 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  scroll-padding-bottom: calc(var(--tabbar) + var(--safe-b) + var(--cue));
   scrollbar-color: var(--line) var(--night);
 }
 

@@ -38,7 +38,7 @@ export function Quizzes() {
         {list.map((q) => {
           const last = quizResults.find((r) => r.quizId === q.id)
           const detail = q.questions && (last ? `בפעם האחרונה: ${last.correct} מתוך ${last.total}` : `${q.questions.length} שאלות`)
-          return <Row key={q.id} icon="quiz" title={q.title} detail={detail} to={q.questions && `/practice/quiz/${q.id}`} soon={!q.questions} />
+          return <Row key={q.id} image={q.image} title={q.title} detail={detail} to={q.questions && `/practice/quiz/${q.id}`} soon={!q.questions} />
         })}
       </Rows>
     </Screen>

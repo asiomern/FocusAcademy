@@ -1,7 +1,7 @@
 .fill { width: 100%; height: 100%; }
-/* The photo is placed so that the lens of the camera in it sits exactly in the middle, and the camera pushes into it */
-.push { --w: max(108cqw, 151cqh); transform-origin: 50% 46%; }
-.push img { position: absolute; left: calc(50cqw - var(--w) * 0.463); top: calc(46cqh - var(--w) * 0.338); width: var(--w); max-width: none; height: auto; }
+/* The picture fills the frame with the lens in it (66.7% across, 27.1% down) with the face beside it on a phone, and the camera pushes into that lens */
+.push { --w: max(100cqw, 150cqh); --l: clamp(100cqw - var(--w), 74cqw - var(--w) * 0.667, 0cqw); transform-origin: calc(var(--l) + var(--w) * 0.667) calc(var(--w) * 0.181); }
+.push img { position: absolute; left: var(--l); top: 0; width: var(--w); max-width: none; height: auto; }
 .inside { display: grid; place-items: center; padding-bottom: 18cqh; }
 .inside svg { width: min(100cqw, 44rem, 110cqh); }
 .picture { --sensor: calc(min(100cqw, 44rem, 110cqh) * -0.31); }

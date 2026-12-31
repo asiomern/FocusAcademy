@@ -1,5 +1,5 @@
 .opening { position: relative; display: grid; align-items: end; min-height: calc(100svh - var(--tabbar) - var(--safe-b)); isolation: isolate; overflow: hidden; }
-.photo { position: absolute; inset: 0 0 auto; height: 78%; z-index: -2; animation: drift 9s var(--ease) both; }
+.photo { position: absolute; inset: 0 0 auto; height: min(58%, 110vw); z-index: -2; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); animation: drift 9s var(--ease) both; }
 @keyframes drift { from { transform: scale(1.07); } }
 .opening::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(18 19 20 / 0.6), transparent 20%, transparent 60%, var(--night) 78%); }
 .back { position: absolute; top: calc(var(--safe-t) + var(--s-3)); right: var(--gutter); text-shadow: var(--shadow-text); }
@@ -18,6 +18,8 @@
 /* Words taller than him keep clear of his bubble */
 .invite:has([data-focus]) { margin-top: var(--s-2); }
 .invite:has([data-focus]) > :first-child { padding-top: 3rem; }
+/* The illustrations are 768 wide. They stay near that size, and their own colours fill what is left of the window. */
+.opening::after { content: ''; position: absolute; z-index: -3; inset: -3rem; background: var(--glow) center / cover; filter: blur(3rem) saturate(1.15); opacity: 0.28; }
 /* At the far side, clear of the person in the photo on a wide screen */
 .invite > .focus { align-self: flex-start; margin-inline-start: auto; }
 .words p { max-width: 32rem; margin-top: var(--s-3); font-size: 1.1875rem; line-height: 1.55; }
@@ -26,11 +28,12 @@
 @media (min-width: 40rem) { .go { justify-items: start; } }
 @media (min-width: 56rem) {
   .opening { min-height: 100svh; }
-  .photo { height: 100%; }
+  .photo { inset: 0 auto 0 0; width: 62%; height: 100%; -webkit-mask-image: linear-gradient(to right, #000 62%, transparent); mask-image: linear-gradient(to right, #000 62%, transparent); }
   .back { top: calc(var(--topbar) + var(--s-3)); right: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter))); }
-  .opening::before { background: linear-gradient(rgb(18 19 20 / 0.6), transparent 20%, transparent 32%, rgb(18 19 20 / 0.82) 66%, var(--night)); }
-  .words { padding-bottom: var(--s-7); background: none; }
-  .invite > .focus { align-self: flex-end; }
+  .opening::before { background: linear-gradient(rgb(18 19 20 / 0.55), transparent 18%, transparent 62%, rgb(18 19 20 / 0.75)); }
+  .words { align-self: center; padding-block: calc(var(--topbar) + var(--s-6)) var(--s-7); background: none; }
+  .words > * { width: 39%; }
+  .invite > .focus { align-self: flex-end; margin-inline-start: 0; }
   .invite:has([data-focus]) > :first-child { padding-top: 0; }
 }
 @media (max-height: 34rem) { .words { padding-top: 5rem; } }

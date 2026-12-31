@@ -1,47 +1,84 @@
-import { Link, useViewTransitionState } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { course, levels } from '../content/course'
-import type { Chapter } from '../content/types'
+import type { Level } from '../content/types'
 import { allLessons, chapterPath, chapterProgress } from '../lib/course'
+import { bring } from '../lib/scroll'
 import { useStore } from '../lib/store'
+import { Icon } from '../ui/Icon'
 import { PageTitle, Screen } from '../ui/Layout'
 import { Photo } from '../ui/Photo'
-import { SoonTag } from '../ui/SoonTag'
+import { PictureCard, PictureCards } from '../ui/PictureCard'
 import s from './Course.module.css'
 
 const deep = allLessons.find((r) => r.lesson.kind === 'deep')!.path
+/** A level without chapters is not shown. */
+const shown = levels.filter((level) => course.some((c) => c.level === level.id))
 
-function ChapterCard({ chapter, number }: { chapter: Chapter; number: number }) {
-  const to = chapterPath(chapter.id)
-  const opening = useViewTransitionState(to)
-  const { done, total, ready } = chapterProgress(chapter, useStore())
+/** When the level above closes, the page gets shorter. The header that was pressed stays under the finger. */
+function hold(el: HTMLElement) {
+  const top = el.getBoundingClientRect().top, until = performance.now() + 420
+  const step = () => {
+    const off = el.getBoundingClientRect().top - top
+    if (Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: 'instant' })
+    if (performance.now() < until) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+function LevelPanel({ level, open, onToggle }: { level: Level; open: boolean; onToggle: () => void }) {
+  const state = useStore()
+  const header = useRef<HTMLButtonElement>(null)
+  // The covers of a level are fetched when it is first opened, and kept after that.
+  const [used, setUsed] = useState(open)
+  if (open && !used) setUsed(true)
+  const chapters = course.filter((c) => c.level === level.id).map((c) => ({ c, ...chapterProgress(c, state) }))
+  const done = chapters.reduce((n, x) => n + x.done, 0), total = chapters.reduce((n, x) => n + x.total, 0)
   return (
-    <li>
-      <Link to={to} className={s.card} viewTransition>
-        <Photo image={chapter.image} sizes="(min-width: 56rem) 45rem, 100vw" eager={number < 3}
-          style={opening ? { viewTransitionName: 'chapter-photo' } : undefined} />
-        <div className={s.text}>
-          <span className={s.number} aria-hidden>{number}</span>
-          <div>
-            <h3><span className="sr-only">פרק {number}: </span>{chapter.title}</h3>
-            <p>{done ? `${done} מתוך ${total} שיעורים הושלמו` : `${total} שיעורים`}{!ready && <SoonTag />}</p>
+    <section className={s.level} data-open={open}>
+      <h2>
+        <button ref={header} type="button" className={s.head} aria-expanded={open} aria-controls={`level-${level.id}`} onClick={() => { hold(header.current!); onToggle() }}>
+          <Photo image={level.image} sizes="(min-width: 56rem) 40rem, 80vw" eager className={s.picture} />
+          <span className={s.words}>
+            <span className={s.name}>{level.title}</span>
+            <span className={s.summary}>{level.summary}</span>
+            <span className={s.status}>{chapters.length} פרקים, {done ? `${done} מתוך ${total} שיעורים הושלמו` : `${total} שיעורים`}</span>
+          </span>
+          <Icon name="down" size={26} className={s.chevron} />
+        </button>
+      </h2>
+      <div id={`level-${level.id}`} className={s.panel} inert={!open}>
+        <div>
+          <div className={s.inner}>
+            <PictureCards ordered>
+              {chapters.map(({ c, ...p }) => (
+                <PictureCard key={c.id} to={chapterPath(c.id)} image={c.image} title={c.title} number={course.indexOf(c) + 1} numberLabel={`פרק ${course.indexOf(c) + 1}`} grows held={!used}
+                  detail={p.done ? `${p.done} מתוך ${p.total} שיעורים הושלמו` : `${p.total} שיעורים`} soon={!p.ready} done={p.done === p.total} />
+              ))}
+            </PictureCards>
           </div>
         </div>
-      </Link>
-    </li>
+      </div>
+    </section>
   )
 }
 
-export const Course = () => (
-  <Screen title="מסלול הלימוד">
-    <PageTitle title="מסלול הלימוד">מושג אחד בכל פעם, בשיעורים קצרים. מומלץ ללמוד לפי הסדר, אבל הכול פתוח. כבר מכירים את המושגים? <Link to={deep} className={s.deep} viewTransition>לשיעור ההעמקה על צמצם</Link></PageTitle>
-    {levels.map((level) => {
-      const chapters = course.filter((c) => c.level === level.id)
-      return chapters.length > 0 && (
-        <section key={level.id} className={s.level}>
-          <h2>{level.title}</h2><p>{level.summary}</p>
-          <ol className={s.chapters}>{chapters.map((c) => <ChapterCard key={c.id} chapter={c} number={course.indexOf(c) + 1} />)}</ol>
-        </section>
-      )
-    })}
-  </Screen>
-)
+/** The open level is part of the address. Opening the course again starts with everything closed, and coming back from a chapter finds its level open. */
+export function Course() {
+  const [params, setParams] = useSearchParams()
+  const open = params.get('level')
+  const from = (useLocation().state as { from?: string } | null)?.from
+  const list = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (from) { const card = list.current?.querySelector(`a[href$="/course/${from}"]`); bring(card, true) } }, [from])
+  return (
+    <Screen title="מסלול הלימוד">
+      <PageTitle title="מסלול הלימוד">מושג אחד בכל פעם, בשיעורים קצרים. מומלץ ללמוד לפי הסדר, אבל הכול פתוח. כבר מכירים את המושגים? <Link to={deep} className={s.deep} viewTransition>לשיעור ההעמקה על צמצם</Link></PageTitle>
+      <div ref={list} className={s.levels}>
+        {shown.map((level) => (
+          <LevelPanel key={level.id} level={level} open={open === level.id}
+            onToggle={() => setParams(open === level.id ? {} : { level: level.id }, { replace: true, preventScrollReset: true })} />
+        ))}
+      </div>
+    </Screen>
+  )
+}

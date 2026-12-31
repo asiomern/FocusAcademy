@@ -1,4 +1,4 @@
-import { allLessons, chapterProgress, nextInChapter, nextOnPath, type LessonRef } from '../../lib/course'
+import { allLessons, coursePath, chapterProgress, nextInChapter, nextOnPath, type LessonRef } from '../../lib/course'
 import { useStore } from '../../lib/store'
 import { Button } from '../Button'
 import { Success } from '../Feedback'
@@ -26,8 +26,8 @@ export function LessonEnd({ lessonRef }: { lessonRef: LessonRef }) {
       {following && <p className={s.next}><small>השיעור הבא</small>{following.lesson.title}</p>}
       {planned && <p className={s.next}><small>השיעור הבא עוד בהכנה</small>{planned.lesson.title}</p>}
       <nav className={s.go} aria-label="לאן ממשיכים">
-        {following ? <Button to={following.path}>לשיעור הבא</Button> : <Button to="/course">חזרה למסלול הלימוד</Button>}
-        {following ? <Button variant="quiet" to="/course">חזרה למסלול הלימוד</Button> : <Button variant="quiet" to="/practice">לתרגל את מה שלמדנו</Button>}
+        {following ? <Button to={following.path}>לשיעור הבא</Button> : <Button to={coursePath(chapter)}>חזרה למסלול הלימוד</Button>}
+        {following ? <Button variant="quiet" to={coursePath(chapter)}>חזרה למסלול הלימוד</Button> : <Button variant="quiet" to="/practice">לתרגל את מה שלמדנו</Button>}
       </nav>
     </div>
   )

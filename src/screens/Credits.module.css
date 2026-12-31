@@ -1,5 +1,10 @@
 .list li { display: grid; grid-template-columns: 6rem 1fr; gap: var(--s-4); padding: var(--s-4) 0; border-top: 1px solid var(--line); }
 .list img { height: 6rem; border-radius: var(--r-photo); }
-.list h2 { font-size: var(--t-m); font-weight: 500; }
+.list h3 { font-size: var(--t-m); font-weight: 500; }
 .list p { color: var(--ink-2); font-size: var(--t-s); }
 .list a { display: inline-block; padding: var(--s-2) 0; margin-inline-end: var(--s-4); color: var(--copper-strong); text-decoration: underline; text-underline-offset: 0.25em; }
+.about { max-width: var(--measure); margin-bottom: var(--s-5); color: var(--ink-2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: var(--s-4); }
+.grid img { height: auto; margin-bottom: var(--s-2); border-radius: var(--r-photo); }
+.grid span { color: var(--ink-2); font-size: var(--t-s); line-height: 1.35; }
+@media (min-width: 56rem) { .list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-7); } }

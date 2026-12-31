@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useParams } from 'react-router'
 import { course } from '../content/course'
-import { chapterPath, chapterProgress } from '../lib/course'
+import { cover, images } from '../content/images'
+import { previews } from '../content/previews'
+import { chapterPath, chapterProgress, coursePath } from '../lib/course'
 import { useStore } from '../lib/store'
 import { Focus } from '../mascot/Focus'
 import { justLeft } from '../mascot/director'
 import { BackLink, Screen, Section } from '../ui/Layout'
 import { Meter } from '../ui/Meter'
 import { Photo } from '../ui/Photo'
-import { Row, Rows } from '../ui/Row'
+import { PictureCard, PictureCards } from '../ui/PictureCard'
 import { NotFound } from './Fallback'
 import s from './Chapter.module.css'
 
@@ -21,10 +23,10 @@ export function Chapter() {
   const { done, total } = chapterProgress(chapter, state)
   return (
     <Screen title={chapter.title} bleed>
-      <header className={s.hero}>
-        <Photo image={chapter.image} eager style={{ viewTransitionName: 'chapter-photo' }} />
+      <header className={s.hero} style={{ '--glow': `url("${previews[chapter.image]}")` } as CSSProperties}>
+        <Photo image={chapter.image} alt={images[chapter.image].alt} eager sizes="(min-width: 56rem) 34rem, 100vw" style={{ viewTransitionName: 'chapter-photo' }} />
         <div className={s.title}>
-          <BackLink to="/course" label="מסלול הלימוד" />
+          <BackLink to={coursePath(chapter)} state={{ from: chapter.id }} label="מסלול הלימוד" />
           <h1>{chapter.title}</h1>
           <p>{chapter.summary}</p>
         </div>
@@ -39,12 +41,12 @@ export function Chapter() {
         </div>
         {chapter.topics.map((topic) => (
           <Section key={topic.title} title={topic.title}>
-            <Rows>
+            <PictureCards>
               {topic.lessons.map((l) => (
-                <Row key={l.id} title={l.title} detail={l.kind === 'micro' ? 'שיעור קצר' : l.kind === 'deep' ? 'שיעור מלא להעמקה. מומלץ אחרי השיעורים הקצרים' : l.blocks && 'שיעור לדוגמה'} soon={!l.steps && !l.blocks}
+                <PictureCard key={l.id} title={l.title} image={cover(`${chapter.id}/${l.id}`)} detail={l.kind === 'micro' ? 'שיעור קצר' : l.kind === 'deep' ? 'שיעור מלא להעמקה. מומלץ אחרי השיעורים הקצרים' : l.blocks && 'שיעור לדוגמה'} soon={!l.steps && !l.blocks}
                   to={`${chapterPath(chapter.id)}/${l.id}`} done={state.completedLessons.includes(l.key ?? `${chapter.id}/${l.id}`)} />
               ))}
-            </Rows>
+            </PictureCards>
           </Section>
         ))}
       </div>

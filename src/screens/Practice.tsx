@@ -40,9 +40,9 @@ export function Practice() {
           status={ready === 1 ? 'סימולטור אחד פתוח' : `${ready} סימולטורים פתוחים`}
           picture={<><DepthScene value={7} alt="" className={s.scene} /><div className={s.half}><DepthScene value={0} alt="" className={s.scene} /></div></>} />
         <Goal to="/practice/quizzes" look={s.check} title="לבדוק את עצמי" text="מבחני ידע: כמה שאלות קצרות, וההסברים בסוף." action="למבחנים"
-          status={taken ? `הושלמו ${taken} מתוך ${open.length} מבחנים` : `${open.length} מבחנים פתוחים`} picture={<Photo image="elder" sizes="(min-width: 56rem) 26rem, 45vw" />} />
+          status={taken ? `הושלמו ${taken} מתוך ${open.length} מבחנים` : `${open.length} מבחנים פתוחים`} picture={<Photo image="closeup" sizes="(min-width: 56rem) 26rem, 45vw" />} />
         <Goal to="/practice/missions" look={s.shoot} title="לצאת לצלם" text="משימות קצרות עם המצלמה שלכם, בעולם האמיתי." action="למשימות"
-          status={done ? `הושלמו ${done} מתוך ${missions.length} משימות` : `${missions.length} משימות מחכות`} picture={<><Photo image="valley" sizes="(min-width: 56rem) 40rem, 100vw" /><i className={s.frame} aria-hidden /></>} />
+          status={done ? `הושלמו ${done} מתוך ${missions.length} משימות` : `${missions.length} משימות מחכות`} picture={<><Photo image="cyclist" sizes="(min-width: 56rem) 40rem, 100vw" /><i className={s.frame} aria-hidden /></>} />
       </ul>
     </Screen>
   )

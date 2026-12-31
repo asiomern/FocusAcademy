@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useStore } from '../lib/store'
 import { Welcome } from '../screens/Welcome'
+import { ScrollCue } from '../ui/ScrollCue'
 import { Icon, type IconName } from '../ui/Icon'
 import s from './Shell.module.css'
 
@@ -33,7 +34,7 @@ export function Shell() {
   }, [])
 
   // The first visit to the home screen starts with an introduction. A direct link to a lesson opens the lesson.
-  if (pathname === '/' && !met) return <main ref={main} tabIndex={-1}><Welcome /></main>
+  if (pathname === '/' && !met) return <><main ref={main} tabIndex={-1}><Welcome /></main><ScrollCue /></>
   return (
     <>
       <a className={s.skip} href="#main">דילוג לתוכן</a>
@@ -48,7 +49,9 @@ export function Shell() {
         </nav>
       </header>
       <main id="main" ref={main} tabIndex={-1} className={s.main}><Outlet /></main>
-      <ScrollRestoration />
+      <ScrollCue />
+      {/* Every direct visit has the key 'default'. The path keeps one screen from opening at the depth another was left at. */}
+      <ScrollRestoration getKey={(at) => (at.key === 'default' ? at.pathname + at.search : at.key)} />
     </>
   )
 }

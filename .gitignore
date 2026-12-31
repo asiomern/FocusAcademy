@@ -13,3 +13,6 @@ dist
 # The full animation library (GIF, WebP, review page). The app uses the packed copies in public/mascot
 /mascot-animations/
 /*.zip
+
+# Source illustrations and their local gallery. The app uses the packed copies in public/images
+/visual-refresh/

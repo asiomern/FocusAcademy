@@ -67,6 +67,8 @@
   --ease: cubic-bezier(0.22, 0.8, 0.28, 1);
 
   --tabbar: 4.25rem;
+  /* The strip with the arrow that says there is more below */
+  --cue: 2.25rem;
   --topbar: 4.5rem;
   /* The strip that stays on top during a lesson */
   --lesson-bar: 3.25rem;

@@ -8,7 +8,7 @@ export const simulators: Simulator[] = [
 
 /** Sample questions that show how a quiz looks and behaves. */
 export const quizzes: Quiz[] = [
-  { id: 'sample', title: 'מבחן לדוגמה', questions: [
+  { id: 'sample', title: 'מבחן לדוגמה', image: 'lines', questions: [
     { id: 'q1', prompt: 'איזה ערך צמצם יטשטש את הרקע הכי הרבה?', options: ['f/1.4', 'f/5.6', 'f/11', 'f/16'], answer: 0,
       explanation: 'מספר f קטן הוא פתח רחב. פתח רחב מצמצם את עומק השדה, ולכן הרקע מטושטש יותר.' },
     { id: 'q2', prompt: 'מה קורה כשהתריס נשאר פתוח זמן רב יותר?', options: ['התמונה נעשית כהה יותר', 'נכנס יותר אור, ותנועה עלולה להימרח', 'הרקע נעשה חד יותר', 'אין שינוי'], answer: 1,
@@ -16,7 +16,7 @@ export const quizzes: Quiz[] = [
     { id: 'q3', prompt: 'מה המחיר העיקרי של ISO גבוה?', options: ['צבעים קרים יותר', 'פחות עומק שדה', 'יותר רעש דיגיטלי', 'פוקוס איטי'], answer: 2,
       explanation: 'ISO גבוה מאפשר לצלם בפחות אור, אבל מוסיף רעש שנראה כמו גרגירים בתמונה.' },
   ] },
-  { id: 'aperture-quiz', title: 'צמצם ועומק שדה', questions: [
+  { id: 'aperture-quiz', title: 'צמצם ועומק שדה', image: 'kingfisher', questions: [
     { id: 'a1', prompt: 'באיזו תמונה הצמצם פתוח יותר?', options: ['תמונה ראשונה', 'תמונה שנייה'], answer: 1,
       pictures: [{ type: 'scene', position: 7, alt: 'הרקע חד' }, { type: 'scene', position: 0, alt: 'הרקע מטושטש' }],
       explanation: 'בתמונה השנייה הענפים שמאחורי האריה מטושטשים. פתח גדול משאיר רק אזור דק חד, ומה שמחוץ לו נעשה רך.',
@@ -38,7 +38,7 @@ export const quizzes: Quiz[] = [
       explanation: 'נכנס יותר מדי אור, וגם הזמן הקצר ביותר של המצלמה, 1/8000, ארוך מדי. סגירת הצמצם מכניסה פחות אור, והמצלמה שוב יכולה להתאים את הזמן.',
       tip: 'סובבו לאט את הטבעת מ‑1.4 והלאה, ועצרו כשההבהוב נפסק.' },
   ] },
-  { id: 'basics-quiz', title: 'אור, פתח וזמן',
+  { id: 'basics-quiz', title: 'אור, פתח וזמן', image: 'still-life',
     gate: { pass: 5, ready: 'איזה יופי, הבסיס כבר אצלך. אפשר להתקדם לפרק הבא.', notYet: 'התחלה טובה. כמה דברים עוד מתבלבלים, וזה טבעי. כדאי לחזור לשיעורים שמסומנים כאן למטה, וזה לוקח רק כמה דקות.' },
     questions: [
       { id: 'b1', prompt: 'איזה חלק במצלמה קולט את האור ויוצר ממנו תמונה?', options: ['העדשה', 'המכסה', 'החיישן'], answer: 2, lesson: 'basics/how-a-photo-forms',
@@ -60,7 +60,7 @@ export const quizzes: Quiz[] = [
         pictures: [{ type: 'time', length: 2 }, { type: 'opening', size: 2 }],
         explanation: 'צמצם הוא גודל: פתח שגדל או קטן. בהמחשה הראשונה יש וילון ושעון, כלומר זמן, וזה התריס.' },
     ] },
-  { id: 'exposure-quiz', title: 'חשיפה' },
+  { id: 'exposure-quiz', title: 'חשיפה', image: 'lights' },
 ]
 
 export const missions: Mission[] = [

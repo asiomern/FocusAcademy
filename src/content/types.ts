@@ -114,7 +114,7 @@ export interface Lesson {
 export interface Topic { title: string; lessons: Lesson[] }
 
 export type LevelId = 'zero' | 'basic' | 'advanced'
-export interface Level { id: LevelId; title: string; summary: string }
+export interface Level { id: LevelId; title: string; summary: string; image: ImageId }
 
 export interface Chapter {
   id: string
@@ -161,7 +161,7 @@ export type QuestionVisual =
   | { type: 'blades'; positions: number[] }
   | { type: 'view'; view: SceneView; alt: string }
   | { type: 'display'; display: DisplayView; alt: string }
-export interface Quiz { id: string; title: string; questions?: Question[]
+export interface Quiz { id: string; title: string; image: ImageId; questions?: Question[]
   /** A soft gate: advice after the quiz, never a lock. */
   gate?: { pass: number; ready: string; notYet: string }
 }

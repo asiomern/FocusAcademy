@@ -3,6 +3,7 @@
 .text { flex: 1; min-width: 0; display: grid; gap: 0.1rem; }
 .title { font-size: var(--t-m); }
 .detail { color: var(--ink-2); font-size: var(--t-s); }
+.picture { flex: none; width: min(5.75rem, 26vw); height: auto; border-radius: var(--r-photo); }
 .icon { color: var(--copper); }
 .done { color: var(--focus-ok); }
 .chevron { color: var(--ink-3); transition: transform var(--fast); }

@@ -28,9 +28,9 @@
 .course > * { min-width: 0; }
 .progress { display: flex; align-items: center; gap: var(--s-5); color: var(--ink-2); }
 .progress strong { display: block; color: var(--ink); font-size: var(--t-xl); font-weight: 300; }
-.rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(62%, 16rem); gap: var(--s-4); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) var(--s-2); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(68%, 17rem); gap: var(--s-4); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) var(--s-2); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
 .rail li { scroll-snap-align: start; }
-.rail img { height: auto; border-radius: var(--r-photo); transition: filter var(--mid); }
+.rail img { height: auto; border-radius: var(--r-control); transition: filter var(--mid); }
 .rail h3 { margin-top: var(--s-3); font-size: var(--t-m); }
 
 .gear { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); }

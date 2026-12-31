@@ -76,7 +76,7 @@ export function Journey({ part, cap, moves }: { part?: number; cap?: boolean; mo
       <ellipse className={s.glass} data-lit={lit(1)} cx="168" cy="90" rx="9" ry="35" />
       {cap !== undefined && <rect className={s.cap} data-cap={cap ? 'on' : 'off'} data-moves={moves} x="182" y="48" width="9" height="84" rx="3" />}
       <rect className={s.plate} data-lit={!cap && lit(2)} x="42" y="62" width="9" height="56" rx="2" />
-      <g data-lit={lit(0)} className={s.source}><image href={imageUrl('hero-640.webp')} x="232" y="38" width="156" height="104" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}c)`} /><circle className={s.ring} cx="300" cy="90" r="46" /></g>
+      <g data-lit={lit(0)} className={s.source}><image href={imageUrl('hero-640.webp')} x="218" y="38" width="162" height="108" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}c)`} /><circle className={s.ring} cx="300" cy="90" r="46" /></g>
       <text x="300" y="164">האריה</text><text x="168" y="164">העדשה</text><text x="58" y="164">החיישן</text>
     </svg>
   )

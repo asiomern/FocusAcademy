@@ -6,6 +6,8 @@ import { useStore, type AppState } from './store'
 export interface LessonRef { chapter: Chapter; lesson: Lesson; key: string; path: string }
 
 export const chapterPath = (chapterId: string) => `/course/${chapterId}`
+/** The course with the level of this chapter open. */
+export const coursePath = (chapter: Chapter) => `/course?level=${chapter.level}`
 const toRef = (chapter: Chapter, lesson: Lesson): LessonRef =>
   ({ chapter, lesson, key: lesson.key ?? `${chapter.id}/${lesson.id}`, path: `${chapterPath(chapter.id)}/${lesson.id}` })
 

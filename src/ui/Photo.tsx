@@ -42,7 +42,7 @@ export function Photo({ image, alt = '', sizes = '100vw', ratio, eager, classNam
     <img key={failed ? 'missing' : 'photo'}
       className={cx(s.photo, failed && s.failed, className)} alt={alt} draggable={false}
       loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" sizes={misses ? undefined : sizes}
-      srcSet={misses ? undefined : srcSet(image)} src={failed ? MISSING : misses ? imageUrl(`${image}-640.webp`) : largest(image)}
+      srcSet={misses ? undefined : srcSet(image)} src={failed ? MISSING : misses ? imageUrl(`${image}-${images[image].widths[0]}.webp`) : largest(image)}
       onLoad={() => { if (!failed) setState({ image, ready: true, misses }) }} onError={() => setState({ image, ready: false, misses: misses + 1 })}
       style={{ aspectRatio: ratio, objectPosition: failed ? 'center' : position, ...(!ready && { backgroundImage: `url("${previews[image]}")`, backgroundPosition: position }), ...style }}
     />

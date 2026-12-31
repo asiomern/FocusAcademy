@@ -1,0 +1,25 @@
+/* Sits on the tab bar. The content fades into it, so the arrow is never drawn over words that can be read. */
+.cue { position: fixed; z-index: 19; inset: auto 0 calc(var(--tabbar) + var(--safe-b)); height: var(--cue); pointer-events: none; }
+.cue::before { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, rgb(18 19 20 / 0.96) 55%); opacity: 0; transition: opacity var(--mid); }
+/* After a long scroll the tab bar grows by this strip. Nothing under it can be seen, so nothing is hidden behind the button. */
+.cue::after { content: ''; position: absolute; inset: -0.75rem 0 0; background: linear-gradient(transparent, var(--night) 0.75rem); opacity: 0; transition: opacity var(--mid); }
+.cue[data-more='true']::before, .cue[data-far='true']::after { opacity: 1; }
+.more { position: absolute; z-index: 1; inset: auto 0 0.3rem; display: grid; justify-items: center; color: var(--copper-strong); opacity: 0; transition: opacity var(--mid); }
+.cue[data-more='true'] .more { opacity: 1; }
+.cue[data-more='true'] .more svg { animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: translateY(-3px); opacity: 0.7; } 50% { transform: translateY(3px); opacity: 1; } }
+.up { position: absolute; z-index: 1; left: var(--s-3); bottom: 0; display: grid; place-items: center; width: 3.5rem; height: var(--cue); border-radius: var(--r-control); color: var(--ink); opacity: 0; transition: opacity var(--mid), color var(--fast); }
+.cue[data-far='true'] .up { opacity: 1; pointer-events: auto; }
+/* No tab bar in the introduction */
+main:not([id]) + .cue { bottom: 0; }
+
+@media (min-width: 56rem) {
+  .cue { bottom: 0; }
+  .cue::after { display: none; }
+  .more { bottom: var(--s-2); }
+  /* In the margin, beside the page */
+  .up { left: var(--s-2); bottom: var(--s-4); width: 2.75rem; height: 2.75rem; border: 1px solid var(--control-line); border-radius: 50%; background: rgb(18 19 20 / 0.88); }
+}
+@media (hover: hover) { .up:hover { color: var(--copper-strong); } }
+@media (prefers-reduced-motion: reduce) { .cue .more svg { animation: none !important; } }
+:root[data-motion='reduced'] .cue .more svg { animation: none !important; }

@@ -1,5 +1,6 @@
 import { apertureLesson } from './lessons/aperture'
 import { howAPhotoForms, opening, openingOrTime, time } from './lessons/basics'
+import { cover } from './images'
 import { openings } from './openings'
 import type { Chapter, Lesson, Level } from './types'
 
@@ -7,15 +8,15 @@ const planned = (id: string, title: string): Lesson => ({ id, title })
 
 /** Only `zero` is being written now. A level without chapters is not shown. */
 export const levels: Level[] = [
-  { id: 'zero', title: 'מתחילים מאפס', summary: 'בלי שום ידע קודם. מושג אחד בכל פעם, בשיעורים קצרים.' },
-  { id: 'basic', title: 'בעלי ידע בסיסי', summary: 'אחרי שמבינים אור, פתח וזמן.' },
-  { id: 'advanced', title: 'מתקדמים', summary: '' },
+  { id: 'zero', title: 'מתחילים מאפס', summary: 'בלי שום ידע קודם. מושג אחד בכל פעם, בשיעורים קצרים.', image: 'photographer' },
+  { id: 'basic', title: 'בעלי ידע בסיסי', summary: 'אחרי שמבינים אור, פתח וזמן.', image: 'closeup' },
+  { id: 'advanced', title: 'מתקדמים', summary: '', image: 'lines' },
 ]
 
 /** A lesson with `steps` is ready. One with `blocks` is a design sample. The rest is a planned outline. */
 export const course: Chapter[] = [
   {
-    id: 'basics', level: 'zero', title: 'אור, פתח וזמן', image: 'photographer',
+    id: 'basics', level: 'zero', title: 'אור, פתח וזמן', image: cover('basics'),
     summary: 'איך נוצרת תמונה, ושתי הדרכים הראשונות לשלוט באור.',
     topics: [
       { title: 'מתחילים כאן', lessons: [
@@ -27,7 +28,7 @@ export const course: Chapter[] = [
     ],
   },
   {
-    id: 'aperture', level: 'zero', title: 'צמצם ועומק שדה', image: 'portrait',
+    id: 'aperture', level: 'zero', title: 'צמצם ועומק שדה', image: cover('aperture'),
     summary: 'המספרים של הצמצם, ומה הם עושים לרקע.',
     topics: [
       { title: 'המספרים של הצמצם', lessons: [planned('f-numbers', 'מה אומר המספר שעל העדשה?'), planned('f-compare', 'מספר קטן מול מספר גדול')] },
@@ -36,7 +37,7 @@ export const course: Chapter[] = [
     ],
   },
   {
-    id: 'shutter', level: 'zero', title: 'מהירות תריס ותנועה', image: 'trails',
+    id: 'shutter', level: 'zero', title: 'מהירות תריס ותנועה', image: cover('shutter'),
     summary: 'להקפיא רגע, או לתת לתנועה להשאיר סימן.',
     topics: [
       { title: 'המספרים של הזמן', lessons: [planned('shutter-speed', 'לקרוא חלקי שנייה')] },
@@ -44,12 +45,12 @@ export const course: Chapter[] = [
     ],
   },
   {
-    id: 'iso', level: 'zero', title: 'ISO', image: 'lights',
+    id: 'iso', level: 'zero', title: 'ISO', image: cover('iso'),
     summary: 'לצלם כשכמעט אין אור, ולדעת מה זה עולה.',
     topics: [{ title: 'הדרך השלישית', lessons: [planned('what-is-iso', 'מה עושה ISO'), planned('noise', 'המחיר: גרגירים בתמונה')] }],
   },
   {
-    id: 'exposure', level: 'zero', title: 'משולש החשיפה', image: 'valley',
+    id: 'exposure', level: 'zero', title: 'משולש החשיפה', image: cover('exposure'),
     summary: 'שלושת המושגים עובדים יחד.',
     topics: [
       { title: 'לפני שמחברים', lessons: [planned('three-checks', 'בודקים כל מושג בנפרד')] },
@@ -57,17 +58,17 @@ export const course: Chapter[] = [
         planned('triangle', 'משולש החשיפה'),
         { id: 'light', key: 'basics/light', title: 'אור הופך לתמונה', opening: openings.light, blocks: [
           { type: 'text', body: 'המצלמה אוספת אור. מעט מדי אור, והתמונה כהה. יותר מדי, והפרטים הבהירים נעלמים. לכמות האור שנאספה קוראים חשיפה.' },
-          { type: 'compare', image: 'lights', caption: 'גררו את הקו כדי להשוות. ההבדל בבהירות הוא הדמיה על תמונה אחת.',
+          { type: 'compare', image: 'lights', caption: 'גררו את הקו כדי להשוות. ההבדל בבהירות הוא הדמיה על איור אחד.',
             before: { label: 'מעט אור', filter: 'brightness(0.38)' }, after: { label: 'חשיפה מאוזנת' } },
           { type: 'text', heading: 'שלושה דברים קובעים את החשיפה', body: 'הצמצם, מהירות התריס וה‑ISO. לכל אחד מהם יש פרק משלו במסלול.' },
-          { type: 'video', image: 'photographer', title: 'סרטון: מהאור אל החיישן' },
+          { type: 'video', image: 'still-life', title: 'סרטון: מהאור אל החיישן' },
           { type: 'takeaway', body: 'חשיפה היא כמות האור שהמצלמה אספה לתמונה אחת.' },
         ] },
       ] },
     ],
   },
   {
-    id: 'in-camera', level: 'zero', title: 'עכשיו במצלמה', image: 'friends',
+    id: 'in-camera', level: 'zero', title: 'עכשיו במצלמה', image: cover('in-camera'),
     summary: 'לקחת את המצלמה ליד, וליישם את מה שהבנתם.',
     topics: [
       { title: 'מתחילים לצלם', lessons: [planned('grip', 'אחיזה יציבה'), planned('first-photo', 'התמונה הראשונה')] },
@@ -75,7 +76,7 @@ export const course: Chapter[] = [
     ],
   },
   {
-    id: 'focus', level: 'basic', title: 'פוקוס', image: 'elder',
+    id: 'focus', level: 'basic', title: 'פוקוס', image: cover('focus'),
     summary: 'לבחור מה יהיה חד, ולתת למצלמה לעקוב אחריו.',
     topics: [
       { title: 'פוקוס אוטומטי', lessons: [planned('af-modes', 'מצבי פוקוס'), planned('eye-af', 'פוקוס על העין')] },
@@ -83,7 +84,7 @@ export const course: Chapter[] = [
     ],
   },
   {
-    id: 'composition', level: 'basic', title: 'קומפוזיציה', image: 'lines',
+    id: 'composition', level: 'basic', title: 'קומפוזיציה', image: cover('composition'),
     summary: 'איפה למקם את הנושא, ומה להשאיר מחוץ לפריים.',
     topics: [
       { title: 'בתוך הפריים', lessons: [planned('thirds', 'כלל השלישים'), planned('leading-lines', 'קווים מובילים')] },
@@ -91,7 +92,7 @@ export const course: Chapter[] = [
     ],
   },
   {
-    id: 'portrait', level: 'basic', title: 'פורטרט ב‑85 מ"מ', image: 'closeup',
+    id: 'portrait', level: 'basic', title: 'פורטרט ב‑85 מ"מ', image: cover('portrait'),
     summary: 'אור, מרחק ורקע, עם העדשה שנבנתה לפורטרטים.',
     topics: [
       { title: 'לפני הצילום', lessons: [planned('portrait-light', 'לבחור אור'), planned('portrait-distance', 'מרחק עבודה')] },

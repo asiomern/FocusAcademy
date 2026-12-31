@@ -20,11 +20,11 @@
 .kind { transition: opacity var(--mid); }
 .body:has([data-focus='step'][data-speaking='true']) .kind { opacity: 0; }
 /* Whatever is scrolled into view stays clear of the bars. A scrollbar that comes and goes must not shift the strip. */
-html:has(.top) { scroll-padding: calc(var(--lesson-bar) + var(--safe-t) + var(--s-4)) 0 calc(var(--tabbar) + var(--safe-b) + var(--s-3)); scrollbar-gutter: stable; }
+html:has(.top) { scroll-padding: calc(var(--lesson-bar) + var(--safe-t) + var(--s-4)) 0 calc(var(--tabbar) + var(--safe-b) + var(--cue) + var(--s-2)); scrollbar-gutter: stable; }
 @media (min-width: 56rem) {
   .top { top: var(--topbar); margin-top: calc(-1 * var(--s-7)); padding-top: 0; min-height: var(--lesson-bar); }
   .exit { font-size: var(--t-m); }
   .top { gap: var(--s-5); }
-  html:has(.top) { scroll-padding: calc(var(--topbar) + var(--lesson-bar) + var(--s-4)) 0 var(--s-5); }
+  html:has(.top) { scroll-padding: calc(var(--topbar) + var(--lesson-bar) + var(--s-4)) 0 var(--cue); }
 }
 @media (hover: hover) { .exit:hover { color: var(--ink); } }

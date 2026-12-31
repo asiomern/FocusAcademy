@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router'
-import { allLessons, chapterPath, findLesson, isWritten } from '../lib/course'
+import { allLessons, chapterPath, coursePath, findLesson, isWritten } from '../lib/course'
 import { settle } from '../lib/guide'
 import { actions, useStore } from '../lib/store'
 import { Button } from '../ui/Button'
 import { DoneMark } from '../ui/Feedback'
+import { cover, images } from '../content/images'
 import { PageTitle, Screen } from '../ui/Layout'
+import { Photo } from '../ui/Photo'
 import { LessonBlocks } from '../ui/LessonBlocks'
 import { Pager } from '../ui/Pager'
 import { LessonOpening } from '../ui/lesson/LessonOpening'
@@ -48,14 +50,15 @@ export function Lesson() {
           </>
         ) : (
           <div className={s.planned}>
+            <Photo image={cover(`${ref.chapter.id}/${ref.lesson.id}`)} alt={images[cover(`${ref.chapter.id}/${ref.lesson.id}`)].alt} ratio="3 / 2" sizes="(min-width: 40rem) 32rem, 92vw" eager />
             <SoonTag />
             <p>התוכן של השיעור הזה עוד לא נכתב. כשיהיה מוכן, הוא יכלול:</p>
             <ul><li>הסבר קצר</li><li>המחשה חזותית</li><li>התנסות או השוואה</li><li>משפט אחד לזכור</li></ul>
           </div>
         )}
         <Pager label="מעבר בין שיעורים" back={previous && <Button variant="quiet" to={previous.path}>לשיעור הקודם</Button>}
-          forward={next ? <Button to={next.path}>לשיעור הבא<span className="sr-only">: {next.lesson.title}</span></Button> : <Button to="/course">חזרה למסלול הלימוד</Button>}
-          skip={next && <Button variant="text" to="/course">חזרה למסלול הלימוד</Button>} />
+          forward={next ? <Button to={next.path}>לשיעור הבא<span className="sr-only">: {next.lesson.title}</span></Button> : <Button to={coursePath(ref.chapter)}>חזרה למסלול הלימוד</Button>}
+          skip={next && <Button variant="text" to={coursePath(ref.chapter)}>חזרה למסלול הלימוד</Button>} />
       </article>
     </Screen>
   )

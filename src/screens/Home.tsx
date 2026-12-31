@@ -95,7 +95,7 @@ export function Home() {
               {upcoming.map((c) => (
                 <li key={c.id}>
                   <Link to={chapterPath(c.id)} viewTransition>
-                    <Photo image={c.image} ratio="4 / 5" sizes="(min-width: 56rem) 18rem, 62vw" />
+                    <Photo image={c.image} ratio="4 / 3" sizes="(min-width: 56rem) 18rem, 68vw" />
                     <h3>{c.title}</h3>
                   </Link>
                 </li>

@@ -20,8 +20,7 @@
 /* Check: a solid copper card with a face looking back */
 .check { grid-template-columns: 3fr 2fr; background: var(--copper); color: var(--on-copper); }
 .check .picture { order: 2; }
-.check .picture img { position: absolute; inset: 0; mix-blend-mode: multiply; }
-.check .picture img { background: none; }
+.check .picture img { position: absolute; inset: 0; }
 
 /* Shoot: the world through a viewfinder */
 .shoot { min-height: 22rem; align-items: end; }

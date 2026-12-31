@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
+import { images } from '../../content/images'
+import { previews } from '../../content/previews'
 import type { Opening } from '../../content/types'
 import { chapterPath, type LessonRef } from '../../lib/course'
 import { saveData, usePreload } from '../../lib/preload'
@@ -26,9 +28,9 @@ export function LessonOpening({ lessonRef, opening, first, onStart }: { lessonRe
     title.current?.focus({ preventScroll: true })
   }
   return (
-    <Screen title={lesson.title} bleed>
-      <div className={s.opening}>
-        <Photo image={opening.image} eager className={s.photo} />
+    <Screen title={lesson.title} bleed full>
+      <div className={s.opening} style={{ '--glow': `url("${previews[opening.image]}")` } as CSSProperties}>
+        <Photo image={opening.image} alt={images[opening.image].alt} eager sizes="(min-width: 56rem) 50rem, 100vw" className={s.photo} />
         {!playing && <div className={s.back}><BackLink to={chapterPath(chapter.id)} label={chapter.title} /></div>}
         <div className={s.words} data-waiting={playing} inert={playing}>
           <h1 ref={title} tabIndex={-1}>{lesson.title}</h1>
