@@ -7,7 +7,8 @@
 .nav {
   view-transition-name: nav;
   position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  min-height: var(--tabbar); padding: 0 var(--s-1) var(--safe-b);
+  /* With the safe area, exactly the height that the rest of the app leaves for it. The arrow strip stands on it. */
+  min-height: calc(var(--tabbar) + var(--safe-b)); padding: 0 var(--s-1) var(--safe-b);
   background: rgb(18 19 20 / 0.94); border-top: 1px solid var(--line);
 }
 .nav a {
