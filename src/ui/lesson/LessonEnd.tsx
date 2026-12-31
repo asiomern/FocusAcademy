@@ -1,4 +1,4 @@
-import { allLessons, coursePath, chapterProgress, nextInChapter, nextOnPath, type LessonRef } from '../../lib/course'
+import { courseProgress, coursePath, chapterProgress, nextInChapter, nextOnPath, type LessonRef } from '../../lib/course'
 import { useStore } from '../../lib/store'
 import { Button } from '../Button'
 import { Success } from '../Feedback'
@@ -10,19 +10,19 @@ export function LessonEnd({ lessonRef }: { lessonRef: LessonRef }) {
   const { chapter, lesson } = lessonRef
   const state = useStore()
   const { done, total } = chapterProgress(chapter, state)
-  const course = allLessons.every((r) => state.completedLessons.includes(r.key))
+  const all = courseProgress(state), course = all.done === all.total
   const following = nextInChapter(lessonRef)
-  const planned = following ? undefined : nextOnPath(lessonRef)
+  const planned = following || lesson.extra ? undefined : nextOnPath(lessonRef)
   return (
     <div className={s.end}>
       <Success place="end" cue="lesson-done" facts={{ course }}>
-        <h2 tabIndex={-1} data-step-title>{done === total ? 'הפרק כולו מאחוריך.' : 'עוד שיעור מאחוריך.'}</h2>
+        <h2 tabIndex={-1} data-step-title>{done === total && !lesson.extra ? 'הפרק כולו מאחוריך.' : 'עוד שיעור מאחוריך.'}</h2>
         <p>השלמת את „{lesson.title}”.</p>
       </Success>
-      <div className={s.progress}>
+      {lesson.extra ? <p className={s.next}><small>שיעור העמקה</small>מעבר לשיעורי הפרק „{chapter.title}”</p> : <div className={s.progress}>
         <Iris ratio={done / total} size={72} label={`${done} מתוך ${total} שיעורים בפרק הושלמו`} />
         <p aria-hidden><b>{done} מתוך {total}</b> שיעורים בפרק „{chapter.title}”</p>
-      </div>
+      </div>}
       {following && <p className={s.next}><small>השיעור הבא</small>{following.lesson.title}</p>}
       {planned && <p className={s.next}><small>השיעור הבא עוד בהכנה</small>{planned.lesson.title}</p>}
       <nav className={s.go} aria-label="לאן ממשיכים">

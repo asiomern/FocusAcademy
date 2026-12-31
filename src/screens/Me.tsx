@@ -1,8 +1,9 @@
 import { useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { course } from '../content/course'
+import { levels } from '../content/course'
 import { quizzes } from '../content/practice'
-import { chapterProgress, useCourseProgress, useGear } from '../lib/course'
+import { levelNumber, levelProgress, useCourseProgress, useGear } from '../lib/course'
+import { finished, readiness } from '../lib/guide'
 import { actions } from '../lib/store'
 import { Button } from '../ui/Button'
 import { Field, Segmented, Switch } from '../ui/Controls'
@@ -15,7 +16,8 @@ import s from './Me.module.css'
 const date = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long' })
 
 export function Me() {
-  const { done, total, ratio, state } = useCourseProgress()
+  const { done, all, level, state } = useCourseProgress()
+  const here = levelProgress(level, state)
   const { camera, lens } = useGear()
   const navigate = useNavigate()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -25,15 +27,17 @@ export function Me() {
       <div className={s.columns}>
         <div>
           <div className={s.progress}>
-            <Iris ratio={ratio} label={`הושלמו ${done} מתוך ${total} שיעורים`} size={168} />
-            <p><strong>{done} מתוך {total}</strong>שיעורים הושלמו</p>
+            <Iris ratio={here.done / here.total} label={`${level.title}: הושלמו ${here.done} מתוך ${here.total} שיעורים`} size={168} />
+            <p><strong>{done ? finished(done) : 'הדרך מתחילה כאן'}</strong>הצמצם מראה את רמה {levelNumber(level)}: {here.done} מתוך {here.total}</p>
           </div>
           <ul className={s.chapters}>
-            {course.map((c) => {
-              const { ready: _, ...p } = chapterProgress(c, state)
-              return <li key={c.id}><span>{c.title}</span><span>{p.done}/{p.total}</span><Meter {...p} label={c.title} /></li>
+            {levels.map((l) => {
+              const { done, ready, total } = levelProgress(l, state)
+              return <li key={l.id}><span>{levelNumber(l)}. {l.title}<small>{readiness({ ready, total })}</small></span><span>{done}/{total}</span><Meter done={done} ready={ready} total={total} label={l.title} /></li>
             })}
           </ul>
+          <p className={s.legend}><i />הושלם<i />מוכן ללמידה<i />בהכנה</p>
+          {all.extraDone.length > 0 && <p className={s.beside}>הושלמו גם, מעבר ל‑{all.total} שיעורי הקורס: {all.extraDone.map((r) => `„${r.lesson.title}”`).join(', ')}.</p>}
           <Section title="תוצאות מבחנים">
             {state.quizResults.length === 0
               ? <div className={s.empty}><p>התוצאות יופיעו כאן אחרי המבחן הראשון.</p><Button variant="quiet" to="/practice/quiz/sample">למבחן לדוגמה</Button></div>

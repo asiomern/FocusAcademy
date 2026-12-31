@@ -30,7 +30,7 @@
 .progress strong { display: block; color: var(--ink); font-size: var(--t-xl); font-weight: 300; }
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(68%, 17rem); gap: var(--s-4); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) var(--s-2); scroll-padding-inline: var(--gutter); scrollbar-width: none; }
 .rail li { scroll-snap-align: start; }
-.rail img { height: auto; border-radius: var(--r-control); transition: filter var(--mid); }
+.rail :is(img, svg) { height: auto; border-radius: var(--r-control); transition: filter var(--mid); }
 .rail h3 { margin-top: var(--s-3); font-size: var(--t-m); }
 
 .gear { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3) var(--s-4); }
@@ -55,5 +55,5 @@
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); }
 }
 @media (max-width: 23rem) { .next h2 { font-size: var(--t-xl); } }
-@media (hover: hover) { .rail a:hover img { filter: brightness(1.12); } }
+@media (hover: hover) { .rail a:hover :is(img, svg) { filter: brightness(1.12); } }
 @media (max-height: 34rem) { .heroText { padding-top: 5rem; } }

@@ -19,8 +19,8 @@ export function greeting(name: string, returning: boolean, hour = new Date().get
 }
 
 /** What comes before the lesson that waits. */
-export const invitation = ({ caughtUp, resuming, started }: { caughtUp: boolean; resuming: boolean; started: boolean }) =>
-  caughtUp ? 'עברנו על כל מה שמוכן. אפשר תמיד לחזור.' : resuming ? 'ממשיכים מאיפה שעצרנו?' : started ? 'השיעור הבא שלנו כבר מחכה.' : 'השיעור הראשון שלנו מתחיל כאן.'
+export const invitation = ({ caughtUp, beside, resuming, started }: { caughtUp: boolean; beside: boolean; resuming: boolean; started: boolean }) =>
+  caughtUp ? 'עברנו על כל מה שמוכן. אפשר תמיד לחזור.' : beside ? 'עברנו על מה שמוכן לפי הסדר. בינתיים, אפשר להעמיק.' : resuming ? 'ממשיכים מאיפה שעצרנו?' : started ? 'השיעור הבא שלנו כבר מחכה.' : 'השיעור הראשון שלנו מתחיל כאן.'
 
 /** A break is six hours or more. Kept apart from the progress, so leaving one tab never overwrites what another tab saved. */
 const SEEN = 'focus-academy:seen'
@@ -47,3 +47,10 @@ export const useReturning = () => useSyncExternalStore(subscribe, () => returnin
 /** Once learning goes on, the greeting has done its job. */
 export const settle = () => { returning = false }
 export const hello = (text: string, name: string) => text + called(name)
+
+/** Counting lessons in words. Finished, ready and planned are always said apart, so a longer course never looks like lost progress. */
+export const lessonCount = (n: number) => (n === 1 ? 'שיעור אחד' : `${n} שיעורים`)
+/** What can be learned today, and what is still being written. */
+export const readiness = ({ ready, total }: { ready: number; total: number }) =>
+  ready === 0 ? 'כל השיעורים בהכנה' : ready === total ? 'כל השיעורים מוכנים' : `${ready === 1 ? 'שיעור אחד מוכן' : `${ready} מוכנים`}, ${total - ready} בהכנה`
+export const finished = (done: number) => (done === 1 ? 'הושלם שיעור אחד' : `הושלמו ${done} שיעורים`)

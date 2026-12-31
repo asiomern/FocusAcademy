@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
-import { useParams, useSearchParams } from 'react-router'
-import { allLessons, chapterPath, coursePath, findLesson, isWritten } from '../lib/course'
+import { Navigate, useParams, useSearchParams } from 'react-router'
+import { allLessons, chapterPath, coursePath, findLesson, findMoved, isWritten, lessonCover } from '../lib/course'
 import { settle } from '../lib/guide'
 import { actions, useStore } from '../lib/store'
 import { Button } from '../ui/Button'
+import { Cover } from '../ui/Cover'
 import { DoneMark } from '../ui/Feedback'
-import { cover, images } from '../content/images'
 import { PageTitle, Screen } from '../ui/Layout'
-import { Photo } from '../ui/Photo'
 import { LessonBlocks } from '../ui/LessonBlocks'
 import { Pager } from '../ui/Pager'
 import { LessonOpening } from '../ui/lesson/LessonOpening'
@@ -24,6 +23,8 @@ export function Lesson() {
   const key = ref?.key
 
   useEffect(() => { if (key && chapterId && lessonId) { actions.visitLesson(chapterId, lessonId); settle() } }, [key, chapterId, lessonId])
+  const now = ref ? undefined : findMoved(chapterId, lessonId)
+  if (now) return <Navigate to={now.path} replace />
   if (!ref) return <NotFound />
 
   const at = allLessons.indexOf(ref)
@@ -45,12 +46,12 @@ export function Lesson() {
           <>
             <LessonBlocks blocks={ref.lesson.blocks} />
             <div className={s.done}>
-              <DoneMark done={done} mark="סימון כהושלם" text="השיעור הושלם" onToggle={() => actions.toggleLesson(ref.key)} />
+              <DoneMark done={done} mark="סימון כהושלם" text="השיעור הושלם" onToggle={() => actions.markLesson(ref.key, !done)} />
             </div>
           </>
         ) : (
           <div className={s.planned}>
-            <Photo image={cover(`${ref.chapter.id}/${ref.lesson.id}`)} alt={images[cover(`${ref.chapter.id}/${ref.lesson.id}`)].alt} ratio="3 / 2" sizes="(min-width: 40rem) 32rem, 92vw" eager />
+            <Cover image={lessonCover(ref)} ratio="3 / 2" sizes="(min-width: 40rem) 32rem, 92vw" eager />
             <SoonTag />
             <p>התוכן של השיעור הזה עוד לא נכתב. כשיהיה מוכן, הוא יכלול:</p>
             <ul><li>הסבר קצר</li><li>המחשה חזותית</li><li>התנסות או השוואה</li><li>משפט אחד לזכור</li></ul>

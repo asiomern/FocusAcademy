@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { course } from '../content/course'
-import { chapterPath, useCourseProgress, useGear } from '../lib/course'
-import { greeting, invitation, useName, useReturning } from '../lib/guide'
+import { chapterCover, chapterPath, chapterPicture, levelNumber, levelProgress, useCourseProgress, useGear } from '../lib/course'
+import { finished, greeting, invitation, readiness, useName, useReturning } from '../lib/guide'
 import { prefersReducedMotion } from '../lib/store'
 import { ApertureRing } from '../ui/ApertureRing'
 import { Button } from '../ui/Button'
+import { Cover } from '../ui/Cover'
 import { DepthScene } from '../ui/DepthScene'
 import { FilmStrip } from '../ui/FilmStrip'
 import { Iris } from '../ui/Iris'
@@ -42,12 +43,13 @@ function useRingIntro(max: number) {
 
 export function Home() {
   const { camera, lens } = useGear()
-  const { done, total, ratio, next, resuming, caughtUp, state } = useCourseProgress()
+  const { done, next, level, resuming, beside, caughtUp, state } = useCourseProgress()
   const name = useName()
   const returning = useReturning()
   const back = returning && (resuming || done > 0)
   const ring = useRingIntro(lens.stops.length - 1)
   const at = course.indexOf(next.chapter)
+  const here = levelProgress(level, state)
   const reached = next.lesson.steps ? state.lessonSteps[next.key] ?? 0 : 0
   const upcoming = [...course.slice(at), ...course.slice(0, at)].slice(0, 4)
 
@@ -70,12 +72,12 @@ export function Home() {
           <div className={s.hello}>
             <div>
               <h2 id="hello">{greeting(name, back)}</h2>
-              <p>{invitation({ caughtUp, resuming, started: done > 0 })}</p>
+              <p>{invitation({ caughtUp, beside, resuming, started: done > 0 })}</p>
             </div>
             <Focus place="home" cue="home" facts={{ returning: back }} className={s.focus} />
           </div>
           <div className={s.lesson}>
-            <Photo image={next.lesson.opening?.image ?? next.chapter.image} sizes="(min-width: 56rem) 48rem, 100vw" eager />
+            <Photo image={next.lesson.opening?.image ?? chapterPicture(next.chapter)} sizes="(min-width: 56rem) 48rem, 100vw" eager />
             <div>
               <p>{next.chapter.title}</p>
               <h3>{next.lesson.title}</h3>
@@ -88,14 +90,14 @@ export function Home() {
         <Section title="מסלול הלימוד" aside={<Link to="/course" viewTransition>לכל הפרקים</Link>}>
           <div className={s.course}>
             <div className={s.progress}>
-              <Iris ratio={ratio} label={`הושלמו ${done} מתוך ${total} שיעורים`} size={104} />
-              <p><strong>{done} מתוך {total}</strong> שיעורים כבר מאחוריך. הצמצם נפתח עוד קצת אחרי כל שיעור.</p>
+              <Iris ratio={here.done / here.total} label={`${level.title}: הושלמו ${here.done} מתוך ${here.total} שיעורים`} size={104} />
+              <p><strong>{done ? finished(done) : 'הדרך מתחילה כאן'}</strong> ברמה {levelNumber(level)}, „{level.title}”: {here.done} מתוך {here.total}. כרגע {readiness(here)}.</p>
             </div>
             <ul className={s.rail}>
               {upcoming.map((c) => (
                 <li key={c.id}>
                   <Link to={chapterPath(c.id)} viewTransition>
-                    <Photo image={c.image} ratio="4 / 3" sizes="(min-width: 56rem) 18rem, 68vw" />
+                    <Cover image={chapterCover(c)} ratio="4 / 3" sizes="(min-width: 56rem) 18rem, 68vw" />
                     <h3>{c.title}</h3>
                   </Link>
                 </li>

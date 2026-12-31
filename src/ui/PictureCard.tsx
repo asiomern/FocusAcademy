@@ -2,14 +2,15 @@ import type { ReactNode } from 'react'
 import { Link, useViewTransitionState } from 'react-router'
 import type { ImageId } from '../content/images'
 import { cx } from './cx'
+import { Cover } from './Cover'
 import { Icon } from './Icon'
-import { Photo } from './Photo'
 import { SoonTag } from './SoonTag'
 import s from './PictureCard.module.css'
 
 interface Props {
   to: string
-  image: ImageId
+  /** Without a picture a drawn cover stands in. */
+  image?: ImageId
   title: string
   detail?: ReactNode
   /** Shown large beside the title, and read out as `numberLabel`. */
@@ -32,7 +33,7 @@ export function PictureCard({ to, image, title, detail, number, numberLabel, soo
   return (
     <li>
       <Link to={to} className={cx(s.card, soon && s.soon)} viewTransition>
-        {!held && <Photo image={image} sizes="(min-width: 56rem) 25rem, (min-width: 38rem) 46vw, 92vw" eager={eager} style={grows && opening ? { viewTransitionName: 'chapter-photo' } : undefined} />}
+        {!held && <Cover image={image} sizes="(min-width: 56rem) 25rem, (min-width: 38rem) 46vw, 92vw" eager={eager} style={grows && opening ? { viewTransitionName: 'chapter-photo' } : undefined} />}
         {done && <span className={s.done}><Icon name="check" size={18} /><span className="sr-only">הושלם</span></span>}
         <div className={s.text}>
           {number !== undefined && <span className={s.number} aria-hidden>{number}</span>}

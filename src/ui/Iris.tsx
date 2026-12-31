@@ -5,7 +5,8 @@ import s from './Iris.module.css'
 const BLADES = 11 // the FE 85mm GM really has 11 aperture blades
 const R = 48
 
-function geometry(open: number) {
+/** The blades and the opening between them, inside a circle of 48. Also drawn on covers that are still missing. */
+export function irisShape(open: number) {
   const r = 5 + open * 39
   const twist = open * 0.9
   const at = (i: number) => {
@@ -44,7 +45,7 @@ export function Iris({ ratio, label, size = 120 }: { ratio: number; label: strin
     return () => cancelAnimationFrame(frame)
   }, [ratio])
 
-  const { hole, edges } = geometry(open)
+  const { hole, edges } = irisShape(open)
   return (
     <svg className={s.iris} viewBox="-52 -52 104 104" role="img" aria-label={label} style={{ width: `${size / 16}rem` }}>
       <radialGradient id={light} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={R}>

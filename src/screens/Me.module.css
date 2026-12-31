@@ -6,6 +6,13 @@
 .chapters li { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-4); }
 .chapters li > :last-child { grid-column: 1 / -1; }
 .chapters li > :nth-child(2) { color: var(--ink-2); font-variant-numeric: tabular-nums; direction: ltr; }
+.chapters small { display: block; color: var(--ink-2); font-size: var(--t-s); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin-top: var(--s-4); color: var(--ink-2); font-size: var(--t-s); }
+.legend i { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--line); }
+.legend i:nth-of-type(1) { background: var(--copper); }
+.legend i:nth-of-type(2) { background: var(--copper-deep); }
+.legend i:not(:first-child) { margin-inline-start: var(--s-3); }
+.beside { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-s); }
 .empty p { margin-bottom: var(--s-4); color: var(--ink-2); }
 .again { margin-top: var(--s-4); }
 .about { margin: var(--s-2) 0 var(--s-4); color: var(--ink-2); font-size: var(--t-s); }

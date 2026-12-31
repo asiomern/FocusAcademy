@@ -101,6 +101,10 @@ export interface Lesson {
   id: string
   title: string
   opening?: Opening
+  /** Borrows the cover of another path, as chapter/lesson. Without it the lesson uses the cover of its own id, if there is one. */
+  cover?: string
+  /** Stands beside the 72 lessons of the course, and is not counted with them. */
+  extra?: boolean
   /** An interactive lesson. */
   steps?: Step[]
   /** micro: a short beginner lesson with one idea. deep: a long lesson that assumes the short ones. */
@@ -113,7 +117,8 @@ export interface Lesson {
 
 export interface Topic { title: string; lessons: Lesson[] }
 
-export type LevelId = 'zero' | 'basic' | 'advanced'
+/** Part of the address of an open level. */
+export type LevelId = 'zero' | 'basic' | 'eye' | 'field'
 export interface Level { id: LevelId; title: string; summary: string; image: ImageId }
 
 export interface Chapter {
@@ -121,7 +126,6 @@ export interface Chapter {
   level: LevelId
   title: string
   summary: string
-  image: ImageId
   topics: Topic[]
 }
 

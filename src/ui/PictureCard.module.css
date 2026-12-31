@@ -1,16 +1,20 @@
 .cards { display: grid; gap: var(--s-4); }
 .cards > li { min-width: 0; }
-/* The covers are 3:2 and 508 pixels wide. The cards keep that shape and stay close to that size. */
-.card { position: relative; display: grid; align-items: end; min-height: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-control); background: var(--charcoal); isolation: isolate; box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--mid); }
-.card img { position: absolute; z-index: -2; inset: 0; transition: transform var(--slow) var(--ease), filter var(--mid); }
+/* The covers are 3:2 and 508 pixels wide. The cards keep that shape and stay close to that size. The shape comes from ::before, so a card grows when large text needs more room. */
+.card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: 100%; overflow: hidden; border-radius: var(--r-control); background: var(--charcoal); isolation: isolate; box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--mid); }
+.card::before { content: ''; grid-area: 1 / 1; padding-top: calc(200% / 3); }
+.card > :is(img, svg) { position: absolute; z-index: -2; inset: 0; transition: transform var(--slow) var(--ease), filter var(--mid); }
 .card::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 38%, rgb(12 13 14 / 0.62) 66%, rgb(12 13 14 / 0.94)); }
-.soon img { filter: saturate(0.72) brightness(0.8); }
-.text { display: flex; align-items: flex-end; gap: var(--s-4); min-width: 0; padding: var(--s-7) var(--s-4) var(--s-4); text-shadow: var(--shadow-text); }
+.soon > img { filter: saturate(0.72) brightness(0.8); }
+.text { grid-area: 1 / 1; display: flex; align-items: flex-end; gap: var(--s-4); min-width: 0; padding: var(--s-7) var(--s-4) var(--s-4); text-shadow: var(--shadow-text); }
 .text > div { min-width: 0; }
 .number { font-size: 3.25rem; font-weight: 300; line-height: 0.92; color: var(--copper-strong); font-variant-numeric: tabular-nums; }
 .text h3 { font-size: var(--t-l); font-weight: 500; line-height: 1.25; }
 .text p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); margin-top: 0.15rem; color: #d4d2ce; font-size: var(--t-s); }
 .done { position: absolute; top: var(--s-3); left: var(--s-3); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--focus-ok); color: #10210f; }
 @media (min-width: 38rem) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 56rem) { .cards { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--s-5); } }
-@media (hover: hover) { .card:hover { box-shadow: 0 0 0 1px var(--copper); } .card:hover img { transform: scale(1.03); } }
+@media (min-width: 56rem) { .cards { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--s-5); }
+  /* Four cards, as in every chapter: never three and one */
+  .cards:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .cards:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); } }
+@media (hover: hover) { .card:hover { box-shadow: 0 0 0 1px var(--copper); } .card:hover > :is(img, svg) { transform: scale(1.03); } }

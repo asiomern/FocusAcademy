@@ -60,10 +60,11 @@ const gear = {
 
 export type CoverId = `cover-${string}`
 export type ImageId = keyof typeof scenes | keyof typeof gear | CoverId
-/** The cover of a chapter, or of a lesson as chapter/lesson. Lessons that moved keep the cover of their place in the course. */
-export const cover = (path: string): CoverId => `cover-${path.replace('/', '-')}`
+const coverId = (path: string): CoverId => `cover-${path.replace('/', '-')}`
+/** The cover of a chapter, or of a lesson as chapter/lesson. Missing when it was not drawn yet: the screen then shows a drawn stand-in, and nothing else changes. */
+export const cover = (path: string): CoverId | undefined => (path in covers ? coverId(path) : undefined)
 
 export const images: Record<ImageId, ImageInfo> = {
   ...scenes, ...gear,
-  ...Object.fromEntries(Object.entries(covers).map(([path, c]) => [cover(path), art(c.title, c.alt, [508], c.focus)])),
+  ...Object.fromEntries(Object.entries(covers).map(([path, c]) => [coverId(path), art(c.title, c.alt, [508], c.focus)])),
 }

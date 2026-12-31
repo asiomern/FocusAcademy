@@ -1,0 +1,4 @@
+/* Stands in for a cover that was not drawn yet: the blades of the aperture, half open in the dark. Quiet, so real covers stay the ones that shine. */
+.drawn { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 30% 42%, #3a2a20, #1d1a18 46%, var(--charcoal) 78%); }
+.drawn path { fill: none; stroke: var(--copper); stroke-width: 0.55; opacity: 0.5; }
+.drawn .hole { fill: var(--copper); fill-opacity: 0.1; stroke: none; opacity: 1; }

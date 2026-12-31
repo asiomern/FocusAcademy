@@ -16,3 +16,6 @@ dist
 
 # Source illustrations and their local gallery. The app uses the packed copies in public/images
 /visual-refresh/
+
+# Planning documents. They stay on this computer and must never reach the public repository
+/private-docs/
