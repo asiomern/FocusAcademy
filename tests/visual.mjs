@@ -13,6 +13,7 @@ const work = async (list) => {
   p.on('pageerror', (e) => /access control checks|Cannot load blob/.test(e) || fail(at, String(e))) // WebKit reports files of a page that was left while they were still on their way; p.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/images/')) fail(at, r.status() + r.url()) })
   for (at of list) {
     await p.goto(U + at); await p.waitForTimeout(450)
+    await p.evaluate(() => Promise.race([Promise.allSettled(document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime < 2000).map((a) => a.finished)), new Promise((r) => setTimeout(r, 2000))])) // a question that is still sliding in is wider than the window for a moment
     const r = await p.evaluate(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms)), root = document.documentElement, q = document.querySelector('[data-more]'), out = []
       const main = document.querySelector('main'), bar = parseFloat(getComputedStyle(main).paddingBottom)

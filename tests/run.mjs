@@ -22,12 +22,12 @@ if (!base) {
 const older = option('older') ?? '', WK = { WK: '1' }, focus = (tag, w, h, scale, env) => ['home,back,meet,opening,film,loadless', 'steps,rush,clocks', 'answers,streak,tip,quiz', 'end,exit,missions,less,calm,broken'].map((part, i) => [`focus-${tag}-${i + 1}`, 'guide', [join(shots, `${tag}-`), w, h, scale, part], env])
 /** name, file, what comes after the address, environment */
 const jobs = [
-  ['storage', 'storage', [older]], ...[['course', []], ['course-320', [320, 640, 1.3]], ['course-1440', [1440, 900]], ['course-wk', [], WK]].flatMap(([n, size, env]) => [[n, 'course', size, { ...env, ONLY: 'structure' }], [n + '-more', 'course', size, { ...env, ONLY: 'structure', NOT: '1' }]]),
+  ['storage', 'storage', [older]], ['copies', 'copies', []], ...[['course', []], ['course-320', [320, 640, 1.3]], ['course-820', [820, 1106]], ['course-1440', [1440, 900]], ['course-wk', [], WK]].flatMap(([n, size, env]) => [[n, 'course', size, { ...env, ONLY: 'structure' }], [n + '-more', 'course', size, { ...env, ONLY: 'structure', NOT: '1' }]]),
   ['hello', 'hello', []], ['micro', 'micro', []], ['micro-wk', 'micro', [], WK], ['fix', 'fix', []], ['feel', 'feel', ['-']], ['feel-wk', 'feel', ['-'], WK], ['net', 'net', [shots]],
   ['visual', 'visual', ['chrome']], ['visual-320', 'visual', ['chrome', 320, 640, 1.3]], ['visual-820', 'visual', ['chrome', 820, 1106]], ['visual-1440', 'visual', ['chrome', 1440, 900]], ['visual-wide', 'visual', ['chrome', 844, 390]], ['visual-wk', 'visual', ['webkit']],
   ...['1/4', '2/4', '3/4', '4/4'].flatMap((PART, i) => [[`fit-${i + 1}`, 'fit', ['chrome'], { PART }], [`fit-wk-${i + 1}`, 'fit', ['webkit'], { PART }]]), ['fit-insets-1', 'fit', ['chrome', 'insets'], { PART: '1/4' }], ['fit-insets-2', 'fit', ['chrome', 'insets'], { PART: '2/4' }],
   ['states', 'dyn', ['chrome', 390, 664]], ['states-wk', 'dyn', ['webkit', 375, 553]], ['strip', 'strip', [shots]], ['ring', 'ring', [shots]],
-  ...focus('390', 390, 844, 1), ...focus('320', 320, 640, 1.3), ...focus('1280', 1280, 800, 1), ...focus('wk', 390, 844, 1, WK),
+  ...focus('390', 390, 844, 1), ...focus('320', 320, 640, 1.3), ...focus('820', 820, 1106, 1), ...focus('1280', 1280, 800, 1), ...focus('wk', 390, 844, 1, WK),
 ]
 const picked = names.length ? jobs.filter(([n]) => names.some((x) => n === x || n.startsWith(x + '-'))) : jobs
 /** Seen before and understood. They are shown, and do not fail the round. */

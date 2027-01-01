@@ -1,6 +1,6 @@
 .success {
   --edge: linear-gradient(to left, transparent, rgb(134 199 150 / 0.55), transparent);
-  display: grid; justify-items: center; align-content: center; gap: var(--s-3); padding: var(--s-5) var(--s-4); text-align: center; text-wrap: balance;
+  display: grid; justify-items: center; align-content: center; gap: var(--s-3); padding: calc(var(--s-5) - clamp(0rem, var(--snug) - 2.5rem, 0.5rem) / 2) var(--s-4); text-align: center; text-wrap: balance;
   font-size: 1.1875rem; line-height: 1.55; cursor: default;
   background: var(--edge) top / 100% 1px no-repeat, var(--edge) bottom / 100% 1px no-repeat, radial-gradient(ellipse at 50% 0, rgb(134 199 150 / 0.2), rgb(134 199 150 / 0.05) 75%);
   animation: settle var(--slow) var(--ease);

@@ -11,6 +11,7 @@ import { Iris } from '../ui/Iris'
 import { PageTitle, Screen, Section } from '../ui/Layout'
 import { Meter } from '../ui/Meter'
 import { Row, Rows } from '../ui/Row'
+import { TakeBack } from '../ui/TakeBack'
 import s from './Me.module.css'
 
 const date = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long' })
@@ -24,6 +25,7 @@ export function Me() {
   return (
     <Screen title="האזור שלי">
       <PageTitle title="האזור שלי" />
+      <TakeBack />
       <div className={s.columns}>
         <div>
           <div className={s.progress}>

@@ -21,8 +21,16 @@ covers = {}
 for c in json.loads((kit / 'covers/cover-map.json').read_text('utf8')):
     path = Path(c['file']).with_suffix('').parts[1:]
     name = '-'.join(('cover', *path))
-    shutil.copyfile(kit / 'covers' / c['file'], out / f'{name}-508.webp')
-    covers['/'.join(path)] = (c['title'].replace('ב-85', 'ב\u201185'), *about['/'.join(path)])
+    source = kit / 'covers' / c['file']
+    wide = Image.open(source).width
+    widths = [w for w in (508, 1200) if w < wide] + [wide]
+    for old in out.glob(f'{name}-[0-9]*.webp'): old.unlink()
+    for w in widths:
+        file = out / f'{name}-{w}.webp'
+        # The full size is the file as it was supplied. Smaller ones are made from it, never larger. 1200 is a card across a phone with three pixels to a point.
+        if w == wide: shutil.copyfile(source, file)
+        else: Image.open(source).convert('RGB').resize((w, round(w * Image.open(source).height / wide)), Image.LANCZOS).save(file, 'WEBP', quality=84, method=6)
+    covers['/'.join(path)] = (c['title'].replace('ב-85', 'ב\u201185'), *about['/'.join(path)], widths)
 
 def tiny(name):
     file = min(out.glob(f'{name}-[0-9]*.webp'), key=lambda p: int(p.stem.rsplit('-', 1)[1]))
@@ -35,7 +43,7 @@ names = sorted([x['id'] for x in scenes] + ['back', 'camera', 'lens', 'modedial'
     '/** Tiny blurred previews, shown until the real picture arrives. Written by tools/pack-visuals.py. */\nexport const previews: Record<string, string> = {\n'
     + ''.join(f"  {q(n)}: {q(tiny(n))},\n" for n in names) + '}\n', 'utf8', newline='\n')
 (root / 'src/content/covers.ts').write_text(
-    '/** The cover of every chapter and lesson: what is in it, and the part that must stay in frame. Written by tools/pack-visuals.py from tools/covers.json. */\n'
-    'export const covers = {\n' + ''.join(f"  {q(k)}: {{ title: {q(t)}, alt: {q(a)}, focus: {q(f)} }},\n" for k, (t, a, f) in covers.items())
+    '/** The cover of every chapter and lesson: what is in it, the part that must stay in frame, and the widths that exist. Written by tools/pack-visuals.py from tools/covers.json. */\n'
+    'export const covers = {\n' + ''.join(f"  {q(k)}: {{ title: {q(t)}, alt: {q(a)}, focus: {q(f)}, widths: {w} }},\n" for k, (t, a, f, w) in covers.items())
     + '} as const\n', 'utf8', newline='\n')
 print(len(scenes), 'scenes,', len(covers), 'covers')

@@ -1,6 +1,6 @@
 .cards { display: grid; gap: var(--s-4); }
 .cards > li { min-width: 0; }
-/* The covers are 3:2 and 508 pixels wide. The cards keep that shape and stay close to that size. The shape comes from ::before, so a card grows when large text needs more room. */
+/* The covers are 3:2 and most are 508 pixels wide. The cards keep that shape and stay close to that size. The shape comes from ::before, so a card grows when large text needs more room. */
 .card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: 100%; overflow: hidden; border-radius: var(--r-control); background: var(--charcoal); isolation: isolate; box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--mid); }
 .card::before { content: ''; grid-area: 1 / 1; padding-top: calc(200% / 3); }
 .card > :is(img, svg) { position: absolute; z-index: -2; inset: 0; transition: transform var(--slow) var(--ease), filter var(--mid); }

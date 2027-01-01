@@ -1,0 +1,4 @@
+.box { max-width: var(--measure); margin-block: var(--s-5); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-photo); background: var(--charcoal); }
+.box h2 { font-size: var(--t-l); font-weight: 500; line-height: 1.35; }
+.box p { margin: var(--s-2) 0 var(--s-4); color: var(--ink-2); }
+.box div { display: flex; flex-wrap: wrap; gap: var(--s-3); }

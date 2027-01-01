@@ -12,6 +12,8 @@ interface View { /** Content waits below the visible part. */ more: boolean; /**
 const TAIL_REM = 4.5
 /** The most that may be taken out of the gaps. More than this is real content, and it scrolls. */
 const SNUG_REM = 1.75
+/** A lesson step has a little more empty room, around the line over its buttons and inside a right answer. Taken only when everything then fits. */
+const SNUG_STEP_REM = 3
 /** Screens that fill the window by themselves (openings, the introduction) have more air over the photo. */
 const SNUG_FULL_REM = 3.25
 /** The way up appears after this part of a window, or at the very end of anything that was scrolled. */
@@ -42,11 +44,13 @@ function fit() {
   setSnug(0)
   const space = room(screen.el), missing = Math.ceil(contentEnd() - space)
   if (missing > 0) {
-    const unit = rem(), most = (screen.tail ? SNUG_REM : SNUG_FULL_REM) * unit
+    const unit = rem(), step = screen.el.querySelector('[data-step-title]') !== null
+    const most = (!screen.tail ? SNUG_FULL_REM : step ? SNUG_STEP_REM : SNUG_REM) * unit
     // Half a rem more where there is some, so the last button does not touch the tab bar.
     if (missing <= most) setSnug(Math.min(most, missing + unit / 2))
     // An answer that opened made the screen long. What is above it stays where it was.
-    if (contentEnd() > space + 0.5) setSnug(had)
+    // The extra room of a step is all below its content, so it opens again when it no longer helps.
+    if (contentEnd() > space + 0.05) setSnug(step && had > SNUG_REM * unit ? 0 : had)
   }
   look()
 }

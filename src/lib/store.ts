@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react'
+import { nextCopy, reconcile, sumOf, together, type Copy, type Found, type Kept, type Stamp } from './safety'
 
 /**
  * Everything the app remembers, kept in this browser only.
  *
  * Never rename the key or change what a saved id means: learners would lose what they did. New information is added as a new field.
  * - Several tabs: every change starts from what is saved at that moment, never from what this tab remembers, and other tabs are told.
- * - Damaged data: each field is checked on its own, so one bad value never costs the others.
+ * - Damaged data: each field is checked on its own, so one bad value never costs the others. What was damaged is taken from the second copy.
+ * - A tab that still runs the version before this one: see `safety.ts`.
  */
 export interface QuizResult { quizId: string; correct: number; total: number; at: number }
 export interface AppState {
@@ -28,6 +30,8 @@ export interface AppState {
 }
 
 const KEY = 'focus-academy:v1'
+/** What was last saved by this version, where the one before it does not look. Only for recovery, and ignored when it is damaged itself. */
+const COPY = 'focus-academy:copy'
 /** The first damaged copy that was found, as it was, before anything is written over it. Never read back by the app. */
 const DAMAGED = 'focus-academy:damaged'
 
@@ -47,73 +51,96 @@ const initial: AppState = {
 
 type Loose = Record<string, unknown>
 const isObject = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v)
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const isText = (v: unknown): v is string => typeof v === 'string'
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0
 const isFlag = (v: unknown): v is boolean => typeof v === 'boolean'
 const isResult = (v: unknown): v is QuizResult => isObject(v) && isText(v.quizId) && isCount(v.correct) && isCount(v.total) && v.total > 0 && isCount(v.at) && v.at < 8.64e15
 
-/** Keeps every sound value, and fields this version does not know. `sound` is false when something had to be replaced. */
-function clean(saved: Loose): { state: AppState; sound: boolean } {
+/** Keeps every sound value, and fields this version does not know. `sound` is false when something had to be replaced: from `spare` where there is one. */
+function clean({ stamp, ...saved }: Loose, spare: AppState = initial): { state: AppState; sound: boolean; stamp?: Stamp } {
   let sound = true
-  const take = <T,>(from: Loose, name: string, fits: (v: unknown) => v is T, otherwise: T): T => {
+  const take = <T,>(from: Loose, name: string, fits: (v: unknown) => v is T, otherwise: T, instead: T = otherwise): T => {
     const value = from[name]
     if (value === undefined) return otherwise
     if (fits(value)) return value
     sound = false
-    return otherwise
+    return instead
   }
-  const list = <T,>(name: string, fits: (v: unknown) => v is T): T[] => {
-    const all = take(saved, name, Array.isArray as (v: unknown) => v is unknown[], [])
+  const list = <T,>(name: string, fits: (v: unknown) => v is T, instead: T[]): T[] => {
+    const all = take(saved, name, Array.isArray as (v: unknown) => v is unknown[], [], instead)
     const good = all.filter(fits)
-    if (good.length < all.length) sound = false
-    return good.length < all.length ? good : (all as T[])
+    if (good.length === all.length) return all as T[]
+    sound = false
+    return [...good, ...instead.filter((x) => !good.some((y) => same(x, y)))]
   }
-  const steps = take(saved, 'lessonSteps', isObject, {})
+  const steps = take(saved, 'lessonSteps', isObject, {}, spare.lessonSteps)
   const goodSteps = Object.entries(steps).filter(([, v]) => isCount(v))
   if (goodSteps.length < Object.keys(steps).length) sound = false
-  const settings = take(saved, 'settings', isObject, {})
+  const spareSteps = goodSteps.length < Object.keys(steps).length ? spare.lessonSteps : {}
+  const settings = take(saved, 'settings', isObject, {}, { ...spare.settings })
   const state: AppState = {
     ...saved,
-    name: take(saved, 'name', isText, initial.name),
-    met: take(saved, 'met', isFlag, initial.met),
-    cameraId: take(saved, 'cameraId', isText, initial.cameraId),
-    lensId: take(saved, 'lensId', isText, initial.lensId),
-    completedLessons: list('completedLessons', isText),
-    lessonSteps: Object.fromEntries(goodSteps) as Record<string, number>,
-    seenFilms: list('seenFilms', isText),
-    lastLesson: take(saved, 'lastLesson', (v): v is AppState['lastLesson'] => v === null || (isObject(v) && isText(v.chapterId) && isText(v.lessonId)), null),
-    quizResults: list('quizResults', isResult),
-    completedMissions: list('completedMissions', isText),
+    name: take(saved, 'name', isText, initial.name, spare.name),
+    met: take(saved, 'met', isFlag, initial.met, spare.met),
+    cameraId: take(saved, 'cameraId', isText, initial.cameraId, spare.cameraId),
+    lensId: take(saved, 'lensId', isText, initial.lensId, spare.lensId),
+    completedLessons: list('completedLessons', isText, spare.completedLessons),
+    lessonSteps: { ...spareSteps, ...(Object.fromEntries(goodSteps) as Record<string, number>) },
+    seenFilms: list('seenFilms', isText, spare.seenFilms),
+    lastLesson: take(saved, 'lastLesson', (v): v is AppState['lastLesson'] => v === null || (isObject(v) && isText(v.chapterId) && isText(v.lessonId)), null, spare.lastLesson),
+    quizResults: list('quizResults', isResult, spare.quizResults),
+    completedMissions: list('completedMissions', isText, spare.completedMissions),
     settings: {
       ...settings,
-      textScale: take(settings, 'textScale', (v): v is number => typeof v === 'number' && v >= 1 && v <= 1.3, initial.settings.textScale),
-      reduceMotion: take(settings, 'reduceMotion', isFlag, initial.settings.reduceMotion),
-      mascot: take(settings, 'mascot', (v): v is AppState['settings']['mascot'] => v === 'full' || v === 'less' || v === 'off', initial.settings.mascot),
+      textScale: take(settings, 'textScale', (v): v is number => typeof v === 'number' && v >= 1 && v <= 1.3, initial.settings.textScale, spare.settings.textScale),
+      reduceMotion: take(settings, 'reduceMotion', isFlag, initial.settings.reduceMotion, spare.settings.reduceMotion),
+      mascot: take(settings, 'mascot', (v): v is AppState['settings']['mascot'] => v === 'full' || v === 'less' || v === 'off', initial.settings.mascot, spare.settings.mascot),
     },
   }
-  return { state, sound }
+  return { state, sound, stamp: isObject(stamp) && isCount(stamp.n) && isText(stamp.sum) ? { n: stamp.n, sum: stamp.sum } : undefined }
+}
+
+const isKept = (v: unknown): v is Kept => isObject(v) && clean(v).sound && ['completedLessons', 'completedMissions', 'quizResults', 'lessonSteps'].every((k) => k in v)
+/** All of it is sound, or it is not used at all. */
+function readCopy(text: string | null): Copy | undefined {
+  try {
+    const c: unknown = JSON.parse(text ?? 'null')
+    if (!isObject(c) || !isCount(c.n) || !isObject(c.state) || !isObject(c.bases) || !Array.isArray(c.gone) || !c.gone.every(isText) || !Array.isArray(c.past) || !c.past.every(isText)) return undefined
+    const states = [c.state, ...Object.values(c.bases)].map((s) => (isKept(s) ? clean(s as unknown as Loose).state : undefined))
+    if (states.some((s) => !s) || (c.kept !== undefined && !isKept(c.kept))) return undefined
+    return { n: c.n, state: states[0]!, bases: Object.fromEntries(Object.keys(c.bases).map((k, i) => [k, states[i + 1]!])), past: c.past, gone: c.gone, kept: c.kept }
+  } catch { return undefined }
 }
 
 /** False when the browser keeps nothing, as in some private windows. The app then remembers only until the tab is closed. */
 let keeps = true
 let state = initial
-let raw: string | null = null
+let kept: Kept | undefined
+/** What was read last, and what it came to. */
+let raw: string | null = null, rawCopy: string | null = null
+let copy: Copy | undefined
+let found: Found = { state: initial }
 
 /** What is saved right now. Nothing saved means a fresh start, also when it was cleared while this tab was open. */
-function read(): AppState {
-  if (!keeps) return state
-  let text: string | null
-  try { text = localStorage.getItem(KEY) } catch { keeps = false; return state }
-  if (text === raw) return state
+function read(): Found {
+  if (!keeps) return { state, kept }
+  let text: string | null, second: string | null
+  try { text = localStorage.getItem(KEY); second = localStorage.getItem(COPY) } catch { keeps = false; return { state, kept } }
+  if (text === raw && second === rawCopy) return found
   raw = text
-  if (text === null) return initial
-  let result = { state: initial, sound: false }
+  rawCopy = second
+  // Nothing saved is a choice too. The copy does not bring it back.
+  copy = text === null ? undefined : readCopy(second)
+  if (text === null) return (found = { state: initial })
+  let result: ReturnType<typeof clean> | undefined
   try {
     const saved: unknown = JSON.parse(text)
-    if (isObject(saved)) result = clean(saved)
+    if (isObject(saved)) result = clean(saved, copy?.state)
   } catch { /* Not readable at all. */ }
-  if (!result.sound) try { if (localStorage.getItem(DAMAGED) === null) localStorage.setItem(DAMAGED, text) } catch { /* No room for a copy. */ }
-  return result.state
+  if (!result?.sound) try { if (localStorage.getItem(DAMAGED) === null) localStorage.setItem(DAMAGED, text) } catch { /* No room for a copy. */ }
+  found = result ? reconcile(result.state, result.stamp, copy) : { state: copy?.state ?? initial, kept: copy?.kept }
+  return found
 }
 
 function applySettings() {
@@ -123,19 +150,22 @@ function applySettings() {
 }
 
 const listeners = new Set<() => void>()
-function show(next: AppState) {
-  if (next === state) return
-  state = next
+function show(next: Found) {
+  if (next.state === state && same(next.kept, kept)) return
+  state = next.state
+  kept = next.kept
   applySettings()
   listeners.forEach((notify) => notify())
 }
 
-state = read()
+({ state, kept } = read())
 applySettings()
+
+/** Shows what is saved. What an old tab wrote over is put right at once, so its next press is compared with this one. */
+const look = () => { const now = read(); if (now.mend) save([]); else show(now) }
 
 /** Gets what is saved now, and returns what should be different. It may run twice, so running it again must change nothing. */
 type Change = (now: AppState) => Partial<AppState>
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
  * Browsers pass a change between tabs a few milliseconds late. When two tabs save at that very moment, the later one has not seen the earlier.
@@ -151,15 +181,25 @@ function update(change: Change) {
   save([change])
 }
 
-/** Returns whether there was something to write. */
-function save(changes: Change[]): boolean {
-  const now = read(), patch = changes.reduce<Partial<AppState>>((all, change) => ({ ...all, ...change({ ...now, ...all }) }), {})
-  if (Object.entries(patch).every(([k, v]) => same(v, now[k as keyof AppState]))) { show(now); return false }
-  const next = { ...now, ...patch }
+/** Returns whether there was something to write. `drop` lets go of what was offered back. */
+function save(changes: Change[], drop = false): boolean {
+  const was = read(), now = was.state, patch = changes.reduce<Partial<AppState>>((all, change) => ({ ...all, ...change({ ...now, ...all }) }), {})
+  if (!was.mend && !(drop && was.kept) && Object.entries(patch).every(([k, v]) => same(v, now[k as keyof AppState]))) { show(was); return false }
+  const next: Found = { state: { ...now, ...patch }, kept: drop ? undefined : was.kept }
   if (keeps) try {
-    const text = JSON.stringify(next)
+    // Read back first, so the stamp is made from exactly what will be read.
+    const state = JSON.parse(JSON.stringify(next.state)) as AppState, stampNow = Math.max(Date.now(), (copy?.n ?? 0) + 1)
+    const text = JSON.stringify({ ...state, stamp: { n: stampNow, sum: sumOf(state) } satisfies Stamp })
     localStorage.setItem(KEY, text)
     raw = text
+    copy = nextCopy(stampNow, state, now, was, copy, next.kept)
+    try { rawCopy = JSON.stringify(copy); localStorage.setItem(COPY, rawCopy) } catch {
+      // No room for a second copy. One that stayed behind could bring back what was removed, so there is none.
+      copy = undefined
+      rawCopy = null
+      localStorage.removeItem(COPY)
+    }
+    found = next
   } catch {
     // Private browsing or full storage: the app keeps working for this visit.
     keeps = false
@@ -170,13 +210,14 @@ function save(changes: Change[]): boolean {
 
 // Another tab saved something, or this one was asleep and may have missed it.
 window.addEventListener('storage', (e) => {
+  if (e.key === COPY) return look()
   if (e.key !== KEY && e.key !== null) return
-  show(read())
+  look()
   fresh = e.newValue === null ? [] : recent()
   if (fresh.length && save(fresh.map((x) => x.change))) fresh.forEach((x) => x.tries++)
 })
-window.addEventListener('pageshow', () => show(read()))
-document.addEventListener('visibilitychange', () => { if (!document.hidden) show(read()) })
+window.addEventListener('pageshow', look)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) look() })
 
 /** Says what the learner saw and asked for, so the same press in two tabs never undoes itself. */
 const mark = (list: string[], id: string, on: boolean) => (list.includes(id) === on ? list : on ? [...list, id] : list.filter((x) => x !== id))
@@ -192,9 +233,14 @@ export const actions = {
   markMission: (id: string, done: boolean) => update((now) => ({ completedMissions: mark(now.completedMissions, id, done) })),
   addQuizResult: (result: QuizResult) => update((now) => ({ quizResults: now.quizResults.some((r) => same(r, result)) ? now.quizResults : [result, ...now.quizResults].slice(0, 50) })),
   setSettings: (patch: Partial<AppState['settings']>) => update((now) => ({ settings: { ...now.settings, ...patch } })),
-  /** Asked for on purpose, so the damaged copy goes too. */
+  /** What an old tab wrote over comes back, and nothing that is here now is lost. */
+  takeBack: () => { const back = kept; if (back) { save([(now) => together(now, back)], true) } },
+  leaveOut: () => { save([], true) },
+  /** Asked for on purpose, so the damaged copy and anything offered back go too. */
   resetProgress: () => {
-    update(() => ({ completedLessons: [], lessonSteps: {}, lastLesson: null, quizResults: [], completedMissions: [] }))
+    const reset: Change = () => ({ completedLessons: [], lessonSteps: {}, lastLesson: null, quizResults: [], completedMissions: [] })
+    update(reset)
+    save([reset], true)
     try { localStorage.removeItem(DAMAGED) } catch { /* Nothing was kept. */ }
   },
 }
@@ -202,6 +248,8 @@ export const actions = {
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
 export const getState = () => state
 export const useStore = () => useSyncExternalStore(subscribe, () => state)
+/** What an old tab wrote over, when it is not certain that this was a mistake. */
+export const useKept = () => useSyncExternalStore(subscribe, () => kept)
 
 export const prefersReducedMotion = () =>
   state.settings.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches

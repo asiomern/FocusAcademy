@@ -14,6 +14,7 @@ import { Focus } from '../mascot/Focus'
 import { Screen, Section } from '../ui/Layout'
 import { Photo } from '../ui/Photo'
 import { Row, Rows } from '../ui/Row'
+import { TakeBack } from '../ui/TakeBack'
 import s from './Home.module.css'
 
 let introPlayed = false
@@ -86,6 +87,7 @@ export function Home() {
             </div>
           </div>
         </section>
+        <TakeBack />
 
         <Section title="מסלול הלימוד" aside={<Link to="/course" viewTransition>לכל הפרקים</Link>}>
           <div className={s.course}>

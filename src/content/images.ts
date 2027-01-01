@@ -66,5 +66,5 @@ export const cover = (path: string): CoverId | undefined => (path in covers ? co
 
 export const images: Record<ImageId, ImageInfo> = {
   ...scenes, ...gear,
-  ...Object.fromEntries(Object.entries(covers).map(([path, c]) => [coverId(path), art(c.title, c.alt, [508], c.focus)])),
+  ...Object.fromEntries(Object.entries(covers).map(([path, c]) => [coverId(path), art(c.title, c.alt, c.widths, c.focus)])),
 }
