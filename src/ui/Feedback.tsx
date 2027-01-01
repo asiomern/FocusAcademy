@@ -18,13 +18,14 @@ function useFocus({ cue, facts, place = 'feedback' }: Cue) {
 }
 
 /** Something was done or understood. Never looks like a button: no box, no fill to press, a drawn check mark and centred words. */
-export function Success({ children, compact, ...cue }: { children: ReactNode; compact?: boolean } & Cue) {
+export function Success({ children, compact, name, ...cue }: { children: ReactNode; compact?: boolean; /** What it is about, on a line of its own across the whole panel. */ name?: string } & Cue) {
   const { here, line, focus } = useFocus(cue)
   return (
     <div className={cx(s.success, compact && s.compact, here && s.told)}>
       <svg className={s.tick} viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="18" /><path d="M12 20.5l5.5 5.5L28.5 14.5" pathLength="1" /></svg>
       <div>{here && line && <p className={s.lead}>{line}</p>}{children}</div>
       {focus}
+      {name && <p className={s.name}>{name}</p>}
     </div>
   )
 }

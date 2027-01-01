@@ -11,6 +11,7 @@ import { answered } from '../../mascot/director'
 import { actions } from '../../lib/store'
 import { ApertureRing } from '../ApertureRing'
 import { Button } from '../Button'
+import { CheckAnswer } from '../CheckAnswer'
 import { CompareFrame } from '../Compare'
 import { Segmented } from '../Controls'
 import { cx } from '../cx'
@@ -22,6 +23,7 @@ import { MissionDone } from '../MissionDone'
 import { Photo } from '../Photo'
 import { QuizView } from '../QuizView'
 import { ApertureBlades } from './ApertureBlades'
+import { ApertureLight } from './ApertureLight'
 import { CameraDisplay } from './CameraDisplay'
 import { DepthDiagram } from './DepthDiagram'
 import { LightBalance } from './LightBalance'
@@ -73,8 +75,9 @@ export function MechanismStep({ step }: { step: Of<'mechanism'> }) {
   const width = lens.focalLength / stop
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={moved}
-      stage={<ApertureBlades value={value} />} controls={ring} note={noteAt(step.notes, index)}>
+      stage={<div className={s.twoViews}><ApertureLight value={value} /><div><ApertureBlades value={value} /></div></div>} controls={ring} note={noteAt(step.notes, index)}>
       <Readout items={[{ label: 'צמצם', value: `f/${stop}` }, { label: 'קוטר הפתח', value: `כ‑${Math.round(width)} מ"מ` }, { label: 'אור', value: index ? `1/${2 ** index}` : 'הכול' }]} />
+      <p className={s.only}>{step.light}</p>
     </StepFrame>
   )
 }
@@ -172,19 +175,21 @@ function SituationDemo({ situation, start }: { situation: Situation; start: numb
   )
 }
 
-function SituationCard({ situation, shown }: { situation: Situation; /** All cards stay in the page. Focus joins only the one on screen. */ shown: boolean }) {
+/** What was chosen for one picture, and how it went. */
+export interface Choice { picked?: number; checked: boolean; misses: number }
+/** The first miss explains and offers another try. The answer is told after the second one. */
+const isTold = ({ picked, checked, misses }: Choice, { best }: Situation) => checked && (picked === best || misses > 1)
+
+function SituationCard({ situation, shown, choice, onChange }: { situation: Situation; /** All cards stay in the page. Focus joins only the one on screen. */ shown: boolean; choice: Choice; onChange: (next: Choice) => void }) {
   const { lens } = useGear()
-  const [picked, setPicked] = useState<number>()
-  const [checked, setChecked] = useState(false)
+  const { picked, checked, misses } = choice
   const option = situation.options.find((o) => o.stop === picked)
-  const [misses, setMisses] = useState(0)
   const picks = useRef<HTMLDivElement>(null)
   const right = picked === situation.best
-  // The first miss explains and offers another try. The answer is told after the second one.
-  const told = checked && (right || misses > 1)
+  const told = isTold(choice, situation)
   const best = <bdi>f/{situation.best}</bdi>
   return (
-    <div className={s.situation}>
+    <div className={s.situation} data-ask>
       <Photo image={situation.image} ratio="3 / 2" sizes="(min-width: 56rem) 40rem, 100vw" />
       <div>
         <h3>{situation.title}</h3>
@@ -193,15 +198,15 @@ function SituationCard({ situation, shown }: { situation: Situation; /** All car
         <div ref={picks} className={s.picks} role="radiogroup" aria-label={situation.question} data-checked={checked}>
           {situation.options.map((o) => (
             <label key={o.stop} data-mark={checked ? (told && o.stop === situation.best ? 'best' : o.stop === picked ? 'miss' : undefined) : undefined}>
-              <input type="radio" name={situation.title} checked={picked === o.stop} disabled={checked} onChange={() => setPicked(o.stop)} /><bdi>f/{o.stop}</bdi>
+              <input type="radio" name={situation.title} checked={picked === o.stop} disabled={checked} onChange={() => onChange({ ...choice, picked: o.stop })} /><bdi>f/{o.stop}</bdi>
             </label>
           ))}
         </div>
-        {!checked && <Button wide disabled={picked === undefined} onClick={() => { answered(right, misses); setChecked(true); if (!right) setMisses(misses + 1) }}>בדקו תשובה</Button>}
+        {!checked && <CheckAnswer picked={picked} ready={picked !== undefined} onCheck={() => { answered(right, misses); onChange({ picked, checked: true, misses: right ? misses : misses + 1 }) }}>בדקו תשובה</CheckAnswer>}
         <Result show={checked}>
           <div className={s.answer}>
             {right ? <Success cue={shown ? 'right' : undefined}>נכון, {best} הוא נקודת התחלה טובה.</Success> : (
-              <Hint cue={shown ? 'wrong' : undefined} facts={{ misses }} onRetry={told ? undefined : () => { flushSync(() => { setChecked(false); setPicked(undefined) }); bringBack(picks.current) }}>
+              <Hint cue={shown ? 'wrong' : undefined} facts={{ misses }} onRetry={told ? undefined : () => { flushSync(() => onChange({ checked: false, misses })); bringBack(picks.current) }}>
                 <p><b>מה יקרה ב‑<bdi>f/{picked}</bdi>:</b> {option?.result}</p>
                 {told && <p><b>כאן עדיף להתחיל מ‑{best}.</b></p>}
               </Hint>
@@ -220,19 +225,44 @@ function SituationCard({ situation, shown }: { situation: Situation; /** All car
   )
 }
 
-export function ChooseStep({ step }: { step: Of<'choose'> }) {
+/**
+ * One way to move at a time. During the exercise: between the pictures, and a quiet way to skip it. Once every picture was answered the lesson's own buttons come back,
+ * and the pictures wait in a row for another look.
+ * `memory` belongs to the lesson, so the answers are still here after a visit to another step.
+ */
+export function ChooseStep({ step, memory, onSolved, onSkip }: { step: Of<'choose'>; memory: Choice[]; onSolved: () => void; onSkip: () => void }) {
+  const { situations } = step
   const [at, setAt] = useState(0)
+  const [choices, setChoices] = useState(() => situations.map((_, i): Choice => memory[i] ?? { checked: false, misses: 0 }))
   const top = useRef<HTMLParagraphElement>(null)
-  usePreload(step.situations[at + 1])
+  usePreload(situations[at + 1])
   const go = (i: number) => { setAt(i); top.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }
+  const told = situations.map((x, i) => isTold(choices[i], x))
+  const all = told.every(Boolean)
+  const change = (i: number, next: Choice) => {
+    memory[i] = next
+    setChoices(choices.map((c, n) => (n === i ? next : c)))
+    if (isTold(next, situations[i]) && told.every((x, n) => x || n === i)) onSolved()
+  }
+  const last = at === situations.length - 1
+  // Pictures that were passed over wait for the end.
+  const left = last && told[at] ? told.indexOf(false) : -1
   return (
     <div className={s.wide}>
       <header><h2 tabIndex={-1} data-step-title>{step.title}</h2><p>{step.action}</p></header>
-      <p ref={top} tabIndex={-1} className={s.count}>תמונה {at + 1} מתוך {step.situations.length}</p>
+      <p ref={top} tabIndex={-1} className={s.count}>תמונה {at + 1} מתוך {situations.length}</p>
       {/* All stay mounted, so going back keeps the answers. */}
-      {step.situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} shown={i === at} /></div>)}
-      <Pager plain label="מעבר בין התמונות" back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
-        forward={at < step.situations.length - 1 && <Button variant="quiet" onClick={() => go(at + 1)}>לתמונה הבאה</Button>} />
+      {situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} shown={i === at} choice={choices[i]} onChange={(c) => change(i, c)} /></div>)}
+      {all ? (
+        <nav className={s.again} aria-label="התמונות שעברנו עליהן">
+          <p>אפשר לחזור לכל תמונה ולתשובה שלה:</p>
+          <ul>{situations.map((x, i) => <li key={x.title}><button type="button" aria-current={i === at || undefined} aria-label={`תמונה ${i + 1}: ${x.title}`} onClick={() => go(i)}><Photo image={x.image} alt="" ratio="3 / 2" sizes="10rem" /></button></li>)}</ul>
+        </nav>
+      ) : (
+        <Pager label="מעבר בין התמונות" back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
+          forward={!last ? <Button variant={told[at] ? 'primary' : 'quiet'} onClick={() => go(at + 1)}>לתמונה הבאה</Button> : left >= 0 && <Button onClick={() => go(left)}>לתמונה שעוד לא נבדקה</Button>}
+          skip={<Button variant="text" onClick={onSkip}>לדלג בינתיים</Button>} />
+      )}
       <p className={s.caption}>{step.caption}</p>
     </div>
   )
@@ -284,12 +314,12 @@ export function MissionStep({ step }: { step: Of<'mission'> }) {
   )
 }
 
-export function QuizStep({ step, onDone }: { step: Of<'quiz'>; onDone: () => void }) {
+export function QuizStep({ step, onDone, onBack }: { step: Of<'quiz'>; onDone: () => void; onBack: () => void }) {
   const quiz = quizzes.find((q) => q.id === step.quizId)!
   return (
     <div className={s.quiz}>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
-      <QuizView quiz={quiz} exit={<Button onClick={onDone}>סיום השיעור</Button>}
+      <QuizView quiz={quiz} exit={<Button onClick={onDone}>סיום השיעור</Button>} aside={<Button variant="text" onClick={onBack}>לשלב הקודם</Button>}
         onFinish={(correct) => actions.addQuizResult({ quizId: quiz.id, correct, total: quiz.questions!.length, at: Date.now() })} />
     </div>
   )

@@ -1,0 +1,13 @@
+/* `--ride` is registered in tokens.css, so it can be animated and read by every part that moves along. */
+.hint[data-hint='move'] { animation: rideBoth 2600ms ease-in-out; }
+.hint[data-hint='move'][data-way='left'] { --far: -1.9rem; animation-name: ride; }
+.hint[data-hint='move'][data-way='right'] { --far: 1.9rem; animation-name: ride; }
+@keyframes ride { 0%, 12%, 50%, 62%, 100% { --ride: 0rem; } 28%, 36%, 78%, 86% { --ride: var(--far); } }
+@keyframes rideBoth { 0%, 8%, 50%, 92%, 100% { --ride: 0rem; } 24%, 32% { --ride: -1.9rem; } 68%, 76% { --ride: 1.9rem; } }
+
+/* The handle: two small arrows inside a circle say which way it goes, also when nothing moves */
+.grip { display: block; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--copper); box-shadow: 0 0 0 4px rgb(219 162 116 / 0.2), 0 1px 5px rgb(0 0 0 / 0.5); transition: box-shadow var(--mid), scale var(--fast); }
+.grip::before, .grip::after { content: ''; position: absolute; top: 50%; width: 0.4rem; height: 0.4rem; border: solid var(--on-copper); border-width: 0 0 2px 2px; }
+.grip::before { left: 0.5rem; transform: translateY(-50%) rotate(45deg); }
+.grip::after { right: 0.5rem; transform: translateY(-50%) rotate(225deg); }
+.hint[data-hint] .grip { box-shadow: 0 0 0 7px rgb(219 162 116 / 0.3), 0 0 1.4rem 0.35rem rgb(235 184 141 / 0.55); }

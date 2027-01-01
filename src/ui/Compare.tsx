@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import type { CompareSide } from '../content/types'
 import type { ImageId } from '../content/images'
+import { cx } from './cx'
+import { useDragHint } from './DragHint'
 import { Photo } from './Photo'
 import s from './Compare.module.css'
 
@@ -13,16 +15,17 @@ export const Compare = ({ image, before, after }: { image: ImageId; before: Comp
 /** Any two pictures of the same scene with a divider to drag. A native range input keeps it usable by keyboard and screen readers. */
 export function CompareFrame({ before, after, beforeLabel, afterLabel, onUse }: { before: ReactNode; after: ReactNode; beforeLabel: string; afterLabel: string; onUse?: () => void }) {
   const [at, setAt] = useState(50)
+  const hint = useDragHint('compare', 'both')
   return (
-    <div className={s.compare} dir="ltr">
+    <div ref={hint.ref} {...hint.root} className={cx(s.compare, hint.className)} dir="ltr">
       {after}
-      <div className={s.before} style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}>
+      <div className={s.before} style={{ clipPath: `inset(0 calc(${100 - at}% - var(--ride)) 0 0)` }}>
         {before}
       </div>
       <span className={s.labelBefore} data-hidden={at < 24} dir="rtl">{beforeLabel}</span>
       <span className={s.labelAfter} data-hidden={at > 70} dir="rtl">{afterLabel}</span>
       <div className={s.divider} style={{ left: `${at}%` }} aria-hidden><i /></div>
-      <input type="range" min={0} max={100} value={at} onChange={(e) => { setAt(Number(e.target.value)); onUse?.() }}
+      <input type="range" min={0} max={100} value={at} onPointerDown={hint.use} onChange={(e) => { hint.use(); setAt(Number(e.target.value)); onUse?.() }}
         aria-label={`השוואה בין ${beforeLabel} לבין ${afterLabel}`} />
     </div>
   )

@@ -10,7 +10,7 @@
 /** Something that happened in the app. `idle` and `waiting` come from the director's own clocks. */
 export type EventId =
   | 'meet' | 'home' | 'opening' | 'goal' | 'goals' | 'right' | 'wrong' | 'waiting' | 'idle' | 'quiz' | 'score'
-  | 'shoot' | 'lesson-done' | 'left' | 'achievement' | 'loading'
+  | 'shoot' | 'recap' | 'lesson-done' | 'left' | 'achievement' | 'loading'
 /** Where he stands. Only one place is alive at a time: the one with the highest `rank`, and among equals the newest. */
 export type PlaceId = 'meet' | 'home' | 'opening' | 'step' | 'feedback' | 'score' | 'missions' | 'end' | 'chapter'
 
@@ -76,6 +76,8 @@ export const acts = {
   tip: { clip: 'tip', kind: 'reaction', on: 'goals', priority: 10 },
   thinking: { clip: 'thinking', kind: 'reaction', on: 'waiting', priority: 5, rest: 60_000, lines: ['לוקחים את הזמן.', 'אין שום לחץ.', 'גם אני חושב.'] },
   yawn: { clip: 'yawn', kind: 'reaction', on: 'idle', priority: 5, rest: 300_000, lines: ['עדיין איתי?', 'אני כאן, בלי לחץ.'] },
+
+  recap: { clip: 'tip', kind: 'reaction', on: 'recap', priority: 10, lines: ['זה כבר אצלנו.', 'שווה לקחת מכאן.'] },
 
   // The explanation itself opens with a cheer or a gentle word, so the plain reactions add nothing. In a panel a line becomes its first words.
   correct: { clip: 'correct', kind: 'reaction', on: 'right', priority: 10 },

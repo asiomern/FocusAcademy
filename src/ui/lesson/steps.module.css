@@ -1,6 +1,11 @@
 .fill { width: 100%; height: 100%; }
 .scene { width: 100%; aspect-ratio: 4 / 3; max-height: 60svh; border-radius: var(--r-photo); }
 .rounded { border-radius: var(--r-photo); }
+/* The light from the side, and the same opening from the front */
+.twoViews { display: grid; gap: var(--s-2); }
+.twoViews > div { width: min(100%, 10.5rem); margin: -0.25rem auto; }
+.only { padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--line); color: var(--ink-2); font-size: var(--t-s); }
+@media (min-width: 56rem) { .twoViews > div { width: min(100%, 17rem); } }
 .small { margin-bottom: var(--s-2); color: var(--ink-2); font-size: var(--t-s); }
 .outcomes { display: grid; gap: var(--s-2); font-size: 1.1875rem; }
 .outcomes li { padding-inline-start: var(--s-4); border-inline-start: 2px solid var(--copper); }
@@ -42,6 +47,13 @@
 .picks[data-checked='true'] label { cursor: default; }
 .picks[data-checked='true'] label[data-mark='best'] { border-color: var(--focus-ok); background: rgb(134 199 150 / 0.14); }
 .picks[data-checked='true'] label[data-mark='miss'] { border-color: var(--miss); background: rgb(229 143 123 / 0.12); }
+/* After the exercise: another look at any picture */
+.again { margin-top: var(--s-6); }
+.again p { margin-bottom: var(--s-2); color: var(--ink-2); font-size: var(--t-s); }
+.again ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); max-width: 30rem; }
+.again button { display: block; width: 100%; min-height: var(--tap); overflow: hidden; border: 2px solid transparent; border-radius: var(--r-photo); opacity: 0.7; transition: opacity var(--fast), border-color var(--fast); }
+.again button[aria-current] { border-color: var(--copper); opacity: 1; }
+.again img { width: 100%; height: 100%; object-fit: cover; }
 .answer { display: grid; gap: var(--s-3); }
 .answer b, .adjust b { font-weight: 500; }
 .verdict { display: flex; gap: var(--s-2); }

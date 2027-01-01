@@ -1,6 +1,7 @@
 .count { margin-bottom: var(--s-3); color: var(--ink-2); }
 .question { margin-top: var(--s-6); animation: enter var(--mid) var(--ease); }
-@keyframes enter { from { opacity: 0; transform: translateX(-1.5rem); } }
+/* Never farther than the margin of the page, or it would be loose sideways for a moment */
+@keyframes enter { from { opacity: 0; transform: translateX(-1.25rem); } }
 .question h2 { font-size: var(--t-xl); }
 .question h2:focus, .score h2:focus { outline: none; }
 /* Beside the iris on a phone, with the words below them both */

@@ -24,6 +24,7 @@ const older = option('older') ?? '', WK = { WK: '1' }, focus = (tag, w, h, scale
 const jobs = [
   ['storage', 'storage', [older]], ['copies', 'copies', []], ...[['course', []], ['course-320', [320, 640, 1.3]], ['course-820', [820, 1106]], ['course-1440', [1440, 900]], ['course-wk', [], WK]].flatMap(([n, size, env]) => [[n, 'course', size, { ...env, ONLY: 'structure' }], [n + '-more', 'course', size, { ...env, ONLY: 'structure', NOT: '1' }]]),
   ['hello', 'hello', []], ['micro', 'micro', []], ['micro-wk', 'micro', [], WK], ['fix', 'fix', []], ['feel', 'feel', ['-']], ['feel-wk', 'feel', ['-'], WK], ['net', 'net', [shots]],
+  ['learn', 'learn', []], ['learn-320', 'learn', [320, 640, 1.3]], ['learn-820', 'learn', [820, 1106]], ['learn-1280', 'learn', [1280, 720]], ['learn-wk', 'learn', [], WK],
   ['visual', 'visual', ['chrome']], ['visual-320', 'visual', ['chrome', 320, 640, 1.3]], ['visual-820', 'visual', ['chrome', 820, 1106]], ['visual-1440', 'visual', ['chrome', 1440, 900]], ['visual-wide', 'visual', ['chrome', 844, 390]], ['visual-wk', 'visual', ['webkit']],
   ...['1/4', '2/4', '3/4', '4/4'].flatMap((PART, i) => [[`fit-${i + 1}`, 'fit', ['chrome'], { PART }], [`fit-wk-${i + 1}`, 'fit', ['webkit'], { PART }]]), ['fit-insets-1', 'fit', ['chrome', 'insets'], { PART: '1/4' }], ['fit-insets-2', 'fit', ['chrome', 'insets'], { PART: '2/4' }],
   ['states', 'dyn', ['chrome', 390, 664]], ['states-wk', 'dyn', ['webkit', 375, 553]], ['strip', 'strip', [shots]], ['ring', 'ring', [shots]],

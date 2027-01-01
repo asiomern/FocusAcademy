@@ -1,4 +1,5 @@
 import type { Step } from '../types'
+import { recaps } from './recaps'
 
 /**
  * The four beginner lessons. Rules: one idea per step, no numbers, no term before the idea it names,
@@ -46,14 +47,14 @@ export const howAPhotoForms: Step[] = [
     help: { visual: { type: 'exposed', level: 3 }, text: 'כך זה נראה כשמגזימים עוד יותר. איזו תמונה הכי קרובה למראה הזה?' },
   },
   {
-    type: 'remember', message: 'תמונה היא אור שהחיישן קלט.', visual: { type: 'journey', part: 2 },
+    type: 'remember', message: 'תמונה היא אור שהחיישן קלט.', cards: recaps.howAPhotoForms,
     next: 'זה כל הסיפור, ועליו נבנה את השאר. אז איך קובעים כמה אור ייכנס? נגלה בשיעור הבא.',
   },
 ]
 
 export const opening: Step[] = [
   {
-    type: 'check', recall: true, question: 'צילמנו, והתמונה יצאה שחורה לגמרי. מה הסיבה הסבירה?', answer: 2, visual: { type: 'exposed', level: -9 },
+    type: 'check', recall: recaps.howAPhotoForms, question: 'צילמנו, והתמונה יצאה שחורה לגמרי. מה הסיבה הסבירה?', answer: 2, visual: { type: 'exposed', level: -9 },
     options: [
       { text: 'האריה זז', why: 'אם האריה היה זז, עדיין היינו רואים משהו. כאן לא רואים כלום.' },
       { text: 'היה יותר מדי אור', why: 'יותר מדי אור עושה את התמונה לבנה, לא שחורה.' },
@@ -92,14 +93,14 @@ export const opening: Step[] = [
     right: 'הצלת אותה{name}! הקטנת את הפתח, ונכנס פחות אור.', still: { dark: 'כבר קרוב. עכשיו נכנס מעט מדי אור, אז נפתח קצת.', bright: 'עדיין נכנס יותר מדי אור. מה צריך לעשות לפתח?' },
   },
   {
-    type: 'remember', message: 'צמצם הוא גודל הפתח.', visual: { type: 'opening', size: 3 },
+    type: 'remember', message: 'צמצם הוא גודל הפתח.', cards: recaps.opening,
     next: 'זו הדרך הראשונה לשלוט באור. בשיעור הבא הפתח לא ישתנה בכלל, ובכל זאת ייכנס יותר אור. איך?',
   },
 ]
 
 export const time: Step[] = [
   {
-    type: 'check', recall: true, question: 'נכנסנו לחדר חשוך. מה נעשה לצמצם כדי שהתמונה לא תצא כהה?', answer: 1,
+    type: 'check', recall: recaps.opening, question: 'נכנסנו לחדר חשוך. מה נעשה לצמצם כדי שהתמונה לא תצא כהה?', answer: 1,
     options: [
       { text: 'נקטין אותו', why: 'בחדר חשוך יש מעט אור, ופתח קטן ייתן לעוד פחות ממנו להיכנס.' },
       { text: 'נגדיל אותו' },
@@ -137,14 +138,14 @@ export const time: Step[] = [
     right: 'מעולה{name}! הארכת את הזמן, והחיישן אסף יותר אור.', still: { dark: 'עדיין חסר אור. התריס צריך להיות פתוח יותר זמן, או פחות?', bright: 'כבר קרוב. עכשיו הצטבר יותר מדי אור, אז נקצר קצת.' },
   },
   {
-    type: 'remember', message: 'מהירות תריס היא כמה זמן נכנס אור.', visual: { type: 'time', length: 3 },
+    type: 'remember', message: 'מהירות תריס היא כמה זמן נכנס אור.', cards: recaps.time,
     next: 'יש לך כבר שתי דרכים לשלוט באור. קל להתבלבל ביניהן, אז בשיעור הבא נעשה סדר.',
   },
 ]
 
 export const openingOrTime: Step[] = [
   {
-    type: 'check', recall: true, question: 'התריס נפתח ונסגר מהר מאוד. איזו תמונה תצא?', answer: 1, visual: { type: 'time', length: 0 },
+    type: 'check', recall: recaps.time, question: 'התריס נפתח ונסגר מהר מאוד. איזו תמונה תצא?', answer: 1, visual: { type: 'time', length: 0 },
     options: [
       { text: 'הראשונה', picture: { type: 'exposed', level: 2 }, why: 'כדי לקבל תמונה כל כך בהירה, התריס צריך להישאר פתוח הרבה זמן.' },
       { text: 'השנייה', picture: { type: 'exposed', level: -2 } },
@@ -188,7 +189,7 @@ export const openingOrTime: Step[] = [
     wrongDial: 'הפעם זז הפתח, וזה הצמצם. מהירות תריס היא הזמן. החזרתי את הפתח למקומו, וננסה שוב.',
   },
   {
-    type: 'remember', message: 'צמצם הוא כמה גדול. תריס הוא כמה זמן.', visual: { type: 'opening', size: 3 },
+    type: 'remember', message: 'צמצם הוא כמה גדול. תריס הוא כמה זמן.', cards: recaps.openingOrTime,
     next: 'עברנו דרך יפה{name}. עכשיו נראה מה נשאר איתנו: שש שאלות קצרות, וההסברים מחכים בסוף.',
   },
   { type: 'quiz', title: 'בודקים את הבסיס', quizId: 'basics-quiz' },

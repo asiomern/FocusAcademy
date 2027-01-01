@@ -5,6 +5,7 @@ import { findLesson } from '../lib/course'
 import { Focus } from '../mascot/Focus'
 import { useExpect } from '../mascot/director'
 import { Button } from './Button'
+import { useReveal } from './CheckAnswer'
 import { cx } from './cx'
 import { Icon } from './Icon'
 import { Iris } from './Iris'
@@ -15,7 +16,7 @@ import { Options } from './Options'
 import s from './QuizView.module.css'
 
 /** One question per step. Answers and explanations appear only at the end. */
-export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (correct: number) => void; exit?: ReactNode }) {
+export function QuizView({ quiz, onFinish, exit, aside }: { quiz: Quiz; onFinish: (correct: number) => void; exit?: ReactNode; /** Another way out, offered quietly with the results. During the questions only the questions can be moved between. */ aside?: ReactNode }) {
   const questions = quiz.questions!
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<(number | undefined)[]>([])
@@ -27,6 +28,7 @@ export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (corr
   const passed = quiz.gate ? correct >= quiz.gate.pass : correct / questions.length >= 0.7
   useExpect(...(step >= questions.length - 2 ? (['quiz', 'score'] as const) : []))
 
+  const forward = useReveal(answers, answers[step] !== undefined)
   useEffect(() => {
     if (first.current) { first.current = false; return }
     heading.current?.focus({ preventScroll: true })
@@ -76,14 +78,14 @@ export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (corr
           })}
         </ol>
         <Pager label="סיום המבחן" plain forward={exit ?? <Button to="/practice/quizzes">חזרה למבחנים</Button>}
-          back={<Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>} />
+          back={<Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>} skip={aside} />
       </div>
     )
   }
 
   const q = questions[step]
   return (
-    <div>
+    <div data-ask>
       <p className={s.count}>שאלה {step + 1} מתוך {questions.length}</p>
       <Meter done={step} total={questions.length} label="התקדמות במבחן" />
       <div key={q.id} className={s.question}>
@@ -92,8 +94,8 @@ export function QuizView({ quiz, onFinish, exit }: { quiz: Quiz; onFinish: (corr
         <Options name={q.id} labelledBy="question" options={q.options} pictures={q.pictures} value={answers[step]}
           onChange={(i) => setAnswers((all) => { const copy = [...all]; copy[step] = i; return copy })} />
       </div>
-      <Pager label="מעבר בין השאלות" plain forward={<Button onClick={next} disabled={answers[step] === undefined}>{step === questions.length - 1 ? 'לתוצאות' : 'לשאלה הבאה'}</Button>}
-        back={step > 0 && <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button>} />
+      <div ref={forward}><Pager label="מעבר בין השאלות" plain forward={<Button onClick={next} disabled={answers[step] === undefined}>{step === questions.length - 1 ? 'לתוצאות' : 'לשאלה הבאה'}</Button>}
+        back={step > 0 && <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button>} /></div>
     </div>
   )
 }

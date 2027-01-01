@@ -59,7 +59,7 @@ export interface GuidePart { title: string; views: GuideView[] }
 export type Step =
   | { type: 'intro'; title: string; lead: string; outcomes: string[]; caption: string }
   | (Hands & { type: 'explore'; caption: string; goals: { text: string; min?: number; max?: number }[] })
-  | (Hands & { type: 'mechanism'; caption: string })
+  | (Hands & { type: 'mechanism'; caption: string; /** What the drawing of the light shows, and what it does not. */ light: string })
   | (Hands & { /** Here `from` in the notes is the depth of field in centimetres. */ type: 'depth'; caption: string; distances: number[] })
   | { type: 'shutter'; title: string; action: string; start: number; speeds: { parts: number; note: string }[]; principle: string; caption: string }
   | (Omit<Hands, 'notes'> & { type: 'light'; caption: string; scenes: { label: string; light: number; why: string }[]; results: { tooBright: string; verySlow: string; slow: string; fine: string; fast: string } })
@@ -73,6 +73,9 @@ export type Step =
 export type Tone = 'dark' | 'right' | 'bright'
 export type Dial = 'light' | 'opening' | 'time'
 
+/** One idea of a lesson as a picture and a sentence. See lessons/recaps.ts. */
+export interface RecapCard { name: string; /** *Stars* mark what to remember. */ text: string; /** One picture, or two side by side. */ visuals: QuestionVisual[] }
+
 /** Building blocks of the short beginner lessons: one idea per step, a question soon after every idea. */
 export type MicroStep =
   | { type: 'cap'; title: string; action: string; on: string; off: string; principle: string; caption: string }
@@ -80,10 +83,10 @@ export type MicroStep =
   | { type: 'expose'; title: string; action: string; dials: Dial[]; start: Partial<Record<Dial, number>>; goals: { text: string; tone: Tone; opening?: 'big' | 'small' }[]; notes: Record<Tone, string>; principle: string; caption: string }
   | { type: 'hold'; title: string; action: string; goals: { text: string; tone: Tone }[]; notes: Record<Tone, string>; principle: string; caption: string }
   | { type: 'fix'; title: string; action: string; dials: Dial[]; start: Partial<Record<Dial, number>>; use: Dial; right: string; still: Record<'dark' | 'bright', string>; wrongDial?: string }
-  | { /** `right` opens with a short cheer that ends in "!". */ type: 'check'; recall?: boolean; question: string; visual?: QuestionVisual; options: { text: string; picture?: QuestionVisual; why?: string }[]; answer: number; right: string; help?: { visual: QuestionVisual; text: string } }
-  | { type: 'match'; recall?: boolean; title: string; action: string; choices: string[]; items: { text?: string; picture?: QuestionVisual; answer: number; why: string }[]; right: string }
+  | { /** `right` opens with a short cheer that ends in "!". */ type: 'check'; /** The cards of the lesson before. */ recall?: RecapCard[]; question: string; visual?: QuestionVisual; options: { text: string; picture?: QuestionVisual; why?: string }[]; answer: number; right: string; help?: { visual: QuestionVisual; text: string } }
+  | { type: 'match'; recall?: RecapCard[]; title: string; action: string; choices: string[]; items: { text?: string; picture?: QuestionVisual; answer: number; why: string }[]; right: string }
   | { type: 'order'; title: string; action: string; items: string[]; answer: number[]; right: string; wrong: string }
-  | { type: 'remember'; message: string; visual?: QuestionVisual; next: string }
+  | { type: 'remember'; message: string; cards: RecapCard[]; next: string }
 
 /** What greets the learner before a lesson: a photo and a few lines that raise a question. No two are built alike. */
 export interface Opening {

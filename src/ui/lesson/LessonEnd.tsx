@@ -15,9 +15,9 @@ export function LessonEnd({ lessonRef }: { lessonRef: LessonRef }) {
   const planned = following || lesson.extra ? undefined : nextOnPath(lessonRef)
   return (
     <div className={s.end}>
-      <Success place="end" cue="lesson-done" facts={{ course }}>
+      <Success place="end" cue="lesson-done" facts={{ course }} name={lesson.title}>
         <h2 tabIndex={-1} data-step-title>{done === total && !lesson.extra ? 'הפרק כולו מאחוריך.' : 'עוד שיעור מאחוריך.'}</h2>
-        <p>השלמת את „{lesson.title}”.</p>
+        <p>השלמת את השיעור</p>
       </Success>
       {lesson.extra ? <p className={s.next}><small>שיעור העמקה</small>מעבר לשיעורי הפרק „{chapter.title}”</p> : <div className={s.progress}>
         <Iris ratio={done / total} size={72} label={`${done} מתוך ${total} שיעורים בפרק הושלמו`} />

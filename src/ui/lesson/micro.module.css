@@ -18,8 +18,9 @@
 .recall { margin-bottom: var(--s-2); color: var(--copper-strong); }
 .action { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--t-m); }
 .visual { max-width: 26rem; margin-top: var(--s-4); }
+/* Under the reminder there is less room for the picture of the question */
+.low { --shape: 5 / 2; }
 .act { display: flex; margin-top: var(--s-5); }
-.act:empty { display: none; }
 .question [aria-live]:not(:empty) { margin-top: var(--s-5); }
 .help { margin-top: var(--s-4); }
 .plain { min-width: 0; padding: 0; border: 0; }
@@ -40,7 +41,7 @@
 .order button[aria-pressed='true'] { border-color: var(--copper); background: rgb(219 162 116 / 0.12); }
 .order button[aria-pressed='true'] b { border-color: var(--copper); background: var(--copper); color: var(--on-copper); }
 
-.remember { display: grid; gap: var(--s-6); max-width: var(--measure); animation: enter var(--mid) var(--ease); }
-.remember h2 { font-size: var(--t-2xl); font-weight: 300; line-height: 1.15; }
-.remember h2 + p { margin-top: var(--s-4); color: var(--ink-2); font-size: 1.1875rem; line-height: 1.6; }
+.remember { display: grid; gap: calc(var(--s-4) - min(var(--snug), 1.5rem) / 4); max-width: var(--measure); animation: enter var(--mid) var(--ease); }
+.remember h2 { font-size: var(--t-xl); font-weight: 400; line-height: 1.2; }
+.remember > p { color: var(--ink-2); font-size: var(--t-m); line-height: 1.5; }
 .press > * { width: 100%; }

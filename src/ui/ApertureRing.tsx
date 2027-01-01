@@ -1,4 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { cx } from './cx'
+import { useDragHint } from './DragHint'
 import s from './ApertureRing.module.css'
 
 const STEP = 21 // degrees of barrel between two full stops
@@ -8,17 +10,21 @@ interface Props {
   /** Position along `stops`; fractions are between two stops. */
   value: number
   onChange: (value: number) => void
+  /** Turning by itself right now, so it is not the moment to show how. */
+  busy?: boolean
 }
 
 /** The engraved aperture ring of a lens, seen from the side. Drag it, or use the arrow keys. */
-export function ApertureRing({ stops, value, onChange }: Props) {
+export function ApertureRing({ stops, value, onChange, busy }: Props) {
   const drag = useRef<{ x: number; value: number; width: number; moved: boolean } | null>(null)
   const [dragging, setDragging] = useState(false)
   const max = stops.length - 1
+  const hint = useDragHint('ring', value <= 0 ? 'right' : value >= max ? 'left' : 'both', busy)
   const clamp = (n: number) => Math.min(max, Math.max(0, n))
   const nearest = stops[Math.round(clamp(value))]
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
+    hint.use()
     e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = { x: e.clientX, value, width: e.currentTarget.clientWidth, moved: false }
     setDragging(true)
@@ -51,6 +57,7 @@ export function ApertureRing({ stops, value, onChange }: Props) {
     const next = { ArrowUp: at + 1, ArrowRight: at + 1, ArrowDown: at - 1, ArrowLeft: at - 1, Home: 0, End: max }[e.key]
     if (next === undefined) return
     e.preventDefault()
+    hint.use()
     onChange(clamp(next))
   }
   const place = (index: number) => {
@@ -65,7 +72,7 @@ export function ApertureRing({ stops, value, onChange }: Props) {
 
   return (
     <div
-      className={s.ring} dir="ltr" role="slider" tabIndex={0} data-dragging={dragging}
+      ref={hint.ref} {...hint.root} className={cx(s.ring, hint.className)} dir="ltr" role="slider" tabIndex={0} data-dragging={dragging}
       aria-label="טבעת צמצם" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-valuetext={`f/${nearest}`}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel} onKeyDown={key}
     >
@@ -76,6 +83,7 @@ export function ApertureRing({ stops, value, onChange }: Props) {
         {stops.map((stop, i) => <span key={stop} data-active={Math.round(value) === i} style={place(i)}>{stop}</span>)}
       </div>
       <div className={s.index} aria-hidden />
+      <b className={cx(s.touch, hint.grip)} aria-hidden />
     </div>
   )
 }

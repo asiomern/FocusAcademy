@@ -64,7 +64,7 @@ export function Home() {
         </div>
         <div className={s.ring}>
           <p id="ring-hint">מה יקרה לרקע אם נסובב את הטבעת?</p>
-          <ApertureRing stops={lens.stops} value={ring.value} onChange={ring.take} />
+          <ApertureRing stops={lens.stops} value={ring.value} onChange={ring.take} busy={ring.running} />
         </div>
       </section>
 

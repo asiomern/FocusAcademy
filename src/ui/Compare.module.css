@@ -1,10 +1,11 @@
 .compare { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-photo); }
 .before { position: absolute; inset: 0; }
-.divider { position: absolute; inset-block: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.divider { position: absolute; inset-block: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; translate: var(--ride); }
 .divider i {
   position: absolute; top: 50%; left: 50%; width: 2.75rem; height: 2.75rem; translate: -50% -50%;
-  border: 2px solid var(--ink); border-radius: 50%; background: rgb(18 19 20 / 0.55);
+  border: 2px solid var(--copper-strong); border-radius: 50%; background: rgb(18 19 20 / 0.55); box-shadow: 0 0 0 4px rgb(219 162 116 / 0.2); transition: box-shadow var(--mid);
 }
+.compare[data-hint] .divider i { box-shadow: 0 0 0 7px rgb(219 162 116 / 0.3), 0 0 1.4rem 0.35rem rgb(235 184 141 / 0.55); }
 .divider i::before, .divider i::after {
   content: ''; position: absolute; top: 50%; width: 0.5rem; height: 0.5rem;
   border: solid var(--ink); border-width: 0 0 2px 2px;

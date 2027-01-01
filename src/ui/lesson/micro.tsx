@@ -1,15 +1,17 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
-import type { Dial, Step, Tone } from '../../content/types'
+import type { Dial, RecapCard, Step, Tone } from '../../content/types'
 import { DIAL_MAX, levelOf, toneName, toneOf, type Dials } from '../../lib/exposure'
 import { bringBack } from '../../lib/scroll'
 import { answered } from '../../mascot/director'
 import { Button } from '../Button'
+import { CheckAnswer } from '../CheckAnswer'
 import { Segmented, Slide } from '../Controls'
 import { cx } from '../cx'
 import { Hint, Note, Result, Success } from '../Feedback'
 import { Options } from '../Options'
 import { QuestionVisual } from './QuestionVisual'
+import { RecapCards, RecapPeek } from './Recap'
 import { StepFrame } from './StepFrame'
 import { REST, Task, useGoals } from './Task'
 import { Exposed, Journey, Opening, Shutter } from './Visuals'
@@ -57,7 +59,7 @@ const DIALS: Record<Dial, { label: string; low: string; high: string }> = {
 const Shot = ({ level }: { level: number }) => <div className={s.photo}><Exposed level={level} /><ToneTag tone={toneOf(level)} /></div>
 
 /** The parts of the camera that change the photo, and a slider for each. The step decides when the photo itself follows. */
-function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void) {
+function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void, check?: boolean) {
   const [values, setValues] = useState(start)
   const level = levelOf(values)
   const mechanisms = dials.filter((d) => d !== 'light')
@@ -67,7 +69,7 @@ function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void) {
     parts: mechanisms.length > 0 && (
       <div className={cx(s.parts, mechanisms.length > 1 && s.two)}>{mechanisms.map((d) => <div key={d}>{d === 'opening' ? <Opening size={values.opening!} /> : <Shutter length={values.time!} />}</div>)}</div>
     ),
-    controls: <div className={cx(s.dials, dials.length > 1 && s.two)}>{dials.map((d) => <Slide key={d} {...DIALS[d]} max={DIAL_MAX} value={values[d]!} onChange={(v) => move({ ...values, [d]: v })} />)}</div>,
+    controls: <div className={cx(s.dials, dials.length > 1 && s.two)}>{dials.map((d) => <Slide key={d} {...DIALS[d]} check={check} max={DIAL_MAX} value={values[d]!} onChange={(v) => move({ ...values, [d]: v })} />)}</div>,
   }
 }
 
@@ -129,7 +131,7 @@ export function FixStep({ step, onSolved }: Props<'fix'>) {
   const [misses, setMisses] = useState(0)
   const judge = (ok: boolean) => { answered(ok, misses); if (!ok) setMisses(misses + 1) }
   const controls = useRef<HTMLFieldSetElement>(null)
-  const dials = useDials(step.dials, step.start, () => setResult(undefined))
+  const dials = useDials(step.dials, step.start, () => setResult(undefined), true)
   const moved = step.dials.some((d) => dials.values[d] !== taken[d])
   const check = () => {
     const other = step.dials.find((d) => d !== step.use && dials.values[d] !== step.start[d])
@@ -153,7 +155,7 @@ export function FixStep({ step, onSolved }: Props<'fix'>) {
 
 /** Openers for a first miss. From the second one the panel opens with its own encouragement. The step picks one, so the same line does not come back every time. */
 const GENTLE = ['לא בדיוק, וזה בסדר.', 'רגע, ננסה להסתכל על זה אחרת.', 'עוד לא, ובשביל זה מנסים.']
-const Recall = () => <p className={s.recall} data-beside>רגע לפני שממשיכים: מה נשאר איתנו מהשיעור הקודם?</p>
+const Recall = ({ cards }: { cards: RecapCard[] }) => <><p className={s.recall} data-beside>רגע לפני שממשיכים: מה נשאר איתנו מהשיעור הקודם?</p><RecapPeek cards={cards} /></>
 
 /** A wrong answer gets a reason, another picture and another try. The answer itself is told after the second miss. */
 export function CheckStep({ step, onSolved }: Props<'check'>) {
@@ -166,13 +168,13 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
   const wrong = checked && !ok
   const check = () => { answered(ok, misses); setChecked(true); if (ok) onSolved(); else { setMisses(misses + 1); if (misses) onSolved() } }
   return (
-    <div className={s.question}>
-      {step.recall && <Recall />}
+    <div className={s.question} data-ask>
+      {step.recall && <Recall cards={step.recall} />}
       <h2 id={id} tabIndex={-1} data-step-title>{step.question}</h2>
-      {step.visual && <div className={s.visual}><QuestionVisual visual={step.visual} /></div>}
+      {step.visual && <div className={cx(s.visual, step.recall && s.low)}><QuestionVisual visual={step.visual} /></div>}
       <div ref={answers}><Options name={id} labelledBy={id} options={step.options.map((o) => o.text)} pictures={step.options.map((o) => o.picture)} value={picked} onChange={setPicked} disabled={checked}
         marks={checked ? step.options.map((_, i) => (i === picked ? (ok ? 'ok' : 'miss') : undefined)) : undefined} /></div>
-      {!checked && <div className={s.act}><Button wide onClick={check} disabled={picked === undefined}>לבדוק את התשובה</Button></div>}
+      {!checked && <CheckAnswer className={s.act} picked={picked} ready={picked !== undefined} onCheck={check} />}
       <Result show={checked}>
         {ok ? <Success cue="right">{step.right}</Success> : (
           <>
@@ -202,8 +204,8 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
     bringBack(list.current!.children[wrong] as HTMLElement)
   }
   return (
-    <div className={s.question}>
-      {step.recall && <Recall />}
+    <div className={s.question} data-ask>
+      {step.recall && <Recall cards={step.recall} />}
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
       <p className={s.action}>{step.action}</p>
       <ul ref={list} className={cx(s.items, step.items.some((x) => x.picture) && s.pictures)}>
@@ -219,9 +221,7 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
       <Result show={checked}>
         {all ? <Success cue="right">{step.right}</Success> : <Hint cue="wrong" facts={{ misses }} onRetry={retry}><p>{right.some(Boolean) ? 'חלק כבר במקום, וזה נשאר. את השאר ננסה שוב, אחרי מבט בהסבר.' : 'עוד לא, ובשביל זה מנסים. מציצים בהסבר, וננסה שוב.'}</p></Hint>}
       </Result>
-      <div className={s.act}>
-        {!checked && <Button wide disabled={picks.includes(-1)} onClick={() => { answered(all, misses); setChecked(true); if (all) onSolved(); else setMisses(misses + 1) }}>לבדוק את התשובה</Button>}
-      </div>
+      {!checked && <CheckAnswer className={s.act} picked={picks} ready={!picks.includes(-1)} onCheck={() => { answered(all, misses); setChecked(true); if (all) onSolved(); else setMisses(misses + 1) }} />}
     </div>
   )
 }
@@ -233,7 +233,7 @@ export function OrderStep({ step, onSolved }: Props<'order'>) {
   const list = useRef<HTMLDivElement>(null)
   const full = order.length === step.items.length
   return (
-    <div className={s.question}>
+    <div className={s.question} data-ask>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
       <p className={s.action}>{step.action}</p>
       <div ref={list} className={s.order}>
@@ -246,20 +246,15 @@ export function OrderStep({ step, onSolved }: Props<'order'>) {
         {result ? <Success cue="right">{step.right}</Success>
           : <><Hint cue="wrong" facts={{ misses }} onRetry={() => { flushSync(() => { setOrder([]); setResult(undefined) }); bringBack(list.current) }}><p>{step.wrong}</p></Hint><div className={s.visual}><Journey part={0} /></div></>}
       </Result>
-      <div className={s.act}>
-        {result === undefined && <Button wide disabled={!full} onClick={() => { const ok = order.every((x, i) => x === step.answer[i]); answered(ok, misses); setResult(ok); if (ok) onSolved(); else setMisses(misses + 1) }}>לבדוק את התשובה</Button>}
-      </div>
+      {result === undefined && <CheckAnswer className={s.act} picked={order} ready={full} onCheck={() => { const ok = order.every((x, i) => x === step.answer[i]); answered(ok, misses); setResult(ok); if (ok) onSolved(); else setMisses(misses + 1) }} />}
     </div>
   )
 }
 
 export const RememberStep = ({ step }: { step: Extract<Step, { type: 'remember' }> }) => (
   <div className={s.remember}>
-    {step.visual && <QuestionVisual visual={step.visual} />}
-    <div>
-      <p className={s.recall}>מה לוקחים מכאן</p>
-      <h2 tabIndex={-1} data-step-title>{step.message}</h2>
-      <p>{step.next}</p>
-    </div>
+    <h2 tabIndex={-1} data-step-title>{step.message}</h2>
+    <RecapCards cards={step.cards} />
+    <p>{step.next}</p>
   </div>
 )
