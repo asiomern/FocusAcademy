@@ -1,5 +1,6 @@
 import type { ImageId } from '../images'
 import type { GuidePart, Marker, Step } from '../types'
+import { recaps } from './recaps'
 import { shutterFor } from '../../lib/optics'
 
 /**
@@ -208,4 +209,9 @@ export const apertureLesson: Step[] = [
     caption: 'התמונות שלכם הן המבחן האמיתי. הטשטוש בהן ייראה אחרת מההדמיה, כי הוא תלוי במרחק, ברקע ובעדשה.',
   },
   { type: 'quiz', title: 'מה נשאר אתכם?', quizId: 'aperture-quiz' },
+  // After the quiz: the pictures would answer it, and the places that learners have saved stay where they were.
+  {
+    type: 'remember', message: 'הצמצם משנה את האור וגם את הרקע.', cards: recaps.aperture,
+    next: 'שווה לנסות שוב במצלמה: אותו מצולם פעם בפתח גדול ופעם בפתח קטן, ולראות מה קרה לרקע.',
+  },
 ]

@@ -15,11 +15,15 @@ import { QuestionVisual } from './lesson/QuestionVisual'
 import { Options } from './Options'
 import s from './QuizView.module.css'
 
+/** Where the learner is in a quiz. Kept by the lesson, so a look at the step before loses nothing. */
+export interface QuizPlace { step: number; answers: (number | undefined)[] }
+
 /** One question per step. Answers and explanations appear only at the end. */
-export function QuizView({ quiz, onFinish, exit, aside }: { quiz: Quiz; onFinish: (correct: number) => void; exit?: ReactNode; /** Another way out, offered quietly with the results. During the questions only the questions can be moved between. */ aside?: ReactNode }) {
+export function QuizView({ quiz, onFinish, exit, onBack, place }: { quiz: Quiz; onFinish: (correct: number) => void; exit?: ReactNode; /** To the step before, in a lesson. It takes the place of "the question before" in the first question, so there is still one pair of buttons. */ onBack?: () => void; place?: QuizPlace }) {
   const questions = quiz.questions!
-  const [step, setStep] = useState(0)
-  const [answers, setAnswers] = useState<(number | undefined)[]>([])
+  const [step, setStep] = useState(place?.step ?? 0)
+  const [answers, setAnswers] = useState<(number | undefined)[]>(place?.answers ?? [])
+  useEffect(() => { if (place) Object.assign(place, { step, answers }) }, [place, step, answers])
   const heading = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
   const finished = step === questions.length
@@ -78,7 +82,7 @@ export function QuizView({ quiz, onFinish, exit, aside }: { quiz: Quiz; onFinish
           })}
         </ol>
         <Pager label="סיום המבחן" plain forward={exit ?? <Button to="/practice/quizzes">חזרה למבחנים</Button>}
-          back={<Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>} skip={aside} />
+          back={<Button variant="quiet" icon="reset" onClick={() => { setAnswers([]); setStep(0) }}>לנסות שוב</Button>} skip={onBack && <Button variant="text" onClick={onBack}>לשלב הקודם</Button>} />
       </div>
     )
   }
@@ -95,7 +99,7 @@ export function QuizView({ quiz, onFinish, exit, aside }: { quiz: Quiz; onFinish
           onChange={(i) => setAnswers((all) => { const copy = [...all]; copy[step] = i; return copy })} />
       </div>
       <div ref={forward}><Pager label="מעבר בין השאלות" plain forward={<Button onClick={next} disabled={answers[step] === undefined}>{step === questions.length - 1 ? 'לתוצאות' : 'לשאלה הבאה'}</Button>}
-        back={step > 0 && <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button>} /></div>
+        back={step > 0 ? <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button> : onBack && <Button variant="quiet" onClick={onBack}>לשלב הקודם</Button>} /></div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { nextCopy, reconcile, sumOf, together, type Copy, type Found, type Kept, type Stamp } from './safety'
+import { nextCopy, reconcile, sumOf, together, type Copy, type Found, type Kept, type Seen, type Stamp } from './safety'
 
 /**
  * Everything the app remembers, kept in this browser only.
@@ -55,6 +55,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const isText = (v: unknown): v is string => typeof v === 'string'
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0
 const isFlag = (v: unknown): v is boolean => typeof v === 'boolean'
+const isSeen = (v: unknown): v is Seen => isObject(v) && Object.values(v).every(isCount)
 const isResult = (v: unknown): v is QuizResult => isObject(v) && isText(v.quizId) && isCount(v.correct) && isCount(v.total) && v.total > 0 && isCount(v.at) && v.at < 8.64e15
 
 /** Keeps every sound value, and fields this version does not know. `sound` is false when something had to be replaced: from `spare` where there is one. */
@@ -98,7 +99,7 @@ function clean({ stamp, ...saved }: Loose, spare: AppState = initial): { state: 
       mascot: take(settings, 'mascot', (v): v is AppState['settings']['mascot'] => v === 'full' || v === 'less' || v === 'off', initial.settings.mascot, spare.settings.mascot),
     },
   }
-  return { state, sound, stamp: isObject(stamp) && isCount(stamp.n) && isText(stamp.sum) ? { n: stamp.n, sum: stamp.sum } : undefined }
+  return { state, sound, stamp: isObject(stamp) && isCount(stamp.n) && isText(stamp.sum) ? { n: stamp.n, sum: stamp.sum, ...(isText(stamp.by) && isSeen(stamp.seen) && { by: stamp.by, seen: stamp.seen }) } : undefined }
 }
 
 const isKept = (v: unknown): v is Kept => isObject(v) && clean(v).sound && ['completedLessons', 'completedMissions', 'quizResults', 'lessonSteps'].every((k) => k in v)
@@ -109,7 +110,7 @@ function readCopy(text: string | null): Copy | undefined {
     if (!isObject(c) || !isCount(c.n) || !isObject(c.state) || !isObject(c.bases) || !Array.isArray(c.gone) || !c.gone.every(isText) || !Array.isArray(c.past) || !c.past.every(isText)) return undefined
     const states = [c.state, ...Object.values(c.bases)].map((s) => (isKept(s) ? clean(s as unknown as Loose).state : undefined))
     if (states.some((s) => !s) || (c.kept !== undefined && !isKept(c.kept))) return undefined
-    return { n: c.n, state: states[0]!, bases: Object.fromEntries(Object.keys(c.bases).map((k, i) => [k, states[i + 1]!])), past: c.past, gone: c.gone, kept: c.kept }
+    return { n: c.n, state: states[0]!, bases: Object.fromEntries(Object.keys(c.bases).map((k, i) => [k, states[i + 1]!])), past: c.past, gone: c.gone, kept: c.kept, seen: isSeen(c.seen) ? c.seen : undefined }
   } catch { return undefined }
 }
 
@@ -121,6 +122,15 @@ let kept: Kept | undefined
 let raw: string | null = null, rawCopy: string | null = null
 let copy: Copy | undefined
 let found: Found = { state: initial }
+/** The stamp on what is saved, when it was made by this version and not passed on by an old tab. */
+let signed: Stamp | undefined
+/** This tab, how many changes were made in it, and the last change of every tab that it has heard of. */
+const me = `t${Math.random().toString(36).slice(2, 10)}`
+let count = 0
+let known: Seen = {}
+/** What was done here a short while ago. See `missing`. */
+let fresh: { change: Change; n: number; at: number; tries: number }[] = []
+const hear = (seen: Seen = {}) => { for (const [tab, n] of Object.entries(seen)) known[tab] = Math.max(known[tab] ?? 0, n) }
 
 /** What is saved right now. Nothing saved means a fresh start, also when it was cleared while this tab was open. */
 function read(): Found {
@@ -132,14 +142,18 @@ function read(): Found {
   rawCopy = second
   // Nothing saved is a choice too. The copy does not bring it back.
   copy = text === null ? undefined : readCopy(second)
-  if (text === null) return (found = { state: initial })
+  signed = undefined
+  hear(copy?.seen)
+  if (text === null) { fresh = []; return (found = { state: initial }) }
   let result: ReturnType<typeof clean> | undefined
   try {
     const saved: unknown = JSON.parse(text)
     if (isObject(saved)) result = clean(saved, copy?.state)
   } catch { /* Not readable at all. */ }
   if (!result?.sound) try { if (localStorage.getItem(DAMAGED) === null) localStorage.setItem(DAMAGED, text) } catch { /* No room for a copy. */ }
-  found = result ? reconcile(result.state, result.stamp, copy) : { state: copy?.state ?? initial, kept: copy?.kept }
+  hear(result?.stamp?.seen)
+  found = result ? reconcile(result.state, result.stamp, copy, Date.now()) : { state: copy?.state ?? initial, kept: copy?.kept }
+  if (!found.old) signed = result?.stamp
   return found
 }
 
@@ -162,37 +176,57 @@ function show(next: Found) {
 applySettings()
 
 /** Shows what is saved. What an old tab wrote over is put right at once, so its next press is compared with this one. */
-const look = () => { const now = read(); if (now.mend) save([]); else show(now) }
+const look = () => { const now = read(); if (now.mend || missing().length) save([]); else show(now) }
 
 /** Gets what is saved now, and returns what should be different. It may run twice, so running it again must change nothing. */
 type Change = (now: AppState) => Partial<AppState>
 
 /**
- * Browsers pass a change between tabs a few milliseconds late. When two tabs save at that very moment, the later one has not seen the earlier.
- * So a change is remembered for an instant, and made again if another tab has just written without it. Two tries are enough, and keep two tabs from arguing.
+ * Browsers pass a change between tabs a moment late, and on a busy computer after seconds. When two tabs save at that moment, the later one has not
+ * seen the earlier, and writes without it. So every save says which changes it has counted in, and a tab that finds its own missing makes it again.
+ * A change that was counted in is left alone: if it is not there now, it was removed on purpose.
  */
+const LATE = 30_000
+/** For a save that does not say what it counted in, from the version before this one. Only the time can tell there. */
 const INSTANT = 300
-let fresh: { change: Change; at: number; tries: number }[] = []
-const recent = () => fresh.filter((x) => performance.now() - x.at < INSTANT && x.tries < 2)
+
+/** What was done in this tab and is not counted in what was read last. */
+function missing() {
+  if (!keeps || raw === null) return []
+  const now = performance.now(), seen = signed?.seen
+  return fresh.filter((x) => now - x.at < LATE && x.tries < 50 && (seen ? (seen[me] ?? 0) < x.n : now - x.at < INSTANT))
+}
 
 /** The only way to save. */
 function update(change: Change) {
-  fresh = [...recent(), { change, at: performance.now(), tries: 0 }]
+  // First, so that what was cleared in the meantime is left behind.
+  read()
+  fresh = [...fresh, { change, n: ++count, at: performance.now(), tries: 0 }].slice(-50)
   save([change])
 }
 
-/** Returns whether there was something to write. `drop` lets go of what was offered back. */
-function save(changes: Change[], drop = false): boolean {
-  const was = read(), now = was.state, patch = changes.reduce<Partial<AppState>>((all, change) => ({ ...all, ...change({ ...now, ...all }) }), {})
-  if (!was.mend && !(drop && was.kept) && Object.entries(patch).every(([k, v]) => same(v, now[k as keyof AppState]))) { show(was); return false }
+/** What is missing goes first, in the order it was done. `drop` lets go of what was offered back. */
+function save(asked: Change[], drop = false) {
+  const was = read(), now = was.state, lost = missing().filter((x) => !asked.includes(x.change))
+  const patch = [...lost.map((x) => x.change), ...asked].reduce<Partial<AppState>>((all, change) => ({ ...all, ...change({ ...now, ...all }) }), {})
+  // What is missing is always written, also when nothing looks different: a third tab may still be passing on what it was before.
+  if (!was.mend && !lost.length && !(drop && was.kept) && Object.entries(patch).every(([k, v]) => same(v, now[k as keyof AppState]))) {
+    // It is there already. Nothing is left to remember, so it cannot come back after another tab has changed it.
+    fresh = fresh.filter((x) => !asked.includes(x.change))
+    return show(was)
+  }
+  lost.forEach((x) => x.tries++)
   const next: Found = { state: { ...now, ...patch }, kept: drop ? undefined : was.kept }
   if (keeps) try {
     // Read back first, so the stamp is made from exactly what will be read.
     const state = JSON.parse(JSON.stringify(next.state)) as AppState, stampNow = Math.max(Date.now(), (copy?.n ?? 0) + 1)
-    const text = JSON.stringify({ ...state, stamp: { n: stampNow, sum: sumOf(state) } satisfies Stamp })
+    // Exactly what the state this starts from has counted in, and this tab. Of an old tab it is not known, so all that was heard of.
+    const { [me]: _, ...others } = signed?.seen ?? known, seen: Seen = { ...Object.fromEntries(Object.entries(others).slice(-30)), [me]: count }
+    const stamp: Stamp = { n: stampNow, sum: sumOf(state), by: me, seen }, text = JSON.stringify({ ...state, stamp })
     localStorage.setItem(KEY, text)
     raw = text
-    copy = nextCopy(stampNow, state, now, was, copy, next.kept)
+    signed = stamp
+    copy = { ...nextCopy(stampNow, state, now, was, copy, next.kept), seen }
     try { rawCopy = JSON.stringify(copy); localStorage.setItem(COPY, rawCopy) } catch {
       // No room for a second copy. One that stayed behind could bring back what was removed, so there is none.
       copy = undefined
@@ -205,16 +239,11 @@ function save(changes: Change[], drop = false): boolean {
     keeps = false
   }
   show(next)
-  return true
 }
 
 // Another tab saved something, or this one was asleep and may have missed it.
 window.addEventListener('storage', (e) => {
-  if (e.key === COPY) return look()
-  if (e.key !== KEY && e.key !== null) return
-  look()
-  fresh = e.newValue === null ? [] : recent()
-  if (fresh.length && save(fresh.map((x) => x.change))) fresh.forEach((x) => x.tries++)
+  if (e.key === KEY || e.key === COPY || e.key === null) look()
 })
 window.addEventListener('pageshow', look)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) look() })

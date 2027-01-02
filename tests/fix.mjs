@@ -28,13 +28,13 @@ const T = {
     await p.getByRole('heading', { name: '2 מתוך 5 נכונות' }).waitFor(); const li = p.locator('ol > li'); const n = await li.count(); let full = n === 5
     for (let k = 0; k < n; k++) { const x = li.nth(k), t = await x.innerText(); full &&= (await x.locator('[role=img], img').count()) > 0 && /הבחירה שלך:/.test(t) && /התשובה הנכונה:/.test(t) && /לנסות במצלמה/.test(t) }
     ok('summary: picture, choice, answer, explanation for all five', full); await p.waitForTimeout(600); if (shots) await p.screenshot({ path: `${shots}-qr.png`, fullPage: true })
-    await p.getByRole('button', { name: 'סיום השיעור' }).click(); await p.getByText('מעבר לשיעורי הפרק').waitFor(); await p.getByRole('link', { name: 'חזרה למסלול הלימוד' }).click(); await p.goto(U + 'course/aperture'); await p.locator('main li a', { hasText: 'צמצם ועומק שדה' }).getByText('הושלם').waitFor(); ok('lesson completes', true); ok('quiz: no errors', !p.errs.length, p.errs.join('|'))
+    await p.getByRole('button', { name: 'לסיכום השיעור' }).click(); await p.waitForURL(/step=11/); await p.getByRole('button', { name: 'סיום השיעור' }).click(); await p.getByText('מעבר לשיעורי הפרק').waitFor(); await p.getByRole('link', { name: 'חזרה למסלול הלימוד' }).click(); await p.goto(U + 'course/aperture'); await p.locator('main li a', { hasText: 'צמצם ועומק שדה' }).getByText('הושלם').waitFor(); ok('lesson completes', true); ok('quiz: no errors', !p.errs.length, p.errs.join('|'))
     await p.goto(U + 'practice/quizzes'); await p.getByText('מבחן לדוגמה').click(); for (let k = 0; k < 3; k++) { await p.locator('main label').first().click(); await p.getByRole('button', { name: /לשאלה הבאה|לתוצאות/ }).click() } await p.getByText('התשובה הנכונה:').first().waitFor(); ok('sample quiz still works', !p.errs.length, p.errs.join('|').slice(0,600))
   },
   async guide() {
     const p = await open(); await p.goto(L + 8); const go = () => p.getByRole('button', { name: 'עשיתי, מה עכשיו?' }).click(), shot = async (n) => { await p.waitForTimeout(700); if (shots) await p.screenshot({ path: `${shots}-g${n}.png`, fullPage: true }) }
     await go(); await shot(1); await go(); await p.getByRole('radio', { name: 'במסך' }).check(); await shot(2); await go(); await go(); await p.getByRole('radio', { name: 'אחרי' }).check(); await shot(3); ok('guide', !p.errs.length, p.errs.join('|'))
-    if (W < 800) for (const n of [5, 6, 7, 8, 9, 10]) { await p.goto(L + n); await p.waitForTimeout(400); const o = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (o > 0) ok('overflow step ' + n, false, o) }
+    if (W < 800) for (const n of [5, 6, 7, 8, 9, 10, 11]) { await p.goto(L + n); await p.waitForTimeout(400); const o = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (o > 0) ok('overflow step ' + n, false, o) }
   },
 }
 await Promise.all(Object.entries(T).map(([n, f]) => f().catch((e) => ok(n, false, String(e).slice(0, 500)))))

@@ -11,11 +11,14 @@ import type { AppState } from './store'
  * - Removed here on purpose: an old tab cannot bring it back.
  * Nothing in this file reads or writes the browser.
  */
-export interface Stamp { n: number; sum: string }
+/** `by` is the tab that saved, and `seen` the last change of each tab that is counted in. Missing in what the versions before this one saved. */
+export interface Stamp { n: number; sum: string; by?: string; seen?: Seen }
+export type Seen = Record<string, number>
 export type Kept = Pick<AppState, 'completedLessons' | 'completedMissions' | 'quizResults' | 'lessonSteps'>
 export interface Copy {
   n: number
   state: AppState
+  seen?: Seen
   /** What an old tab is known to remember, by the stamp it carries. '' is a tab from before there were stamps. */
   bases: Record<string, AppState>
   /** The stamps just before this one. Seen again, they come from an old tab. */
@@ -64,14 +67,18 @@ function settle(wrote: object, knew: object | undefined, had: object): Record<st
 export const stampId = (s: Stamp) => `${s.n}.${s.sum}`
 /** Two tabs of this version may pass each other by this much. Anything older was remembered by an old tab. */
 const PASSING = 2000
+/** A save and its copy travel between tabs one after the other, and can cross those of another tab. What is this new was not written by an old tab. */
+const CROSSING = 10_000
 
 /** What is really there, from what is saved and the copy. */
-export function reconcile(wrote: AppState, stamp: Stamp | undefined, copy: Copy | undefined): Found {
+export function reconcile(wrote: AppState, stamp: Stamp | undefined, copy: Copy | undefined, clock: number): Found {
   const ours = stamp !== undefined && stamp.sum === sumOf(wrote)
   const by = stamp ? String(stamp.n) : ''
   const old = ours ? undefined : { by, state: wrote }
   if (!copy) return { state: wrote, old }
-  const behind = !stamp || stamp.n < (ours ? copy.n - PASSING : copy.n) || copy.past.includes(stampId(stamp))
+  // A tab that finds its own change missing makes it again by itself, so nothing has to be guessed here.
+  const crossing = ours && stamp.seen !== undefined && clock - stamp.n < CROSSING
+  const behind = !stamp || (!crossing && (stamp.n < (ours ? copy.n - PASSING : copy.n) || copy.past.includes(stampId(stamp))))
   // Our own save, or an old tab that started from the latest one and so knew everything.
   if (!behind) return { state: wrote, old, kept: copy.kept }
 

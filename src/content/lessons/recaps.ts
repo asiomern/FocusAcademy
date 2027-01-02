@@ -1,7 +1,7 @@
 import type { RecapCard } from '../types'
 
 /**
- * What every short lesson leaves behind, as picture cards. Shown at its end, and again at the start of the next one.
+ * What every lesson leaves behind, as picture cards. Every lesson ends with them, also one that has a quiz. A short lesson shows them again at the start of the next one.
  * The words repeat what the lesson itself has already said. Nothing new is taught here. *Stars* mark the ideas to remember.
  * `name` must not give away the question that opens the next lesson. `text` may: there it opens only when it is asked for.
  */
@@ -25,5 +25,10 @@ export const recaps = {
     { name: 'צמצם', text: 'גודל הפתח. כמו *כמה רחב* הזרם בברז.', visuals: [{ type: 'opening', size: 3 }] },
     { name: 'מהירות תריס', text: 'כמה זמן נכנס אור. כמו *כמה זמן* הברז פתוח.', visuals: [{ type: 'time', length: 3 }] },
     { name: 'שניהם יחד', text: 'פתח גדול לזמן קצר ופתח קטן לזמן ארוך יכולים לאסוף *אותה כמות אור*.', visuals: [{ type: 'opening', size: 4 }, { type: 'opening', size: 0 }] },
+  ],
+  aperture: [
+    { name: 'המספר', text: '*מספר f קטן* הוא פתח גדול. *מספר f גדול* הוא פתח קטן.', visuals: [{ type: 'opening', size: 4 }, { type: 'opening', size: 0 }] },
+    { name: 'הרקע', text: 'פתח גדול נותן *רקע רך*. פתח קטן נותן *רקע חד*.', visuals: [{ type: 'scene', position: 0, alt: '' }] },
+    { name: 'הזמן', text: 'פתח קטן צריך *זמן ארוך יותר* כדי לאסוף אותה כמות אור.', visuals: [{ type: 'time', length: 4 }] },
   ],
 } satisfies Record<string, RecapCard[]>

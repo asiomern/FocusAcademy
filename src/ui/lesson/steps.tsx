@@ -21,7 +21,7 @@ import { Icon } from '../Icon'
 import { Pager } from '../Pager'
 import { MissionDone } from '../MissionDone'
 import { Photo } from '../Photo'
-import { QuizView } from '../QuizView'
+import { QuizView, type QuizPlace } from '../QuizView'
 import { ApertureBlades } from './ApertureBlades'
 import { ApertureLight } from './ApertureLight'
 import { CameraDisplay } from './CameraDisplay'
@@ -230,7 +230,7 @@ function SituationCard({ situation, shown, choice, onChange }: { situation: Situ
  * and the pictures wait in a row for another look.
  * `memory` belongs to the lesson, so the answers are still here after a visit to another step.
  */
-export function ChooseStep({ step, memory, onSolved, onSkip }: { step: Of<'choose'>; memory: Choice[]; onSolved: () => void; onSkip: () => void }) {
+export function ChooseStep({ step, memory, onSolved, onSkip, onBack }: { step: Of<'choose'>; memory: Choice[]; onSolved: () => void; onSkip: () => void; onBack?: () => void }) {
   const { situations } = step
   const [at, setAt] = useState(0)
   const [choices, setChoices] = useState(() => situations.map((_, i): Choice => memory[i] ?? { checked: false, misses: 0 }))
@@ -259,7 +259,7 @@ export function ChooseStep({ step, memory, onSolved, onSkip }: { step: Of<'choos
           <ul>{situations.map((x, i) => <li key={x.title}><button type="button" aria-current={i === at || undefined} aria-label={`תמונה ${i + 1}: ${x.title}`} onClick={() => go(i)}><Photo image={x.image} alt="" ratio="3 / 2" sizes="10rem" /></button></li>)}</ul>
         </nav>
       ) : (
-        <Pager label="מעבר בין התמונות" back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button>}
+        <Pager label="מעבר בין התמונות" back={at > 0 ? <Button variant="quiet" onClick={() => go(at - 1)}>לתמונה הקודמת</Button> : onBack && <Button variant="quiet" onClick={onBack}>לשלב הקודם</Button>}
           forward={!last ? <Button variant={told[at] ? 'primary' : 'quiet'} onClick={() => go(at + 1)}>לתמונה הבאה</Button> : left >= 0 && <Button onClick={() => go(left)}>לתמונה שעוד לא נבדקה</Button>}
           skip={<Button variant="text" onClick={onSkip}>לדלג בינתיים</Button>} />
       )}
@@ -314,12 +314,12 @@ export function MissionStep({ step }: { step: Of<'mission'> }) {
   )
 }
 
-export function QuizStep({ step, onDone, onBack }: { step: Of<'quiz'>; onDone: () => void; onBack: () => void }) {
+export function QuizStep({ step, last, place, onDone, onBack }: { step: Of<'quiz'>; last: boolean; place: QuizPlace; onDone: () => void; onBack?: () => void }) {
   const quiz = quizzes.find((q) => q.id === step.quizId)!
   return (
     <div className={s.quiz}>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
-      <QuizView quiz={quiz} exit={<Button onClick={onDone}>סיום השיעור</Button>} aside={<Button variant="text" onClick={onBack}>לשלב הקודם</Button>}
+      <QuizView quiz={quiz} place={place} onBack={onBack} exit={<Button onClick={onDone}>{last ? 'סיום השיעור' : 'לסיכום השיעור'}</Button>}
         onFinish={(correct) => actions.addQuizResult({ quizId: quiz.id, correct, total: quiz.questions!.length, at: Date.now() })} />
     </div>
   )
