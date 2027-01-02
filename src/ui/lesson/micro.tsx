@@ -61,7 +61,7 @@ const DIALS: Record<Dial, { label: string; low: string; high: string }> = {
 const Shot = ({ level }: { level: number }) => <div className={s.photo}><Exposed level={level} /><ToneTag tone={toneOf(level)} /></div>
 
 /** The parts of the camera that change the photo, and a slider for each. The step decides when the photo itself follows. */
-function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void, check?: boolean) {
+function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void, locked?: boolean) {
   const [values, setValues] = useRemembered('dials', start)
   const level = levelOf(values)
   const mechanisms = dials.filter((d) => d !== 'light')
@@ -71,7 +71,7 @@ function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void, c
     parts: mechanisms.length > 0 && (
       <div className={cx(s.parts, mechanisms.length > 1 && s.two)}>{mechanisms.map((d) => <div key={d}>{d === 'opening' ? <Opening size={values.opening!} /> : <Shutter length={values.time!} />}</div>)}</div>
     ),
-    controls: <div className={cx(s.dials, dials.length > 1 && s.two)}>{dials.map((d) => <Slide key={d} {...DIALS[d]} check={check} max={DIAL_MAX} value={values[d]!} onChange={(v) => move({ ...values, [d]: v })} />)}</div>,
+    controls: <div className={cx(s.dials, dials.length > 1 && s.two)}>{dials.map((d) => <Slide key={d} {...DIALS[d]} locked={locked} max={DIAL_MAX} value={values[d]!} onChange={(v) => move({ ...values, [d]: v })} />)}</div>,
   }
 }
 
@@ -134,7 +134,7 @@ export function FixStep({ step, onSolved }: Props<'fix'>) {
   const [misses, setMisses] = useRemembered('misses', 0)
   const judge = (ok: boolean) => { answered(ok, misses); if (!ok) setMisses(misses + 1) }
   const controls = useRef<HTMLFieldSetElement>(null)
-  const dials = useDials(step.dials, step.start, () => setResult(undefined), true)
+  const dials = useDials(step.dials, step.start, () => setResult(undefined), result === 'right')
   const moved = step.dials.some((d) => dials.values[d] !== taken[d])
   const check = () => {
     const other = step.dials.find((d) => d !== step.use && dials.values[d] !== step.start[d])

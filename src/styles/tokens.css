@@ -4,12 +4,6 @@
   inherits: true;
   initial-value: 0;
 }
-/* How far a handle has moved while it shows that it can be dragged. See ui/DragHint.ts. */
-@property --ride {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
 
 :root {
   /* Surfaces: soft black, charcoal, graphite */

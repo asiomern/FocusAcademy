@@ -26,6 +26,7 @@ const jobs = [
   ['hello', 'hello', []], ['micro', 'micro', []], ['micro-wk', 'micro', [], WK], ['fix', 'fix', []], ['feel', 'feel', ['-']], ['feel-wk', 'feel', ['-'], WK], ['net', 'net', [shots]],
   ['learn', 'learn', []], ['learn-320', 'learn', [320, 640, 1.3]], ['learn-820', 'learn', [820, 1106]], ['learn-1280', 'learn', [1280, 720]], ['learn-wk', 'learn', [], WK],
   ...[['', []], ['-320', [320, 640, 1.3]], ['-1280', [1280, 720]], ['-calm', [], { CALM: '1' }], ['-wk', [], WK]].flatMap(([n, size, env]) => ['entrance,home,quick,goals,reset,end', 'play,answers,pictures,quiz,weight'].map((ONLY, i) => [`again${n}-${i + 1}`, 'again', size, { ...env, ONLY }])),
+  ['sway', 'sway', []], ['sway-320', 'sway', [320, 640, 1.3]], ['sway-1280', 'sway', [1280, 720]], ['sway-calm', 'sway', [], { CALM: '1' }], ['sway-wk', 'sway', [], WK],
   ['visual', 'visual', ['chrome']], ['visual-320', 'visual', ['chrome', 320, 640, 1.3]], ['visual-820', 'visual', ['chrome', 820, 1106]], ['visual-1440', 'visual', ['chrome', 1440, 900]], ['visual-wide', 'visual', ['chrome', 844, 390]], ['visual-wk', 'visual', ['webkit']],
   ...['1/4', '2/4', '3/4', '4/4'].flatMap((PART, i) => [[`fit-${i + 1}`, 'fit', ['chrome'], { PART }], [`fit-wk-${i + 1}`, 'fit', ['webkit'], { PART }]]), ['fit-insets-1', 'fit', ['chrome', 'insets'], { PART: '1/4' }], ['fit-insets-2', 'fit', ['chrome', 'insets'], { PART: '2/4' }],
   ['states', 'dyn', ['chrome', 390, 664]], ['states-wk', 'dyn', ['webkit', 375, 553]], ['strip', 'strip', [shots]], ['ring', 'ring', [shots]],

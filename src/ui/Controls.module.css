@@ -32,9 +32,9 @@
 .rail input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--grip); height: 100%; }
 .rail input::-moz-range-thumb { width: var(--grip); height: 100%; border: 0; }
 .line { position: absolute; top: calc(50% - 2px); inset-inline: 0.5rem; height: 4px; border-radius: 2px; background: var(--control-line); overflow: hidden; }
-/* Filled up to the middle of the handle, also while it rides */
-.line::before { content: ''; position: absolute; inset-block: 0; right: 0; width: calc(var(--half) - 0.5rem + var(--at) * (100% + 1rem - var(--grip)) - var(--ride)); background: var(--copper); }
-.rail .knob { position: absolute; top: 50%; right: calc(var(--half) + var(--at) * (100% - var(--grip))); translate: calc(50% + var(--ride)) -50%; transition: right var(--fast), box-shadow var(--mid), scale var(--fast); }
+/* Filled up to the middle of the handle */
+.line::before { content: ''; position: absolute; inset-block: 0; right: 0; width: calc(var(--half) - 0.5rem + var(--at) * (100% + 1rem - var(--grip))); background: var(--copper); }
+.rail .knob { position: absolute; top: 50%; right: calc(var(--half) + var(--at) * (100% - var(--grip))); translate: 50% -50%; transition: right var(--fast), box-shadow var(--mid), scale var(--fast); }
 .rail input:active ~ .knob { scale: 1.12; }
 .rail input:focus-visible ~ .knob { outline: 2px solid var(--copper-strong); outline-offset: 6px; }
 .rail input:disabled { cursor: default; }

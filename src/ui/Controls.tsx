@@ -23,15 +23,15 @@ export function Segmented<T extends string | number>({ label, options, value, on
 
 /**
  * A plain slider with words at its ends, for ideas that have no numbers yet. In Hebrew the low end is on the right.
- * The native input does the work and lies invisible over the drawn handle. `check`: in a question the handle does not show a direction, which could pass for a hint.
+ * The native input does the work and lies invisible over the drawn handle. `locked`: it was answered, so there is nothing left to drag.
  */
-export function Slide({ label, low, high, value, max, onChange, check }: { label: string; low: string; high: string; value: number; max: number; onChange: (value: number) => void; check?: boolean }) {
-  const hint = useDragHint(value === 0 ? 'left' : value === max ? 'right' : 'both', check)
+export function Slide({ label, low, high, value, max, onChange, locked }: { label: string; low: string; high: string; value: number; max: number; onChange: (value: number) => void; locked?: boolean }) {
+  const hint = useDragHint(locked)
   return (
     <label className={s.slide}>
       <span>{label}</span>
-      <span ref={hint.ref} className={cx(s.rail, hint.className)} {...hint.root} style={{ '--at': value / max } as CSSProperties}>
-        <input type="range" min={0} max={max} step={1} value={value} onChange={(e) => { hint.moved(); onChange(Number(e.target.value)) }} aria-valuetext={value === 0 ? low : value === max ? high : `${value + 1} מתוך ${max + 1}`} />
+      <span className={s.rail} {...hint.root} style={{ '--at': value / max } as CSSProperties}>
+        <input type="range" min={0} max={max} step={1} value={value} onPointerDown={hint.touch} onChange={(e) => { hint.touch(); onChange(Number(e.target.value)) }} aria-valuetext={value === 0 ? low : value === max ? high : `${value + 1} מתוך ${max + 1}`} />
         <i className={s.line} aria-hidden /><b className={cx(s.knob, hint.grip)} aria-hidden />
       </span>
       <span className={s.ends} aria-hidden><span>{low}</span><span>{high}</span></span>
