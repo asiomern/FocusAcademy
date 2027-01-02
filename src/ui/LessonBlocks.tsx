@@ -1,6 +1,7 @@
 import type { Block } from '../content/types'
 import { ApertureLab } from './ApertureLab'
 import { Compare } from './Compare'
+import { Entry } from './Entry'
 import { Photo } from './Photo'
 import { VideoFrame } from './VideoFrame'
 import s from './LessonBlocks.module.css'
@@ -17,5 +18,5 @@ function LessonBlock({ block }: { block: Block }) {
 }
 
 export const LessonBlocks = ({ blocks }: { blocks: Block[] }) => (
-  <div className={s.blocks}>{blocks.map((block, i) => <LessonBlock key={i} block={block} />)}</div>
+  <div className={s.blocks}>{blocks.map((block, i) => <Entry key={i} name={i}><LessonBlock block={block} /></Entry>)}</div>
 )

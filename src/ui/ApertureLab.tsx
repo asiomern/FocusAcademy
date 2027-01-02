@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { useGear } from '../lib/course'
 import { ApertureRing } from './ApertureRing'
 import { DepthScene } from './DepthScene'
+import { useRemembered } from './Entry'
 import s from './ApertureLab.module.css'
 
 /** Photo plus aperture ring: the small demo shared by the sample lesson and the practice area. */
 export function ApertureLab() {
   const { lens } = useGear()
-  const [value, setValue] = useState(0)
+  const [value, setValue] = useRemembered('ring', 0)
   const stop = lens.stops[Math.round(value)]
   return (
     <div className={s.lab}>

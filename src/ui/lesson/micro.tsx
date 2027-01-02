@@ -8,6 +8,7 @@ import { Button } from '../Button'
 import { CheckAnswer } from '../CheckAnswer'
 import { Segmented, Slide } from '../Controls'
 import { cx } from '../cx'
+import { useRemembered } from '../Entry'
 import { Hint, Note, Result, Success } from '../Feedback'
 import { Options } from '../Options'
 import { QuestionVisual } from './QuestionVisual'
@@ -22,19 +23,20 @@ type Props<T extends Step['type']> = { step: Extract<Step, { type: T }>; onSolve
 const ToneTag = ({ tone }: { tone: Tone }) => <p className={s.tone} data-tone={tone}>{toneName[tone]}</p>
 
 export function CapStep({ step, onSolved }: Props<'cap'>) {
-  const [on, setOn] = useState(true)
-  const [tried, setTried] = useState(false)
+  const [on, setOn] = useRemembered('cap', true)
+  const [tried, setTried] = useRemembered('tried', false)
+  const [moves, setMoves] = useState(false)
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={tried}
-      stage={<><Exposed level={on ? -9 : 0} unveil /><Journey cap={on} moves={tried} /></>}
-      controls={<div className={s.press}><Button variant={on ? 'primary' : 'on'} onClick={() => { setOn(!on); setTried(true); onSolved() }}>{on ? 'להוריד את המכסה' : 'להחזיר את המכסה'}</Button></div>}
+      stage={<><Exposed level={on ? -9 : 0} unveil /><Journey cap={on} moves={moves} /></>}
+      controls={<div className={s.press}><Button variant={on ? 'primary' : 'on'} onClick={() => { setOn(!on); setTried(true); setMoves(true); onSolved() }}>{on ? 'להוריד את המכסה' : 'להחזיר את המכסה'}</Button></div>}
       note={on ? step.on : step.off} />
   )
 }
 
 export function JourneyStep({ step, onSolved }: Props<'journey'>) {
-  const [at, setAt] = useState(0)
-  const [seen, setSeen] = useState([0])
+  const [at, setAt] = useRemembered('station', 0)
+  const [seen, setSeen] = useRemembered('seen', [0])
   const all = seen.length === step.parts.length
   const visit = (i: number) => {
     setAt(i)
@@ -60,7 +62,7 @@ const Shot = ({ level }: { level: number }) => <div className={s.photo}><Exposed
 
 /** The parts of the camera that change the photo, and a slider for each. The step decides when the photo itself follows. */
 function useDials(dials: Dial[], start: Dials, onMove?: (next: Dials) => void, check?: boolean) {
-  const [values, setValues] = useState(start)
+  const [values, setValues] = useRemembered('dials', start)
   const level = levelOf(values)
   const mechanisms = dials.filter((d) => d !== 'light')
   const move = (next: Dials) => { setValues(next); onMove?.(next) }
@@ -91,7 +93,8 @@ const GOOD_MS = 1100
 export function HoldStep({ step, onSolved }: Props<'hold'>) {
   const { done, attempt, all } = useGoals(step.goals.length, onSolved)
   const [open, setOpen] = useState(false)
-  const [ms, setMs] = useState(0)
+  const [taken, setTaken] = useRemembered('taken', 0)
+  const [ms, setMs] = useState(taken)
   const began = useRef(0), frame = useRef(0)
   const level = (t: number) => (t <= 0 ? -9 : Math.max(-6, Math.log2(t / GOOD_MS) * 1.6))
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
@@ -108,27 +111,27 @@ export function HoldStep({ step, onSolved }: Props<'hold'>) {
     const held = performance.now() - began.current
     began.current = 0
     cancelAnimationFrame(frame.current)
-    setMs(held); setOpen(false)
+    setMs(held); setTaken(held); setOpen(false)
     const tone = toneOf(level(held))
     attempt((i) => step.goals[i].tone === tone)
   }
   const key = (e: KeyboardEvent, act: () => void) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act() } }
-  const taken = ms > 0 && !open
+  const shot = ms > 0 && !open
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={all} task={<Task goals={step.goals} done={done} />}
-      stage={<><div className={s.photo}><Exposed level={level(ms)} />{taken && <ToneTag tone={toneOf(level(ms))} />}</div><Shutter live={{ open, share: ms / (GOOD_MS * 2.5) }} /></>}
+      stage={<><div className={s.photo}><Exposed level={level(ms)} />{shot && <ToneTag tone={toneOf(level(ms))} />}</div><Shutter live={{ open, share: ms / (GOOD_MS * 2.5) }} /></>}
       controls={<button type="button" className={s.hold} data-open={open}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); press() }} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
         onKeyDown={(e) => key(e, press)} onKeyUp={(e) => key(e, release)} onBlur={release} onContextMenu={(e) => e.preventDefault()}>{open ? 'האור נכנס. משחררים כדי לסגור' : 'לוחצים ומחזיקים'}</button>}
-      note={taken ? step.notes[toneOf(level(ms))] : open ? 'האור מצטבר על החיישן.' : 'הווילון סגור, והחיישן בחושך.'} />
+      note={shot ? step.notes[toneOf(level(ms))] : open ? 'האור מצטבר על החיישן.' : 'הווילון סגור, והחיישן בחושך.'} />
   )
 }
 
 /** A check, not a playground: the photo keeps still while the learner decides, and shows the outcome only after checking. */
 export function FixStep({ step, onSolved }: Props<'fix'>) {
-  const [result, setResult] = useState<'right' | 'dark' | 'bright' | 'wrongDial'>()
-  const [taken, setTaken] = useState(step.start)
-  const [misses, setMisses] = useState(0)
+  const [result, setResult] = useRemembered<'right' | 'dark' | 'bright' | 'wrongDial' | undefined>('result', undefined)
+  const [taken, setTaken] = useRemembered('taken', step.start)
+  const [misses, setMisses] = useRemembered('misses', 0)
   const judge = (ok: boolean) => { answered(ok, misses); if (!ok) setMisses(misses + 1) }
   const controls = useRef<HTMLFieldSetElement>(null)
   const dials = useDials(step.dials, step.start, () => setResult(undefined), true)
@@ -160,9 +163,9 @@ const Recall = ({ cards }: { cards: RecapCard[] }) => <><p className={s.recall} 
 /** A wrong answer gets a reason, another picture and another try. The answer itself is told after the second miss. */
 export function CheckStep({ step, onSolved }: Props<'check'>) {
   const id = useId()
-  const [picked, setPicked] = useState<number>()
-  const [checked, setChecked] = useState(false)
-  const [misses, setMisses] = useState(0)
+  const [picked, setPicked] = useRemembered<number | undefined>('picked', undefined)
+  const [checked, setChecked] = useRemembered('checked', false)
+  const [misses, setMisses] = useRemembered('misses', 0)
   const answers = useRef<HTMLDivElement>(null)
   const ok = picked === step.answer
   const wrong = checked && !ok
@@ -191,13 +194,13 @@ export function CheckStep({ step, onSolved }: Props<'check'>) {
 }
 
 export function MatchStep({ step, onSolved }: Props<'match'>) {
-  const [picks, setPicks] = useState<number[]>(step.items.map(() => -1))
-  const [checked, setChecked] = useState(false)
+  const [picks, setPicks] = useRemembered<number[]>('picks', step.items.map(() => -1))
+  const [checked, setChecked] = useRemembered('checked', false)
   const list = useRef<HTMLUListElement>(null)
   const right = step.items.map((x, i) => picks[i] === x.answer)
   const all = right.every(Boolean)
-  const [kept, setKept] = useState<number[]>([])
-  const [misses, setMisses] = useState(0)
+  const [kept, setKept] = useRemembered<number[]>('kept', [])
+  const [misses, setMisses] = useRemembered('misses', 0)
   const retry = () => {
     const wrong = right.indexOf(false)
     flushSync(() => { setChecked(false); setKept(right.flatMap((x, i) => (x ? [i] : []))); setPicks(picks.map((p, i) => (right[i] ? p : -1))) })
@@ -227,9 +230,9 @@ export function MatchStep({ step, onSolved }: Props<'match'>) {
 }
 
 export function OrderStep({ step, onSolved }: Props<'order'>) {
-  const [order, setOrder] = useState<number[]>([])
-  const [result, setResult] = useState<boolean>()
-  const [misses, setMisses] = useState(0)
+  const [order, setOrder] = useRemembered<number[]>('order', [])
+  const [result, setResult] = useRemembered<boolean | undefined>('result', undefined)
+  const [misses, setMisses] = useRemembered('misses', 0)
   const list = useRef<HTMLDivElement>(null)
   const full = order.length === step.items.length
   return (

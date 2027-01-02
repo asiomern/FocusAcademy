@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Step } from '../../content/types'
 import { chapterPath, type LessonRef } from '../../lib/course'
@@ -9,19 +9,19 @@ import { Focus } from '../../mascot/Focus'
 import { leaveLesson, useExpect } from '../../mascot/director'
 import { Button } from '../Button'
 import { cx } from '../cx'
+import { Entry, useRemembered } from '../Entry'
 import { Icon } from '../Icon'
 import { Screen } from '../Layout'
 import { FilmStrip } from '../FilmStrip'
 import { Pager } from '../Pager'
-import type { QuizPlace } from '../QuizView'
 import { LessonEnd } from './LessonEnd'
 import { LessonOpening } from './LessonOpening'
-import { ChooseStep, DepthStep, ExploreStep, GuideStep, IntroStep, LightStep, MechanismStep, MissionStep, QuizStep, ShutterStep, type Choice } from './steps'
+import { ChooseStep, DepthStep, ExploreStep, GuideStep, IntroStep, LightStep, MechanismStep, MissionStep, QuizStep, ShutterStep } from './steps'
 import { CapStep, CheckStep, ExposeStep, FixStep, HoldStep, JourneyStep, MatchStep, OrderStep, RememberStep } from './micro'
 import s from './LessonPlayer.module.css'
 
-interface Ways { last: boolean; onDone: () => void; onSolved: () => void; onSkip: () => void; onBack?: () => void; choices: Choice[]; place: QuizPlace }
-function StepView({ step, last, onDone, onSolved, onSkip, onBack, choices, place }: { step: Step } & Ways) {
+interface Ways { last: boolean; onDone: () => void; onSolved: () => void; onSkip: () => void; onBack?: () => void }
+function StepView({ step, last, onDone, onSolved, onSkip, onBack }: { step: Step } & Ways) {
   switch (step.type) {
     case 'intro': return <IntroStep step={step} />
     case 'explore': return <ExploreStep step={step} />
@@ -29,10 +29,10 @@ function StepView({ step, last, onDone, onSolved, onSkip, onBack, choices, place
     case 'depth': return <DepthStep step={step} />
     case 'shutter': return <ShutterStep step={step} />
     case 'light': return <LightStep step={step} />
-    case 'choose': return <ChooseStep step={step} memory={choices} onSolved={onSolved} onSkip={onSkip} onBack={onBack} />
+    case 'choose': return <ChooseStep step={step} onSolved={onSolved} onSkip={onSkip} onBack={onBack} />
     case 'guide': return <GuideStep step={step} />
     case 'mission': return <MissionStep step={step} />
-    case 'quiz': return <QuizStep step={step} last={last} place={place} onDone={onDone} onBack={onBack} />
+    case 'quiz': return <QuizStep step={step} last={last} onDone={onDone} onBack={onBack} />
     case 'cap': return <CapStep step={step} onSolved={onSolved} />
     case 'journey': return <JourneyStep step={step} onSolved={onSolved} />
     case 'expose': return <ExposeStep step={step} onSolved={onSolved} />
@@ -73,9 +73,9 @@ export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonR
   const at = ended ? steps.length : Number.isInteger(wanted) ? Math.min(steps.length - 1, Math.max(0, wanted)) : 0
   const body = useRef<HTMLDivElement>(null)
   const shown = useRef(at)
-  const [solved, setSolved] = useState<number[]>([])
-  const choices = useRef<Record<number, Choice[]>>({})
-  const places = useRef<Record<number, QuizPlace>>({})
+  const [solved, setSolved] = useRemembered<number[]>('solved', [])
+  /** From the last press to the closing screen. Later visits to it are not a new achievement. */
+  const justFinished = useRef(false)
   const inside = !ended && INSIDE.has(steps[at].type) && !(steps[at].type === 'choose' && solved.includes(at))
   const waiting = !ended && ACTIVE.has(steps[at].type) && !solved.includes(at)
   // The plain address of a lesson that was not begun shows its opening. Coming back in the middle goes straight to the step.
@@ -83,6 +83,7 @@ export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonR
   usePreload(opening ? undefined : steps[at + 1])
 
   useEffect(() => {
+    justFinished.current = false
     if (opening) return
     if (!ended) actions.reachStep(key, at)
     if (shown.current === at) return
@@ -94,7 +95,7 @@ export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonR
   useEffect(() => { if (asked === null && !opening) setParams({ step: String(at + 1) }, { replace: true }) }, [asked, at, opening, setParams])
 
   const go = (index: number) => setParams({ step: String(index + 1) })
-  const finish = () => { actions.completeLesson(key); setParams({ step: 'end' }) }
+  const finish = () => { justFinished.current = true; actions.completeLesson(key); setParams({ step: 'end' }) }
 
   const step = ended ? undefined : steps[at]
   const last = at === steps.length - 1
@@ -114,11 +115,11 @@ export function LessonPlayer({ lessonRef, steps: written }: { lessonRef: LessonR
         <FilmStrip at={at} total={steps.length} label="התקדמות בשיעור" />
         <span className={s.count} aria-hidden>{Math.min(at + 1, steps.length)} מתוך {steps.length}</span>
       </div>
-      <div ref={body} key={at} className={s.body} data-guided={guided}>
+      <Entry key={at} name={`step${at}`} news={justFinished.current}><div ref={body} className={s.body} data-guided={guided}>
         {guided && <Focus place="step" cue={step!.type === 'mission' ? 'shoot' : kind === 'recap' ? 'recap' : undefined} calm={kind === 'check'} className={cx(s.focus, NARROW.has(step!.type) && s.narrow)} />}
         {kind && <p className={s.kind} data-kind={kind}><Icon name={kinds[kind].icon} size={18} />{kinds[kind].text}</p>}
-        {step ? <StepView step={step} last={last} onDone={last ? finish : () => go(at + 1)} onSolved={() => setSolved((all) => (all.includes(at) ? all : [...all, at]))} onSkip={() => go(at + 1)} onBack={at > 0 ? () => go(at - 1) : undefined} choices={choices.current[at] ??= []} place={places.current[at] ??= { step: 0, answers: [] }} /> : <LessonEnd lessonRef={lessonRef} />}
-      </div>
+        {step ? <StepView step={step} last={last} onDone={last ? finish : () => go(at + 1)} onSolved={() => { if (!solved.includes(at)) setSolved([...solved, at]) }} onSkip={() => go(at + 1)} onBack={at > 0 ? () => go(at - 1) : undefined} /> : <LessonEnd lessonRef={lessonRef} />}
+      </div></Entry>
       {step && !inside && (
         <Pager label="מעבר בין שלבי השיעור"
           back={at > 0 && <Button variant="quiet" onClick={() => go(at - 1)}>לשלב הקודם</Button>}

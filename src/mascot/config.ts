@@ -11,6 +11,8 @@
 export type EventId =
   | 'meet' | 'home' | 'opening' | 'goal' | 'goals' | 'right' | 'wrong' | 'waiting' | 'idle' | 'quiz' | 'score'
   | 'shoot' | 'recap' | 'lesson-done' | 'left' | 'achievement' | 'loading'
+/** What belongs to opening a screen. It is played on every visit. All the rest are reactions, and need something that has just happened. */
+export const ON_ENTRY = new Set<EventId>(['meet', 'home', 'opening', 'shoot', 'recap', 'left', 'loading'])
 /** Where he stands. Only one place is alive at a time: the one with the highest `rank`, and among equals the newest. */
 export type PlaceId = 'meet' | 'home' | 'opening' | 'step' | 'feedback' | 'score' | 'missions' | 'end' | 'chapter'
 
@@ -43,7 +45,7 @@ export interface Act {
   lines?: string[]
   /** How long the bubble stays, in ms. */
   speakMs?: number
-  /** At most once until the app is opened again. Not played when the first word was used, and playing uses them all. */
+  /** At most once until the app is opened again, for news that is told once. Then the next act that fits takes its place. Not played when the first word was used, and playing uses them all. */
   once?: string[]
   /** Least time between two plays, in ms. */
   rest?: number
@@ -66,9 +68,9 @@ export const acts = {
   lens: { clip: 'lens', kind: 'gesture', priority: 1, weight: 2 },
   flash: { clip: 'flash', kind: 'gesture', priority: 1, weight: 1 },
 
-  welcome: { clip: 'welcome', kind: 'reaction', on: 'home', priority: 10, once: ['hello'], major: true, lines: ['מה מצלמים היום?', 'טוב לראות אותך!', 'בדיוק ניקיתי את העדשה.'] },
-  meet: { clip: 'welcome', kind: 'reaction', on: 'meet', priority: 10, once: ['meet', 'hello'], major: true, lines: ['אני פוקוס!'] },
-  return: { clip: 'return', kind: 'reaction', on: 'home', priority: 20, once: ['return', 'hello'], major: true, when: (f) => Boolean(f.returning), lines: ['התגעגעתי!', 'שמרתי לך מקום.'] },
+  welcome: { clip: 'welcome', kind: 'reaction', on: 'home', priority: 10, major: true, lines: ['מה מצלמים היום?', 'טוב לראות אותך!', 'בדיוק ניקיתי את העדשה.'] },
+  meet: { clip: 'welcome', kind: 'reaction', on: 'meet', priority: 10, major: true, lines: ['אני פוקוס!'] },
+  return: { clip: 'return', kind: 'reaction', on: 'home', priority: 20, once: ['return'], major: true, when: (f) => Boolean(f.returning), lines: ['התגעגעתי!', 'שמרתי לך מקום.'] },
   lesson_start: { clip: 'lesson_start', kind: 'reaction', on: 'opening', priority: 10, major: true, lines: ['לומדים משהו חדש!', 'אני כבר סקרן.', 'יש לי כאן סיפור טוב.'] },
 
   goal: { clip: 'smile', kind: 'reaction', on: 'goal', priority: 10 },

@@ -8,4 +8,5 @@ import './styles/tokens.css'
 import './styles/base.css'
 import { router } from './app/router'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>)
+// A change of screen does not wait for what is moving on the one before. Without this Safari's engine held it back until the movement ended.
+createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} useTransitions={false} /></StrictMode>)

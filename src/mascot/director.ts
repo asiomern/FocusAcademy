@@ -32,8 +32,8 @@ export function answered(ok: boolean, misses = 0) {
 /** The act that answers an event. The run of answers is known here, the rest comes from the screen. */
 export function choose(event: EventId, facts: Facts = {}): ActId | undefined {
   const known = { run, ...facts }
-  const [id, act] = list.filter(([, a]) => a.on === event && (!a.when || a.when(known))).sort((a, b) => b[1].priority - a[1].priority)[0] ?? []
-  if (!id || !act || (act.once && used.has(act.once[0])) || (act.rest && Date.now() - (lastPlayed.get(id) ?? -Infinity) < act.rest)) return undefined
+  const [id, act] = list.filter(([, a]) => a.on === event && (!a.when || a.when(known)) && !(a.once && used.has(a.once[0]))).sort((a, b) => b[1].priority - a[1].priority)[0] ?? []
+  if (!id || !act || (act.rest && Date.now() - (lastPlayed.get(id) ?? -Infinity) < act.rest)) return undefined
   return id
 }
 /** The next wording, in turn. */

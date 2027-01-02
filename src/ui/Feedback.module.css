@@ -8,6 +8,8 @@
 .tick { width: 2.75rem; height: 2.75rem; flex: none; fill: none; stroke: var(--focus-ok); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tick circle { fill: rgb(134 199 150 / 0.14); stroke-width: 1.5; transform-origin: center; animation: pop var(--slow) var(--ease); }
 .tick path { stroke-width: 3; stroke-dasharray: 1; animation: draw 480ms 160ms var(--ease) backwards; }
+/* There since before the screen was opened: the same picture, without the moment of success */
+.success[data-news='false'], .success[data-news='false'] .tick > * { animation: none; }
 @keyframes settle { from { opacity: 0; transform: translateY(0.5rem); } }
 @keyframes pop { from { transform: scale(0.6); } }
 @keyframes draw { from { stroke-dashoffset: 1; } }

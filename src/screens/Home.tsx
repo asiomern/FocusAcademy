@@ -8,6 +8,7 @@ import { ApertureRing } from '../ui/ApertureRing'
 import { Button } from '../ui/Button'
 import { Cover } from '../ui/Cover'
 import { DepthScene } from '../ui/DepthScene'
+import { useRemembered } from '../ui/Entry'
 import { FilmStrip } from '../ui/FilmStrip'
 import { Iris } from '../ui/Iris'
 import { Focus } from '../mascot/Focus'
@@ -17,28 +18,28 @@ import { Row, Rows } from '../ui/Row'
 import { TakeBack } from '../ui/TakeBack'
 import s from './Home.module.css'
 
-let introPlayed = false
-
-/** On the first visit the ring turns itself from f/16 to f/1.4 and the background melts away. */
+/** Every time the screen opens the ring turns by itself and the background melts away. It stops where the learner left it, or at f/1.4. */
 function useRingIntro(max: number) {
-  const [play] = useState(() => !introPlayed && !prefersReducedMotion())
-  const [value, setValue] = useState(play ? max : 0)
+  const [kept, keep] = useRemembered('ring', 0)
+  // From the far end, so there is always a way to go.
+  const [[play, from, to]] = useState(() => [!prefersReducedMotion(), kept > max / 2 ? 0 : max, kept] as const)
+  const [value, setValue] = useState(play ? from : to)
   const [running, setRunning] = useState(play)
   const [photoReady, setPhotoReady] = useState(false)
-  const frame = useRef(0)
+  const frame = useRef(0), over = useRef(!play)
   useEffect(() => {
-    if (!play || !photoReady || introPlayed) return
+    if (!photoReady || over.current) return
     const start = performance.now() + 700
     const step = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / 1900))
-      setValue(max * (1 - (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)))
+      setValue(from + (to - from) * (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2))
       if (t < 1) frame.current = requestAnimationFrame(step)
-      else { introPlayed = true; setRunning(false) }
+      else { over.current = true; setRunning(false) }
     }
     frame.current = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame.current)
-  }, [play, photoReady, max])
-  const take = (next: number) => { cancelAnimationFrame(frame.current); introPlayed = true; setRunning(false); setValue(next) }
+  }, [photoReady, from, to])
+  const take = (next: number) => { cancelAnimationFrame(frame.current); over.current = true; setRunning(false); setValue(next); keep(next) }
   return { value, running, take, photoReady: () => setPhotoReady(true) }
 }
 

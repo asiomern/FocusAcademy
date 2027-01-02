@@ -7,4 +7,6 @@
 .task .marks + p { margin: 0; color: var(--ink); font-size: 1.1875rem; line-height: 1.4; animation: next var(--slow) var(--ease); }
 .task small { display: block; color: var(--ink-2); font-size: var(--t-s); }
 .task[data-all='true'] small { color: var(--focus-ok); }
+/* Met before this visit: not a new success */
+.task .marks + p[data-before='true'] { animation: none; }
 @keyframes next { from { opacity: 0; transform: translateX(-0.75rem); } }

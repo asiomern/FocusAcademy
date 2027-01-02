@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cx } from '../ui/cx'
 import { useStore } from '../lib/store'
+import { useNews } from '../ui/Entry'
 import { restUrl } from './clips'
-import { places, type EventId, type Facts, type PlaceId } from './config'
+import { ON_ENTRY, places, type EventId, type Facts, type PlaceId } from './config'
 import { choose, enter, shows, tell, useView } from './director'
 import s from './Focus.module.css'
 
 interface Props {
   place: PlaceId
-  /** What happened as this place appeared. Read once. */
+  /** What happened as this place appeared. Read once. A reaction to something from before the screen was opened is not played again: he simply stands there. */
   cue?: EventId
   facts?: Facts
   /** Next to a question: he stands still. */
@@ -22,8 +23,9 @@ interface Props {
  */
 export function Focus(props: Props) {
   useStore() // the learner's choice may change
-  const [act] = useState(() => (props.cue ? choose(props.cue, props.facts) : undefined))
-  return shows(props.place, act) ? <Standing {...props} /> : null
+  const news = useNews(), cue = props.cue && (news || ON_ENTRY.has(props.cue)) ? props.cue : undefined
+  const [act] = useState(() => (cue ? choose(cue, props.facts) : undefined))
+  return shows(props.place, act) ? <Standing {...props} cue={cue} /> : null
 }
 
 function Standing({ place, cue, facts, calm = false, className }: Props) {

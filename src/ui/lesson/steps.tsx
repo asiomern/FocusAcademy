@@ -16,12 +16,13 @@ import { CompareFrame } from '../Compare'
 import { Segmented } from '../Controls'
 import { cx } from '../cx'
 import { DepthScene } from '../DepthScene'
+import { Entry, useRemembered } from '../Entry'
 import { Hint, Result, Success } from '../Feedback'
 import { Icon } from '../Icon'
 import { Pager } from '../Pager'
 import { MissionDone } from '../MissionDone'
 import { Photo } from '../Photo'
-import { QuizView, type QuizPlace } from '../QuizView'
+import { QuizView } from '../QuizView'
 import { ApertureBlades } from './ApertureBlades'
 import { ApertureLight } from './ApertureLight'
 import { CameraDisplay } from './CameraDisplay'
@@ -41,8 +42,8 @@ const noteAt = (notes: RingNote[], at: number) => notes.findLast((n) => n.from <
 /** Ring position plus whether the learner has touched it yet. */
 function useRing(start: number, onTurn?: (index: number) => void) {
   const { lens } = useGear()
-  const [value, setValue] = useState(start)
-  const [moved, setMoved] = useState(false)
+  const [value, setValue] = useRemembered('ring', start)
+  const [moved, setMoved] = useRemembered('turned', false)
   const index = Math.round(value)
   const ring = <ApertureRing stops={lens.stops} value={value} onChange={(next) => { setValue(next); onTurn?.(Math.round(next)); if (Math.round(next) !== start) setMoved(true) }} />
   return { value, index, stop: lens.stops[index], moved, ring }
@@ -87,8 +88,8 @@ const metres = (m: number) => (m === Infinity ? 'עד האופק' : m < 1 ? `כ�
 export function DepthStep({ step }: { step: Of<'depth'> }) {
   const { value, stop, moved, ring } = useRing(step.start)
   const { lens } = useGear()
-  const [distance, setDistance] = useState(step.distances[1])
-  const [walked, setWalked] = useState(false)
+  const [distance, setDistance] = useRemembered('distance', step.distances[1])
+  const [walked, setWalked] = useRemembered('walked', false)
   const depth = depthOfField(lens.focalLength, value, distance)
   const total = metres(depth.total)
   return (
@@ -102,8 +103,8 @@ export function DepthStep({ step }: { step: Of<'depth'> }) {
 }
 
 export function ShutterStep({ step }: { step: Of<'shutter'> }) {
-  const [at, setAt] = useState(step.start)
-  const [seen, setSeen] = useState([step.start])
+  const [at, setAt] = useRemembered('speed', step.start)
+  const [seen, setSeen] = useRemembered('seen', [step.start])
   const { parts, note } = step.speeds[at]
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} principle={step.principle} revealed={seen.length > 2}
@@ -117,8 +118,8 @@ const isolate = (text: string) => `\u2068${text}\u2069`
 
 export function LightStep({ step }: { step: Of<'light'> }) {
   const { value, index, stop, moved, ring } = useRing(step.start)
-  const [scene, setScene] = useState(1)
-  const [changed, setChanged] = useState(false)
+  const [scene, setScene] = useRemembered('scene', 1)
+  const [changed, setChanged] = useRemembered('changed', false)
   const [now, setNow] = useState({ index, scene })
   const [before, setBefore] = useState<{ index: number; scene: number }>()
   if (now.index !== index || now.scene !== scene) { setBefore(now); setNow({ index, scene }) }
@@ -180,7 +181,7 @@ export interface Choice { picked?: number; checked: boolean; misses: number }
 /** The first miss explains and offers another try. The answer is told after the second one. */
 const isTold = ({ picked, checked, misses }: Choice, { best }: Situation) => checked && (picked === best || misses > 1)
 
-function SituationCard({ situation, shown, choice, onChange }: { situation: Situation; /** All cards stay in the page. Focus joins only the one on screen. */ shown: boolean; choice: Choice; onChange: (next: Choice) => void }) {
+function SituationCard({ situation, choice, onChange }: { situation: Situation; choice: Choice; onChange: (next: Choice) => void }) {
   const { lens } = useGear()
   const { picked, checked, misses } = choice
   const option = situation.options.find((o) => o.stop === picked)
@@ -205,8 +206,8 @@ function SituationCard({ situation, shown, choice, onChange }: { situation: Situ
         {!checked && <CheckAnswer picked={picked} ready={picked !== undefined} onCheck={() => { answered(right, misses); onChange({ picked, checked: true, misses: right ? misses : misses + 1 }) }}>בדקו תשובה</CheckAnswer>}
         <Result show={checked}>
           <div className={s.answer}>
-            {right ? <Success cue={shown ? 'right' : undefined}>נכון, {best} הוא נקודת התחלה טובה.</Success> : (
-              <Hint cue={shown ? 'wrong' : undefined} facts={{ misses }} onRetry={told ? undefined : () => { flushSync(() => onChange({ checked: false, misses })); bringBack(picks.current) }}>
+            {right ? <Success cue="right">נכון, {best} הוא נקודת התחלה טובה.</Success> : (
+              <Hint cue="wrong" facts={{ misses }} onRetry={told ? undefined : () => { flushSync(() => onChange({ checked: false, misses })); bringBack(picks.current) }}>
                 <p><b>מה יקרה ב‑<bdi>f/{picked}</bdi>:</b> {option?.result}</p>
                 {told && <p><b>כאן עדיף להתחיל מ‑{best}.</b></p>}
               </Hint>
@@ -228,19 +229,18 @@ function SituationCard({ situation, shown, choice, onChange }: { situation: Situ
 /**
  * One way to move at a time. During the exercise: between the pictures, and a quiet way to skip it. Once every picture was answered the lesson's own buttons come back,
  * and the pictures wait in a row for another look.
- * `memory` belongs to the lesson, so the answers are still here after a visit to another step.
+ * Each picture is a screen of its own, built again on every visit. The answers belong to the step, and stay.
  */
-export function ChooseStep({ step, memory, onSolved, onSkip, onBack }: { step: Of<'choose'>; memory: Choice[]; onSolved: () => void; onSkip: () => void; onBack?: () => void }) {
+export function ChooseStep({ step, onSolved, onSkip, onBack }: { step: Of<'choose'>; onSolved: () => void; onSkip: () => void; onBack?: () => void }) {
   const { situations } = step
-  const [at, setAt] = useState(0)
-  const [choices, setChoices] = useState(() => situations.map((_, i): Choice => memory[i] ?? { checked: false, misses: 0 }))
+  const [at, setAt] = useRemembered('picture', 0)
+  const [choices, setChoices] = useRemembered<Choice[]>('choices', situations.map(() => ({ checked: false, misses: 0 })))
   const top = useRef<HTMLParagraphElement>(null)
   usePreload(situations[at + 1])
   const go = (i: number) => { setAt(i); top.current?.focus({ preventScroll: true }); window.scrollTo(0, 0) }
   const told = situations.map((x, i) => isTold(choices[i], x))
   const all = told.every(Boolean)
   const change = (i: number, next: Choice) => {
-    memory[i] = next
     setChoices(choices.map((c, n) => (n === i ? next : c)))
     if (isTold(next, situations[i]) && told.every((x, n) => x || n === i)) onSolved()
   }
@@ -251,8 +251,7 @@ export function ChooseStep({ step, memory, onSolved, onSkip, onBack }: { step: O
     <div className={s.wide}>
       <header><h2 tabIndex={-1} data-step-title>{step.title}</h2><p>{step.action}</p></header>
       <p ref={top} tabIndex={-1} className={s.count}>תמונה {at + 1} מתוך {situations.length}</p>
-      {/* All stay mounted, so going back keeps the answers. */}
-      {situations.map((x, i) => <div key={x.title} hidden={i !== at}><SituationCard situation={x} shown={i === at} choice={choices[i]} onChange={(c) => change(i, c)} /></div>)}
+      <Entry key={at} name={`picture${at}`}><SituationCard situation={situations[at]} choice={choices[at]} onChange={(c) => change(at, c)} /></Entry>
       {all ? (
         <nav className={s.again} aria-label="התמונות שעברנו עליהן">
           <p>אפשר לחזור לכל תמונה ולתשובה שלה:</p>
@@ -269,7 +268,7 @@ export function ChooseStep({ step, memory, onSolved, onSkip, onBack }: { step: O
 }
 
 function GuidePanel({ part }: { part: GuidePart }) {
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useRemembered(`view: ${part.title}`, 0)
   const { lens } = useGear()
   const { image, display, markers, text } = part.views[at]
   return (
@@ -283,7 +282,7 @@ function GuidePanel({ part }: { part: GuidePart }) {
 }
 
 export function GuideStep({ step }: { step: Of<'guide'> }) {
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useRemembered('part', 0)
   return (
     <div className={s.wide}>
       <header><h2 tabIndex={-1} data-step-title>{step.title}</h2><p>{step.action}</p></header>
@@ -301,7 +300,7 @@ export function GuideStep({ step }: { step: Of<'guide'> }) {
 }
 
 export function MissionStep({ step }: { step: Of<'mission'> }) {
-  const [ticked, setTicked] = useState<number[]>([])
+  const [ticked, setTicked] = useRemembered<number[]>('ticked', [])
   const mission = missions.find((m) => m.id === step.missionId)!
   return (
     <StepFrame title={step.title} action={step.action} caption={step.caption} stage={<Photo image={mission.image} ratio="4 / 3" sizes="(min-width: 56rem) 44rem, 100vw" className={s.rounded} />}>
@@ -314,12 +313,12 @@ export function MissionStep({ step }: { step: Of<'mission'> }) {
   )
 }
 
-export function QuizStep({ step, last, place, onDone, onBack }: { step: Of<'quiz'>; last: boolean; place: QuizPlace; onDone: () => void; onBack?: () => void }) {
+export function QuizStep({ step, last, onDone, onBack }: { step: Of<'quiz'>; last: boolean; onDone: () => void; onBack?: () => void }) {
   const quiz = quizzes.find((q) => q.id === step.quizId)!
   return (
     <div className={s.quiz}>
       <h2 tabIndex={-1} data-step-title>{step.title}</h2>
-      <QuizView quiz={quiz} place={place} onBack={onBack} exit={<Button onClick={onDone}>{last ? 'סיום השיעור' : 'לסיכום השיעור'}</Button>}
+      <QuizView quiz={quiz} onBack={onBack} exit={<Button onClick={onDone}>{last ? 'סיום השיעור' : 'לסיכום השיעור'}</Button>}
         onFinish={(correct) => actions.addQuizResult({ quizId: quiz.id, correct, total: quiz.questions!.length, at: Date.now() })} />
     </div>
   )

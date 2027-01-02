@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Quiz } from '../content/types'
 import { findLesson } from '../lib/course'
@@ -7,6 +7,7 @@ import { useExpect } from '../mascot/director'
 import { Button } from './Button'
 import { useReveal } from './CheckAnswer'
 import { cx } from './cx'
+import { useRemembered } from './Entry'
 import { Icon } from './Icon'
 import { Iris } from './Iris'
 import { Pager } from './Pager'
@@ -15,15 +16,11 @@ import { QuestionVisual } from './lesson/QuestionVisual'
 import { Options } from './Options'
 import s from './QuizView.module.css'
 
-/** Where the learner is in a quiz. Kept by the lesson, so a look at the step before loses nothing. */
-export interface QuizPlace { step: number; answers: (number | undefined)[] }
-
-/** One question per step. Answers and explanations appear only at the end. */
-export function QuizView({ quiz, onFinish, exit, onBack, place }: { quiz: Quiz; onFinish: (correct: number) => void; exit?: ReactNode; /** To the step before, in a lesson. It takes the place of "the question before" in the first question, so there is still one pair of buttons. */ onBack?: () => void; place?: QuizPlace }) {
+/** One question per step. Answers and explanations appear only at the end. The place, the answers and the result wait for a learner who left. */
+export function QuizView({ quiz, onFinish, exit, onBack }: { quiz: Quiz; onFinish: (correct: number) => void; exit?: ReactNode; /** To the step before, in a lesson. It takes the place of "the question before" in the first question, so there is still one pair of buttons. */ onBack?: () => void }) {
   const questions = quiz.questions!
-  const [step, setStep] = useState(place?.step ?? 0)
-  const [answers, setAnswers] = useState<(number | undefined)[]>(place?.answers ?? [])
-  useEffect(() => { if (place) Object.assign(place, { step, answers }) }, [place, step, answers])
+  const [step, setStep] = useRemembered('question', 0)
+  const [answers, setAnswers] = useRemembered<(number | undefined)[]>('answers', [])
   const heading = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
   const finished = step === questions.length
@@ -96,7 +93,7 @@ export function QuizView({ quiz, onFinish, exit, onBack, place }: { quiz: Quiz; 
         <h2 ref={heading} tabIndex={-1} id="question">{q.prompt}</h2>
         {q.visual && <div className={s.visualBox}><QuestionVisual visual={q.visual} /></div>}
         <Options name={q.id} labelledBy="question" options={q.options} pictures={q.pictures} value={answers[step]}
-          onChange={(i) => setAnswers((all) => { const copy = [...all]; copy[step] = i; return copy })} />
+          onChange={(i) => { const copy = [...answers]; copy[step] = i; setAnswers(copy) }} />
       </div>
       <div ref={forward}><Pager label="מעבר בין השאלות" plain forward={<Button onClick={next} disabled={answers[step] === undefined}>{step === questions.length - 1 ? 'לתוצאות' : 'לשאלה הבאה'}</Button>}
         back={step > 0 ? <Button variant="quiet" onClick={() => setStep(step - 1)}>לשאלה הקודמת</Button> : onBack && <Button variant="quiet" onClick={onBack}>לשלב הקודם</Button>} /></div>
